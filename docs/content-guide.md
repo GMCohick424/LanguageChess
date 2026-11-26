@@ -42,6 +42,14 @@ These are starter sets: two subjects of ten phrases each, plus a handful of clos
 
 Both were checked the same way as the Italian. Spanish used WordReference and the Real Academia Española (DLE and the Diccionario panhispánico de dudas); French used WordReference, Larousse and the TLFi. Word meanings and every verb form were confirmed, nothing came back wrong, and the doubtful items — a few notes that overstated a rule, and close words that were really the same verb in a blunter form — were corrected. About a third of the sentences were confirmed only piece by piece.
 
+## German — not yet verified
+
+`data/german/index.ts` holds a German starter set of the same size as the Spanish and French ones. **It has not been checked against any dictionary.** It was added for testing only, the app shows a warning when German is selected, and the language is flagged `unverified: true` in `data/languages.ts`.
+
+Before that flag is removed, it needs the same check the other languages had: every word gloss, every sentence, every note, every close word and opposite, and every verb form, against sources such as WordReference (German–English), Duden and DWDS. Points worth particular attention: noun genders and the article each one takes, the accusative forms (*einen Kaffee*, *einen Tisch*, *großen Hunger*), word order with *nicht* and with modal verbs, and whether *begreife* and *benötige* are fair close words for *verstehe* and *brauche*.
+
+German keeps the capital letters on nouns (the chips show *Bahnhof*, not *bahnhof*); only the first word of each sentence is lower-cased. That is the `keepCase` argument of `phrase(...)`.
+
 ## What was verified, and how
 
 In November 2026 the content was checked against WordReference (dictionary and conjugator) and Treccani. Cambridge, Collins and Reverso blocked automated access.

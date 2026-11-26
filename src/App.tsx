@@ -98,7 +98,7 @@ export function App() {
             {LANGUAGES.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.flag} {l.name}
-                {l.beta ? ' (beta)' : ''}
+                {l.unverified ? ' (test, unchecked)' : l.beta ? ' (beta)' : ''}
               </option>
             ))}
           </select>

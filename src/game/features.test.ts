@@ -7,11 +7,13 @@ import { createLesson } from './lesson';
 import { dueCount, reviewCategory } from './review';
 
 describe('languages', () => {
-  it('offers Italian in full and Spanish and French as starter sets', () => {
-    expect(LANGUAGES.map((l) => l.id)).toEqual(['it', 'es', 'fr']);
+  it('offers Italian in full and Spanish, French and German as starter sets', () => {
+    expect(LANGUAGES.map((l) => l.id)).toEqual(['it', 'es', 'fr', 'de']);
+    // German is there for testing and is flagged as not yet checked; the others are not flagged.
+    expect(LANGUAGES.filter((l) => l.unverified).map((l) => l.id)).toEqual(['de']);
     expect(getLanguage('it').beta).toBe(false);
     expect(getLanguage('nope').id).toBe('it');
-    for (const id of ['es', 'fr']) {
+    for (const id of ['es', 'fr', 'de']) {
       const lang = getLanguage(id);
       expect(lang.beta).toBe(true);
       expect(lang.sentenceModes).toBe(false);
@@ -55,6 +57,20 @@ describe('languages', () => {
     expect(getLanguage('es').lookupUrl('baño')).toContain('spen=ba%C3%B1o');
     expect(wordKey('it', 'la')).toBe('la');
     expect(wordKey('es', 'la')).toBe('es:la');
+    expect(getLanguage('de').lookupUrl('Bahnhof')).toBe('https://www.wordreference.com/deen/Bahnhof');
+  });
+
+  it('keeps German nouns capitalised and lower-cases only the first word', () => {
+    const words = (id: string) =>
+      getLanguage('de')
+        .categories.flatMap((c) => c.phrases)
+        .find((p) => p.id === id)!
+        .words.map((w) => w.it);
+    expect(words('det-6')).toEqual(['wo', 'ist', 'der', 'Bahnhof']);
+    expect(words('det-4')).toEqual(['die', 'Rechnung', 'bitte']);
+    expect(words('deb-2')).toEqual(['ich', 'heiße', 'Anna']);
+    // Other languages are still fully lower-cased.
+    expect(getLanguage('es').categories[0].phrases[2].words.map((w) => w.it)).toEqual(['me', 'llamo', 'ana']);
   });
 });
 

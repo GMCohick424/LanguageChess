@@ -3,6 +3,10 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.18.0
+- German starter set (two subjects), matching Spanish and French. **Not yet verified against a dictionary** — it is flagged as such in the app and is there for testing.
+- "Show each move's level on the board" moved into the dev panel.
+
 ## 0.17.0
 - Spanish and French starter sets (two subjects each) with a language picker; dictionary links and speech follow the language.
 - Spaced repetition: words come back after 1, 2, 4, 8… days; a Review card gathers the phrases with words due today.

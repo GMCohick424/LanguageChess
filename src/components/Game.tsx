@@ -311,14 +311,6 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
             onChange={(labelMode) => onSettings({ labelMode })}
           />
           <label className="check">
-            <input
-              type="checkbox"
-              checked={settings.showLevels}
-              onChange={(e) => onSettings({ showLevels: e.target.checked })}
-            />
-            Show each move's level on the board (brilliant, best, book, mistake…)
-          </label>
-          <label className="check">
             <input type="checkbox" checked={settings.audio} onChange={(e) => onSettings({ audio: e.target.checked })} />
             Speak finished phrases
           </label>
@@ -335,6 +327,8 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
           onReroll={g.reroll}
           onLoadFen={g.loadFen}
           fen={g.fen}
+          showLevels={settings.showLevels}
+          onShowLevels={(showLevels) => onSettings({ showLevels })}
         />
       </aside>
     </div>

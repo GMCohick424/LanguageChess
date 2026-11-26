@@ -65,11 +65,14 @@ export function phrase(
   glosses: string[],
   note = '',
   open?: Record<number, [string, string][]>,
+  /** Keep capital letters (for German nouns); only the sentence's first word is lower-cased. */
+  keepCase = false,
 ): Phrase {
   const tokens = it
     .split(/\s+/)
-    .map((t) => t.replace(/[.,!?¿¡«»]/g, '').toLowerCase())
-    .filter(Boolean);
+    .map((t) => t.replace(/[.,!?¿¡«»]/g, ''))
+    .filter(Boolean)
+    .map((t, i) => (keepCase && i > 0 ? t : t.toLowerCase()));
   if (tokens.length !== glosses.length) {
     throw new Error(`Phrase ${id}: ${tokens.length} words but ${glosses.length} glosses`);
   }

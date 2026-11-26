@@ -25,7 +25,8 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | I want to… | File | Look for |
 |---|---|---|
 | Add a language | `data/languages.ts` | Add an entry to `LANGUAGES` (name, flag, speech voice, subjects, lexicon, dictionary link) and a `LanguageId` |
-| Add Spanish or French phrases or subjects | `data/spanish/index.ts`, `data/french/index.ts` | Same `phrase(...)` format as Italian; add new subjects to `spanishCategories` / `frenchCategories` |
+| Add Spanish, French or German phrases or subjects | `data/spanish/index.ts`, `data/french/index.ts`, `data/german/index.ts` | Same `phrase(...)` format as Italian; add new subjects to that language's categories list |
+| Mark a language as verified (remove its warning) | `data/languages.ts` | The `unverified` flag |
 | Give a starter language grammar facts | `data/languages.ts` | Replace `wordInfo: () => undefined` with a lookup like `data/italian/wordinfo.ts` |
 | Turn on sentence modes for a language | `data/languages.ts` (`sentenceModes`) | The trees in `data/italian/story.ts` are Italian; a new language needs its own |
 | Change how saved words are kept apart per language | `data/languages.ts` | `wordKey` |

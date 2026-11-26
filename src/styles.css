@@ -2140,3 +2140,10 @@ details.how .check {
     max-width: 260px;
   }
 }
+
+.unverified-note {
+  margin: 22px 0 0;
+  border: 2px solid #b98a00;
+  background: var(--warn-bg);
+  line-height: 1.5;
+}

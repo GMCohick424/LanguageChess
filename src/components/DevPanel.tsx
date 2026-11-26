@@ -10,6 +10,8 @@ interface Props {
   onReroll: () => void;
   onLoadFen: (fen: string) => boolean;
   fen: string;
+  showLevels: boolean;
+  onShowLevels: (on: boolean) => void;
 }
 
 function Slider(props: {
@@ -57,7 +59,17 @@ const KIND: Record<Label['relation'], string> = {
 /** Mate scores are stored as huge numbers; show them as words instead. */
 const lossLabel = (loss: number) => (loss > 5000 ? 'misses mate' : `−${(loss / 100).toFixed(2)}`);
 
-export function DevPanel({ dev, onChange, labels, canReroll, onReroll, onLoadFen, fen }: Props) {
+export function DevPanel({
+  dev,
+  onChange,
+  labels,
+  canReroll,
+  onReroll,
+  onLoadFen,
+  fen,
+  showLevels,
+  onShowLevels,
+}: Props) {
   const [fenText, setFenText] = useState('');
   const [fenError, setFenError] = useState(false);
   const sorted = [...labels].sort((a, b) => a.loss - b.loss);
@@ -172,6 +184,10 @@ export function DevPanel({ dev, onChange, labels, canReroll, onReroll, onLoadFen
 
       <div className="dev-group">
         <div className="eyebrow">Reveal</div>
+        <label className="check">
+          <input type="checkbox" checked={showLevels} onChange={(e) => onShowLevels(e.target.checked)} />
+          Show each move's level on the board (brilliant, best, book, mistake…)
+        </label>
         <label className="check">
           <input type="checkbox" checked={dev.showScores} onChange={(e) => onChange({ showScores: e.target.checked })} />
           Show pawns lost on each word

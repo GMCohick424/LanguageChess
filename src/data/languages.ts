@@ -1,9 +1,10 @@
 import { categories as italianCategories, lexicon as italianLexicon, wordInfo as italianWordInfo } from './italian';
 import { frenchCategories, frenchLexicon } from './french';
+import { germanCategories, germanLexicon } from './german';
 import { spanishCategories, spanishLexicon } from './spanish';
 import type { Category, Lexicon, WordInfo } from './types';
 
-export type LanguageId = 'it' | 'es' | 'fr';
+export type LanguageId = 'it' | 'es' | 'fr' | 'de';
 
 export interface Language {
   id: LanguageId;
@@ -16,6 +17,8 @@ export interface Language {
   speech: string;
   /** A starter set: fewer subjects, no grammar facts, and no sentence-building modes yet. */
   beta: boolean;
+  /** The content has not been checked against a dictionary yet. */
+  unverified?: boolean;
   categories: Category[];
   lexicon: Lexicon;
   /** Part of speech and features, where they have been written. */
@@ -67,6 +70,20 @@ export const LANGUAGES: Language[] = [
     lexicon: frenchLexicon,
     wordInfo: () => undefined,
     lookupUrl: (w) => `https://www.wordreference.com/fren/${head(w)}`,
+    sentenceModes: false,
+  },
+  {
+    id: 'de',
+    name: 'German',
+    native: 'Deutsch',
+    flag: '🇩🇪',
+    speech: 'de-DE',
+    beta: true,
+    unverified: true,
+    categories: germanCategories,
+    lexicon: germanLexicon,
+    wordInfo: () => undefined,
+    lookupUrl: (w) => `https://www.wordreference.com/deen/${encodeURIComponent(w)}`,
     sentenceModes: false,
   },
 ];

@@ -157,6 +157,12 @@ export function Home({
         </button>
       </section>
 
+      {language.unverified && (
+        <p className="card unverified-note">
+          <strong>{language.name} has not been verified.</strong> It was written for testing and has not been checked
+          against a dictionary, unlike the Italian, Spanish and French. Expect mistakes, and do not rely on it yet.
+        </p>
+      )}
       {!language.sentenceModes && (
         <p className="muted beta-note">
           {language.name} is a starter set: two subjects for the “Find the word” game. The sentence builder, time
