@@ -14,7 +14,7 @@ import {
   type DailyResult,
   type Puzzle,
 } from '../game/daily';
-import type { Label } from '../game/lesson';
+import { moveLevel, type Label } from '../game/lesson';
 import { useStory, type BuiltSentence, type StoryFeedback } from '../game/useStory';
 import type { Settings } from '../storage/progress';
 import { Segmented } from './Home';
@@ -38,7 +38,7 @@ function StoryBoard({ g, overlay, foot }: { g: Story; overlay?: ReactNode; foot?
   }, [g.refused]);
 
   const labels: Label[] = useMemo(
-    () => g.options.map((o) => ({ ...o, word: { it: o.branch.it, en: o.branch.en }, relation: 'option' as const })),
+    () => g.options.map((o) => ({ ...o, word: { it: o.branch.it, en: o.branch.en }, relation: 'option' as const, level: moveLevel(o.loss, { best: o.rank === 1 }), best: o.rank === 1 })),
     [g.options],
   );
   // Only squares that a word-carrying move can reach are offered.

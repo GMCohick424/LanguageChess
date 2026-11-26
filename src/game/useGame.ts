@@ -3,6 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import { categories, lexicon, wordInfo } from '../data/italian';
 import type { Category, Word, WordInfo } from '../data/types';
 import { getEngine, type EngineLine } from '../engine/stockfish';
+import { isBookMove } from './book';
 import { clarity, explainMove, lineToSan } from './chessNotes';
 import { loadProgress, markMastered, recordWord, type DevConfig, type Strength } from '../storage/progress';
 import {
@@ -10,6 +11,7 @@ import {
   createLesson,
   currentPhrase,
   distractorPool,
+  moveLevel,
   lookup,
   moveKey,
   nextWord,
@@ -17,6 +19,7 @@ import {
   recordChoice,
   type Candidate,
   type Label,
+  type Level,
   type LessonState,
   type SlotStatus,
 } from './lesson';
@@ -45,6 +48,9 @@ export interface Feedback {
   openChoices: Word[] | null;
   /** Every move that carried a word this turn, best first. */
   labels: Label[];
+  /** How good the played move and the best move were. Null when the engine did not rate the move. */
+  playedLevel: Level | null;
+  bestLevel: Level;
   /** Chess notes: scores in centipawns for the player, what the moves do, and the engine's line. */
   chess: {
     bestScore: number;
@@ -97,7 +103,20 @@ export function toCandidate(chess: Chess, line: EngineLine): Candidate | null {
   if (!move) return null;
   const score =
     line.mate !== null ? (line.mate > 0 ? 100000 - line.mate * 100 : -100000 - line.mate * 100) : (line.scoreCp ?? 0);
-  return { from, to, promotion, san: move.san, piece: move.piece, score, capture: move.isCapture(), castle: move.isKingsideCastle() || move.isQueensideCastle(), pv: line.pv };
+  return {
+    from,
+    to,
+    promotion,
+    san: move.san,
+    piece: move.piece,
+    score,
+    capture: move.isCapture(),
+    castle: move.isKingsideCastle() || move.isQueensideCastle(),
+    check: /[+#]/.test(move.san),
+    book: isBookMove(chess.fen(), move.san),
+    early: chess.moveNumber() <= 12,
+    pv: line.pv,
+  };
 }
 
 export function describeResult(chess: Chess, playerColor: 'w' | 'b'): GameResult {
@@ -127,6 +146,7 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
   const labelsRef = useRef<Label[]>([]);
   const lossRef = useRef(new Map<string, number>());
   const pvRef = useRef(new Map<string, string[]>());
+  const candRef = useRef(new Map<string, Candidate>());
 
   const [fen, setFen] = useState(() => chessRef.current.fen());
   const [phase, setPhaseState] = useState<Phase>('loading');
@@ -180,6 +200,12 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
         const lines = await getEngine().analyse(chess.fen(), ALL_MOVES, devRef.current.depth);
         if (token !== tokenRef.current) return;
         const candidates = lines.map((l) => toCandidate(chess, l)).filter((c): c is Candidate => c !== null);
+        // A top move that leaves a piece to be taken, in a position that is not already lost, is a sacrifice.
+        for (const c of candidates) {
+          if (candidates[0].score - c.score > 15 || candidates[0].score < -50 || c.piece === 'p') continue;
+          c.brilliant = explainMove(chess.fen(), c, c.pv).risks.length > 0;
+        }
+        candRef.current = new Map(candidates.map((c) => [moveKey(c), c]));
         lossRef.current = new Map(candidates.map((c) => [moveKey(c), candidates[0].score - c.score]));
         pvRef.current = new Map(candidates.map((c) => [moveKey(c), c.pv ?? []]));
         let state = lessonRef.current!;
@@ -212,7 +238,7 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
             ),
             { ...lookup(lexicon, phrase.id, nextWord(state).it), options: phrase.open?.[slotIndex] },
             phrase.words,
-            devRef.current.allMoves ? { ...devRef.current, maxLabels: Infinity } : devRef.current,
+            devRef.current.allMoves ? { ...devRef.current, maxLabels: Infinity, validMoves: Infinity } : devRef.current,
           ),
         );
       } catch (e) {
@@ -281,7 +307,7 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
       futureRef.current = [];
       syncHistory();
 
-      const best = current.find((l) => l.relation === 'target');
+      const best = current.find((l) => l.best);
       if (best) {
         const key = moveKey({ from: mv.from, to: mv.to, promotion: mv.promotion ?? undefined });
         const chosen = current.find((l) => moveKey(l) === key) ?? null;
@@ -296,6 +322,7 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
           { from: mv.from, to: mv.to, promotion: mv.promotion ?? undefined },
           pvRef.current.get(key),
         );
+        const playedCand = candRef.current.get(key);
         const wasPhrase = currentPhrase(lessonRef.current!);
         const wasIndex = lessonRef.current!.slots.length;
         const before = lessonRef.current!.slots.map((s) => (s.chosen ?? s.word).it);
@@ -328,6 +355,14 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
           total: wasPhrase.words.length,
           openChoices: wasPhrase.open?.[wasIndex] ? [best.word, ...wasPhrase.open[wasIndex]] : null,
           labels: [...current].sort((a, b) => a.loss - b.loss),
+          playedLevel: playedCand
+            ? moveLevel(lossRef.current.get(key)!, {
+                best: key === moveKey(best),
+                book: playedCand.book,
+                brilliant: playedCand.brilliant,
+              })
+            : null,
+          bestLevel: best.level,
           chess: {
             bestScore: best.score,
             playedScore: lossRef.current.has(key) ? best.score - lossRef.current.get(key)! : null,

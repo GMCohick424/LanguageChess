@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import type { Word, WordInfo } from '../data/types';
 import {
   builtSentence,
+  LEVELS,
   currentPhrase,
   defaultLabelOptions,
+  type Level,
   type CompletedPhrase,
   type LessonState,
 } from '../game/lesson';
@@ -55,6 +57,15 @@ export function Lookup({ word }: { word: string }) {
   );
 }
 
+/** A small coloured tag naming how good a move was. */
+export function LevelTag({ level }: { level: Level }) {
+  return (
+    <span className={`level-tag lvl-${level}`} title={LEVELS[level].meaning}>
+      <span aria-hidden>{LEVELS[level].symbol}</span> {LEVELS[level].name}
+    </span>
+  );
+}
+
 const RELATION_NAME: Record<string, string> = {
   target: 'the exact word',
   option: 'also right',
@@ -98,6 +109,10 @@ export function FeedbackCard({ feedback: f, study = 'balanced' }: { feedback: Fe
   if (option) {
     title = `✓ Right — ${f.played.san} works too`;
     verdict = 'This part of the phrase is open, so your word makes a correct sentence, and the move was a good one.';
+  } else if (f.outcome === 'correct' && played && !played.best) {
+    title = `✓ Right word — ${f.played.san} is a sound move`;
+    verdict =
+      'The word fits the phrase, and the move was a good one. Several sound moves carried a fitting word; the engine preferred another.';
   } else if (f.outcome === 'correct') {
     title = `✓ Right — ${f.best.san} was the best move`;
     verdict = 'Exactly the word this phrase needs, on the strongest move.';
@@ -141,7 +156,7 @@ export function FeedbackCard({ feedback: f, study = 'balanced' }: { feedback: Fe
       : f.before.length + 1 === f.total
         ? 'Closes the phrase'
         : `Word ${f.before.length + 1} of ${f.total}`;
-  const showBest = f.outcome !== 'correct' || option;
+  const showBest = f.outcome !== 'correct' || !played?.best;
 
   return (
     <div className={`card feedback ${f.outcome}`} role="status">
@@ -159,6 +174,22 @@ export function FeedbackCard({ feedback: f, study = 'balanced' }: { feedback: Fe
         </dd>
         <dt>Result</dt>
         <dd>{verdict}</dd>
+        <dt>Move level</dt>
+        <dd>
+          {f.playedLevel ? (
+            <>
+              <LevelTag level={f.playedLevel} /> {LEVELS[f.playedLevel].meaning}.
+            </>
+          ) : (
+            'Not among the moves the engine rated.'
+          )}
+          {f.outcome !== 'correct' && (
+            <>
+              {' '}
+              The best move was <LevelTag level={f.bestLevel} />.
+            </>
+          )}
+        </dd>
         {showBest && (
           <>
             <dt>Best move</dt>
@@ -276,6 +307,9 @@ export function FeedbackCard({ feedback: f, study = 'balanced' }: { feedback: Fe
                   </td>
                   <td>“{l.word.en}”</td>
                   <td className="muted">{RELATION_NAME[l.relation]}</td>
+                  <td>
+                    <LevelTag level={l.level} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -362,7 +396,7 @@ export function PhrasePanel({ lesson, feedback, study = 'balanced' }: Props) {
         <p>
           {nextIsOpen
             ? 'Open choice: several words fit here, and each sits on a good move — pick any of them.'
-            : 'The best move carries the exact word. Other good moves may carry close words, so-so moves carry wrong forms, and weak moves carry opposites or unrelated words.'}
+            : 'A few sound moves each carry a word that fits the phrase: the best move has the exact word, and other good moves have it too, or a close word. The bad moves carry words that do not fit — opposites, wrong forms or unrelated words. Know the word and you can rule out the bad moves; chess picks the best of the rest.'}
         </p>
         <p>{STUDY_OPTIONS.find((o) => o.value === study)!.blurb}</p>
       </details>

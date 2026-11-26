@@ -59,8 +59,9 @@ export function Home({ settings, onSettings, onPlay, onStory, onTrial, onDaily }
       <section className="hero">
         <h1>Learn Italian one move at a time</h1>
         <p>
-          You get a phrase in English. Each turn, the engine’s top moves carry Italian words — the
-          strongest move carries the word you need next. Find the word and you find the move.
+          You get a phrase in English. Each turn, a few sound moves carry Italian words that fit it and the
+          bad moves carry words that don’t. Know the word and you avoid the bad moves; find the best move
+          and you have found the word.
         </p>
       </section>
 

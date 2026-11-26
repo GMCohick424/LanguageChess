@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { countSentences, joinPieces, storyTrees } from '../data/italian/story';
-import type { Label } from '../game/lesson';
+import { moveLevel, type Label } from '../game/lesson';
 import { useStory, type BuiltSentence, type StoryFeedback, type StoryOption } from '../game/useStory';
 import type { Settings } from '../storage/progress';
 import { speak } from './PhrasePanel';
@@ -169,7 +169,7 @@ export function StoryGame({ settings, onSettings, onHome }: Props) {
 
   const targets = useMemo(() => (selected ? g.targetsFrom(selected) : []), [selected, g]);
   const labels: Label[] = useMemo(
-    () => g.options.map((o) => ({ ...o, word: { it: o.branch.it, en: o.branch.en }, relation: 'option' as const })),
+    () => g.options.map((o) => ({ ...o, word: { it: o.branch.it, en: o.branch.en }, relation: 'option' as const, level: moveLevel(o.loss, { best: o.rank === 1 }), best: o.rank === 1 })),
     [g.options],
   );
   const total = useMemo(() => storyTrees.reduce((n, t) => n + countSentences(t.start), 0), []);

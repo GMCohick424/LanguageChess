@@ -34,9 +34,14 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <button className="brand" onClick={home}>
-          <span className="brand-mark">♞</span> LanguageChess
-        </button>
+        <div className="brand-group">
+          <button className="brand" onClick={home}>
+            <span className="brand-mark">♞</span> LanguageChess
+          </button>
+          <span className="version" title="Development version — see CHANGELOG.md">
+            v{__APP_VERSION__} · dev
+          </span>
+        </div>
         <div className="topbar-right">
           <div className="theme-picker" role="group" aria-label="Colour scheme">
             {THEMES.map((t) => (

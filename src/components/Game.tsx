@@ -6,7 +6,7 @@ import { useGame } from '../game/useGame';
 import { STUDY_OPTIONS, loadDev, saveDev, type DevConfig, type Settings, type Study } from '../storage/progress';
 import { DevPanel } from './DevPanel';
 import { Segmented } from './Home';
-import { PhrasePanel, lessonBanner, speak } from './PhrasePanel';
+import { LevelTag, PhrasePanel, lessonBanner, speak } from './PhrasePanel';
 import { SentenceBanner } from './SentenceBanner';
 import { PIECE_GLYPH, WordOverlay } from './WordOverlay';
 
@@ -150,7 +150,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
               allowDrawingArrows: false,
               // After a miss or a near-miss, point at the move that was best.
               arrows:
-                g.feedback && (g.feedback.outcome !== 'correct' || settings.study === 'chess')
+                g.feedback && (!g.feedback.playedLabel?.best || settings.study === 'chess')
                   ? [{ startSquare: g.feedback.best.from, endSquare: g.feedback.best.to, color: '#2f9e5b' }]
                   : [],
               onPieceDrop: ({ sourceSquare, targetSquare }) => {
@@ -167,6 +167,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
               selected={selected}
               showScores={dev.showScores}
               hideWords={settings.study === 'italian'}
+              showLevels={settings.showLevels}
               showKinds={dev.showKinds}
             />
           )}
@@ -270,6 +271,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
                       <span className="san">
                         {PIECE_GLYPH[l.piece]} {l.san}
                       </span>
+                      {settings.showLevels && <LevelTag level={l.level} />}
                       <span className="cand-word">{settings.study === 'italian' ? '• • •' : l.word.it}</span>
                     </button>
                   </li>
@@ -307,6 +309,14 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
               }}
             />
             Put a word on every possible move
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={settings.showLevels}
+              onChange={(e) => onSettings({ showLevels: e.target.checked })}
+            />
+            Show each move's level on the board (brilliant, best, book, mistake…)
           </label>
           <label className="check">
             <input type="checkbox" checked={settings.audio} onChange={(e) => onSettings({ audio: e.target.checked })} />

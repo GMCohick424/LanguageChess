@@ -1743,3 +1743,305 @@ details.how .check {
     padding: 12px 14px;
   }
 }
+
+/* ───────────── Move levels ───────────── */
+
+:root {
+  --lvl-brilliant: #128f8b;
+  --lvl-best: #2e7d4f;
+  --lvl-book: #8a6a45;
+  --lvl-excellent: #4c8f3a;
+  --lvl-good: #5f7f52;
+  --lvl-inaccuracy: #b98a00;
+  --lvl-mistake: #c8661f;
+  --lvl-blunder: #b3261e;
+}
+
+.level-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+  border-radius: 6px;
+  padding: 1px 7px;
+  white-space: nowrap;
+  background: var(--lvl);
+}
+
+.lvl-brilliant { --lvl: var(--lvl-brilliant); }
+.lvl-best { --lvl: var(--lvl-best); }
+.lvl-book { --lvl: var(--lvl-book); }
+.lvl-excellent { --lvl: var(--lvl-excellent); }
+.lvl-good { --lvl: var(--lvl-good); }
+.lvl-inaccuracy { --lvl: var(--lvl-inaccuracy); }
+.lvl-mistake { --lvl: var(--lvl-mistake); }
+.lvl-blunder { --lvl: var(--lvl-blunder); }
+
+.word-chip.lvl {
+  border: 2px solid var(--lvl);
+  padding-left: 2px;
+}
+
+.chip-level {
+  background: var(--lvl);
+  color: #fff;
+  border-radius: 99px;
+  font-size: 0.85em;
+  font-weight: 800;
+  min-width: 1.5em;
+  text-align: center;
+  padding: 1px 3px;
+  line-height: 1.1;
+}
+
+/* ───────────── Contrast: headers stand apart from the box under them ───────────── */
+
+.feedback,
+.feedback.correct,
+.feedback.close,
+.feedback.missed,
+.feedback.good,
+.feedback.bad {
+  background: var(--surface);
+  border: 2px solid var(--fb, var(--line));
+  padding: 0 0 14px;
+  overflow: hidden;
+}
+
+.feedback.correct,
+.feedback.good { --fb: var(--green); }
+.feedback.close { --fb: #b98a00; }
+.feedback.missed,
+.feedback.bad { --fb: #b3402b; }
+
+.feedback > * {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.feedback > .feedback-title,
+.feedback.correct .feedback-title,
+.feedback.close .feedback-title,
+.feedback.missed .feedback-title {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  background: var(--fb);
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.feedback:not(:has(.feedback-title)) {
+  padding-top: 12px;
+}
+
+.rows dt {
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+.facts {
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+/* Word boxes: a white box with a strong coloured edge, dark text, and the meaning clearly below. */
+.slot.correct,
+.slot.close,
+.slot.missed {
+  background: var(--surface);
+  border-width: 2px;
+  border-style: solid;
+}
+
+.slot.correct { border-color: var(--green); box-shadow: inset 0 -4px 0 var(--green-soft); }
+.slot.close { border-color: #b98a00; box-shadow: inset 0 -4px 0 var(--warn-bg); }
+.slot.missed { border-color: #b3402b; box-shadow: inset 0 -4px 0 var(--red-soft); }
+
+.slot-word {
+  color: var(--ink);
+}
+
+.slot-gloss {
+  color: var(--ink);
+  opacity: 0.75;
+  border-top: 1px solid var(--line);
+  margin-top: 3px;
+  padding-top: 2px;
+  width: 100%;
+  text-align: center;
+}
+
+.banner-word.correct,
+.banner-word.close,
+.banner-word.missed {
+  background: var(--surface);
+  border: 2px solid var(--bw);
+  border-bottom-width: 5px;
+  color: var(--ink);
+}
+
+.banner-word.correct { --bw: var(--green); }
+.banner-word.close { --bw: #b98a00; }
+.banner-word.missed { --bw: #b3402b; }
+
+.banner-word small {
+  color: var(--ink);
+  opacity: 0.75;
+  border-top: 1px solid var(--line);
+  margin-top: 3px;
+  padding-top: 2px;
+  width: 100%;
+  text-align: center;
+}
+
+.banner-label {
+  color: var(--ink);
+  opacity: 0.7;
+}
+
+.banner {
+  border-width: 2px;
+}
+
+.eyebrow,
+.facts-title {
+  color: var(--ink);
+  opacity: 0.7;
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.version {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+/* ───────────── More dark colour schemes ─────────────
+   All dark schemes share the tints for feedback, hints and warnings; each sets its own
+   background, surfaces, accent and board colours. */
+
+:root[data-theme='forest'],
+:root[data-theme='plum'],
+:root[data-theme='ember'],
+:root[data-theme='deepsea'],
+:root[data-theme='graphite'] {
+  --accent-ink: #14110f;
+  --green: #6fcf9b;
+  --green-soft: #1c382b;
+  --red-soft: #3d221d;
+  --sq-last: #d6b94f;
+  --sq-selected: #e79a4c;
+  --warn-bg: #3a3214;
+  --warn-line: #7a6a2a;
+  --warn-ink: #f0d273;
+  --red-line: #7a3a2e;
+  --green-line: #2f6b4d;
+  --danger-ink: #ff9d86;
+  --mark: #f3d77a;
+  --shadow: rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme='forest'] {
+  --bg: #0f1813;
+  --surface: #18241d;
+  --ink: #e6efe8;
+  --muted: #97ab9d;
+  --line: #2b3d32;
+  --accent: #e0a458;
+  --sq-light: #c9d6c4;
+  --sq-dark: #4f8a66;
+  --chip: #08100b;
+  --soft: #22332a;
+  --info-bg: #17303a;
+  --info-line: #2c5564;
+  --info-ink: #8fd0e6;
+}
+
+:root[data-theme='plum'] {
+  --bg: #17121d;
+  --surface: #221a2b;
+  --ink: #eee8f4;
+  --muted: #a99bb8;
+  --line: #3a2d48;
+  --accent: #f08fb0;
+  --sq-light: #d9cfe6;
+  --sq-dark: #8d6bb3;
+  --chip: #0e0a13;
+  --soft: #2f2440;
+  --info-bg: #1f2542;
+  --info-line: #39437a;
+  --info-ink: #a9b6ff;
+}
+
+:root[data-theme='ember'] {
+  --bg: #1a1411;
+  --surface: #261d18;
+  --ink: #f3eae3;
+  --muted: #b3a196;
+  --line: #40312a;
+  --accent: #ff8f5a;
+  --sq-light: #e6d3c2;
+  --sq-dark: #b9744a;
+  --chip: #100b09;
+  --soft: #342821;
+  --info-bg: #2b2a1a;
+  --info-line: #5a5630;
+  --info-ink: #e6d98a;
+}
+
+:root[data-theme='deepsea'] {
+  --bg: #0c161b;
+  --surface: #142329;
+  --ink: #e4f0f3;
+  --muted: #93aab2;
+  --line: #27404a;
+  --accent: #4fd1c5;
+  --sq-light: #c5dde2;
+  --sq-dark: #3f8c99;
+  --chip: #060d10;
+  --soft: #1c323a;
+  --info-bg: #17263f;
+  --info-line: #2d4a7a;
+  --info-ink: #9cc2ff;
+}
+
+:root[data-theme='graphite'] {
+  --bg: #141414;
+  --surface: #1f1f1f;
+  --ink: #ededed;
+  --muted: #a3a3a3;
+  --line: #363636;
+  --accent: #f2c14e;
+  --sq-light: #cfcfcf;
+  --sq-dark: #7c7c7c;
+  --chip: #0a0a0a;
+  --soft: #2a2a2a;
+  --info-bg: #1d2733;
+  --info-line: #364c66;
+  --info-ink: #9fc3ee;
+}
+
+.theme-picker {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* With ten colour swatches the top bar needs the room: drop the side note on narrower windows. */
+@media (max-width: 980px) {
+  .topbar-note {
+    display: none;
+  }
+}

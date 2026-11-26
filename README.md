@@ -1,65 +1,89 @@
 # LanguageChess
 
-Learn Italian by playing chess against a bot. Each turn you are building a phrase one word at a time:
+Learn Italian by playing chess. You play a bot, and the moves on the board carry Italian words: knowing the word helps you find a good move, and finding the best move teaches you the word.
 
-- the **best move** carries the exact word the phrase needs,
-- other **good moves** may carry a close word (a near-synonym), which still counts,
-- **weak moves** carry the opposite word, or an unrelated one.
+**Play it:** https://gmcohick424.github.io/LanguageChess/
 
-Each word chip shows the piece that carries it, so two pieces heading for the same square are different answers.
+It runs entirely in the browser — no account, no server. Progress is saved on your own device.
 
-There is a second game type, **Sentence builder**: every word on the board continues the sentence correctly and just says something different. The options sit on the engine's best moves, each move is explained afterwards along with what the other moves would have said, and a new sentence starts when one is finished.
+## How it works
 
-Two quicker modes use the same sentences, start from simple positions with few pieces, and only let you play moves that carry words:
+Each turn you are building a sentence. The chess engine scores every legal move, and then:
 
-- **Daily puzzle** — one sentence a day that ends in checkmate: the position has a forced mate in three or four, and each piece of the sentence sits on the next mating move. Three wrong pieces ends it. Optional hints explain the goal and the next move. Includes a streak and unlimited practice puzzles.
-- **Time trial** — build as many sentences as you can in one, two or three minutes.
+- a few **sound moves** carry a word that fits the sentence — the best move always has the exact word;
+- the **bad moves** carry words that do not fit: an opposite, a wrong form, or an unrelated word.
 
-Also in the game:
+So Italian knowledge rules out the bad moves, and chess picks the best of the rest. After every move you see what you played, the best move, how good each was, and the grammar of the word.
 
-- **Grammar & tenses** subjects (present, past, imperfect, future, conditional, reflexive verbs), each with a memory tip. Their near-miss words are wrong forms of the same verb.
-- **More subjects**: weather & time, family & friends, feelings & health, home & daily life.
-- **Open choices**: some phrases have a blank ("This is my ___") where several words are right, so several good moves count.
-- **Phrases that suit the position**: a help phrase when you are in check, an ordering phrase when the best move is a capture, an open phrase when many moves are good, and so on.
-- **Word facts** after every move: part of speech, gender and number, or verb, tense and person.
-- **Study toggle** (home page and in the word game): *Balanced* shows words and moves together; *Study Italian* hides the words until you move, so you find the move by chess alone and are then taught every word that was on the board; *Study chess* keeps the words as your guide and explains each move as chess (evaluation, what it does, the engine's line).
-- **Dictionary links**: every word in the explanations has a link to its WordReference page.
-- **Large sentence banner** across the top of every game, with the explanations in a panel on the right.
-- **Colour schemes**: Classic, Midnight (dark), Ocean, Rose and Slate — the round swatches in the top bar.
-- **Take back / redo** with the buttons under the board or the ← and → arrow keys.
-- **Put a word on every possible move** — a checkbox beside the board.
-- **Dev panel** at the bottom of the side panel: how many moves carry words, the good/weak thresholds, engine depth, bot strength, reveal toggles, and a box to load any position.
+## Game types
 
-## Run it
+| Mode | What you do |
+|---|---|
+| **Find the word** | Build a given phrase one word at a time. 16 subjects: everyday topics (travel, food, family, health…) and grammar (present, past, imperfect, future, conditional, reflexive verbs). |
+| **Free build** | No wrong answers: every option continues the sentence correctly and just says something different. |
+| **Time trial** | Build as many sentences as you can in one to three minutes, from simple positions. |
+| **Daily puzzle** | One sentence a day that ends in checkmate, with optional hints and unlimited practice puzzles. |
+
+## Features
+
+- **Study toggle** — *Balanced*; *Study Italian* (words hidden until you move, then all revealed); *Study chess* (the move is explained: evaluation, what it does, the engine's line).
+- **Move levels** — Brilliant, Best, Book, Excellent, Good, Inaccuracy, Mistake, Blunder; optionally shown on the board.
+- **Explanations** — part of speech, gender and number, or verb, tense and person for every word, with a dictionary link.
+- **Open choices** — some slots accept several right words.
+- **Phrases that suit the position** — a "help" phrase when you are in check, an ordering phrase when the best move is a capture.
+- **Take back / redo** — buttons or the ← and → keys.
+- **Ten colour schemes**, four light and six dark.
+- **Spoken Italian** for finished sentences, using the browser's voice.
+- **Dev panel** — sliders for how moves are chosen, bot strength, engine depth, and a box to load any position.
+
+## Run it locally
+
+Requires Node.js 22 or newer.
 
 ```bash
+git clone https://github.com/GMCohick424/LanguageChess.git
 cd LanguageChess
 npm start
 ```
 
-`npm start` installs what it needs the first time, starts the app and opens it in your browser. Requires Node.js 20 or newer.
+`npm start` installs what it needs the first time, starts the app and opens it in your browser.
+
+| Command | What it does |
+|---|---|
+| `npm start` | Install if needed, run the dev server, open the browser |
+| `npm test` | Run the logic tests |
+| `npm run build` | Build the static site into `dist/` |
+| `npm run preview` | Serve the built site locally |
+
+## Project layout
+
+```
+src/
+  components/   screens and UI pieces
+  game/         game logic: move labelling, lessons, chess notes, puzzles
+  engine/       Stockfish wrapper
+  data/italian/ phrases, close words, grammar facts, sentence trees
+  storage/      settings and progress in localStorage
+public/stockfish/   the chess engine (WASM)
+docs/           architecture, where-to-change guide, content guide
+```
+
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md) — system diagram and how a turn works
+- [docs/where-to-change.md](docs/where-to-change.md) — which file to open for each feature
+- [docs/content-guide.md](docs/content-guide.md) — how the Italian content is written and what has been verified
+- [CHANGELOG.md](CHANGELOG.md) — version history
+
+## About the Italian
+
+The content was written for this project and then checked against WordReference and Treccani: word meanings, noun genders, verb forms and close-word pairs were confirmed, and the corrections found were applied. Whole sentences were mostly confirmed piece by piece. It has not been reviewed by a native speaker; see the [content guide](docs/content-guide.md) for exactly what was and was not checked.
 
 ## Hosting
 
-Every push to `main` runs the tests, builds the site and publishes it to GitHub Pages (see `.github/workflows/deploy.yml`).
+Every push to `main` runs the tests, builds the site and publishes it to GitHub Pages (see `.github/workflows/deploy.yml`). The build uses relative paths, so it can be hosted on any static host.
 
 ## Credits
 
-The chess engine is [Stockfish](https://stockfishchess.org/), via [stockfish.js](https://github.com/nmrugg/stockfish.js), licensed under the GPL v3. The engine files in `public/stockfish/` are unmodified copies from that package.
-
-## Other commands
-
-- `npm test` — run the game-logic tests
-- `npm run build` — build a static site into `dist/` that can be hosted anywhere
-
-## Where things are
-
-- `src/data/italian/index.ts` — subjects, phrases, word-by-word meanings and explanations
-- `src/data/italian/grammar.ts` — grammar subjects, memory tips and wrong verb forms
-- `src/data/italian/more.ts` — extra subjects, open choices, and which phrases suit which game moments
-- `src/data/italian/wordinfo.ts` — part of speech and features for every word
-- `src/data/italian/story.ts` — branching sentences for the sentence builder
-- `src/data/italian/lexicon.ts` — close words and opposites
-- `src/game/daily.ts` — daily puzzle seeds, quick start positions, streak and best scores
-- `src/game/lesson.ts` — which moves get which words
-- `src/engine/stockfish.ts` — the chess engine (Stockfish, running in the browser)
+- Chess engine: [Stockfish](https://stockfishchess.org/), via [stockfish.js](https://github.com/nmrugg/stockfish.js), licensed under the GPL v3. The engine files in `public/stockfish/` are unmodified copies from that package.
+- Chess rules: [chess.js](https://github.com/jhlywa/chess.js). Board: [react-chessboard](https://github.com/Clariity/react-chessboard).

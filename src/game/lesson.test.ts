@@ -13,6 +13,8 @@ import {
   distractorPool,
   lookup,
   moveKey,
+  moveLevel,
+  naturalness,
   nextWord,
   recordChoice,
   type Candidate,
@@ -90,24 +92,32 @@ describe('assignLabels', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const labels = assignLabels(cands, vicino, pool, lex.vicino, current.words, five, seeded(seed));
       const by = (r: string) => labels.filter((l) => l.relation === r);
-      expect(by('target')).toHaveLength(1);
-      expect(by('target')[0]).toMatchObject({ san: 'Nf3', loss: 0, word: vicino });
+      // The exact word sits on the best move, and again on another sound move.
+      expect(by('target').length).toBeGreaterThanOrEqual(1);
+      expect(labels.find((l) => l.best)).toMatchObject({ san: 'Nf3', loss: 0, word: vicino, relation: 'target' });
+      for (const l of by('target')) expect(l.loss).toBeLessThanOrEqual(five.goodLoss);
       expect(by('synonym')).toHaveLength(1);
-      expect(by('synonym')[0]).toMatchObject({ san: 'e4', word: { it: 'accanto' } });
+      expect(by('synonym')[0]).toMatchObject({ word: { it: 'accanto' } });
+      expect(['e4', 'd4']).toContain(by('synonym')[0].san);
       expect(by('synonym')[0].loss).toBeLessThanOrEqual(five.goodLoss);
       expect(by('antonym')).toHaveLength(1);
       expect(by('antonym')[0]).toMatchObject({ san: 'g4', word: { it: 'lontano' } });
       expect(by('antonym')[0].loss).toBeGreaterThanOrEqual(five.weakLoss);
       expect(labels).toHaveLength(5);
-      expect(new Set(labels.map((l) => l.word.it)).size).toBe(labels.length);
+      // Only the exact word may repeat; every other word appears once.
+      const others = labels.filter((l) => l.relation !== 'target').map((l) => l.word.it);
+      expect(new Set(others).size).toBe(others.length);
       expect(new Set(labels.map(moveKey)).size).toBe(labels.length);
     }
   });
 
   it('falls back to unrelated words on the worst moves when the word has no relatives', () => {
     const labels = assignLabels(cands, current.words[0], pool, {}, current.words, five, seeded(4));
-    expect(labels.filter((l) => l.relation === 'target')).toHaveLength(1);
+    // No relatives: the sound moves all carry the exact word.
+    const right = labels.filter((l) => l.relation === 'target');
+    expect(right.map((l) => l.san).sort()).toEqual(['Nf3', 'd4', 'e4']);
     const wrong = labels.filter((l) => l.relation !== 'target');
+    for (const l of wrong) expect(l.loss).toBeGreaterThan(five.goodLoss);
     expect(wrong.every((l) => l.relation === 'unrelated')).toBe(true);
     expect(wrong.map((l) => l.san)).toContain('g4');
   });
@@ -139,11 +149,17 @@ describe('assignLabels', () => {
       const labels = assignLabels(many, vicino, pool, lex.vicino, current.words, { ...five, maxLabels: n }, seeded(n));
       expect(labels).toHaveLength(n);
       expect(labels.some((l) => l.relation === 'target')).toBe(true);
-      if (n > 2) expect(labels.some((l) => l.san === 'm29')).toBe(true);
+      // A real spread: sound moves and outright blunders both appear once there is room.
+      if (n >= 6) {
+        expect(labels.some((l) => l.level === 'blunder')).toBe(true);
+        expect(labels.some((l) => l.level === 'mistake')).toBe(true);
+        expect(labels.some((l) => l.level === 'inaccuracy')).toBe(true);
+        expect(labels.some((l) => ['excellent', 'good'].includes(l.level))).toBe(true);
+      }
     }
   });
 
-  it('puts wrong forms on the least-bad moves and opposites on the worst', () => {
+  it('puts wrong forms and opposites only on bad moves, the opposite on the worst', () => {
     const entry = {
       ant: [{ it: 'lontano', en: 'far' }],
       forms: [
@@ -157,7 +173,9 @@ describe('assignLabels', () => {
     expect(forms).toHaveLength(2);
     expect(antonym.san).toBe('g4');
     for (const f of forms) expect(f.loss).toBeLessThan(antonym.loss);
-    expect(forms.map((f) => f.san).sort()).toEqual(['d4', 'e4']);
+    expect(forms.map((f) => f.san).sort()).toEqual(['c3', 'f3']);
+    // The sound moves keep words that fit.
+    for (const san of ['Nf3', 'e4', 'd4']) expect(labels.find((l) => l.san === san)!.relation).toBe('target');
   });
 
   it('prefers a lexicon entry written for one phrase', () => {
@@ -165,6 +183,63 @@ describe('assignLabels', () => {
     expect(lookup(l, 'pp-1', 'ho').forms).toHaveLength(1);
     expect(lookup(l, 'tr-4', 'ho').syn).toHaveLength(1);
     expect(lookup(l, 'tr-4', 'nope')).toEqual({});
+  });
+
+  it('prefers natural-looking moves within the same quality', () => {
+    // Four blunders of equal cost: a capture, a check, and two aimless edge moves.
+    const list: Candidate[] = [
+      c('g1', 'f3', 'Nf3', 30, 'n'),
+      { ...c('d1', 'd7', 'Qxd7', -400, 'q'), capture: true, early: true },
+      { ...c('f1', 'b5', 'Bb5+', -400, 'b'), check: true, early: true },
+      { ...c('b1', 'a3', 'Na3', -400, 'n'), early: true },
+      { ...c('a2', 'a4', 'a4', -400), early: true },
+    ];
+    for (let seed = 1; seed <= 20; seed++) {
+      const labels = assignLabels(list, vicino, pool, {}, current.words, { ...five, maxLabels: 3 }, seeded(seed));
+      expect(labels.map((l) => l.san).sort()).toEqual(['Bb5+', 'Nf3', 'Qxd7']);
+    }
+  });
+
+  it('rates moves the way chess sites do', () => {
+    expect(moveLevel(0, { best: true })).toBe('best');
+    expect(moveLevel(10)).toBe('excellent');
+    expect(moveLevel(30)).toBe('good');
+    expect(moveLevel(70)).toBe('inaccuracy');
+    expect(moveLevel(150)).toBe('mistake');
+    expect(moveLevel(400)).toBe('blunder');
+    expect(moveLevel(20, { book: true })).toBe('book');
+    expect(moveLevel(300, { book: true })).toBe('blunder');
+    expect(moveLevel(50, { book: true })).toBe('inaccuracy');
+    expect(moveLevel(0, { best: true, brilliant: true })).toBe('brilliant');
+    expect(moveLevel(0, { best: true, book: true })).toBe('best');
+    expect(naturalness({ ...c('e2', 'e4', 'e4', 0), early: true, book: true })).toBeGreaterThan(
+      naturalness({ ...c('a2', 'a4', 'a4', 0), early: true }),
+    );
+  });
+
+  it('gives every label a level, with the target on the best move', () => {
+    const labels = assignLabels(cands, vicino, pool, lex.vicino, current.words, { ...five, maxLabels: 6 }, seeded(9));
+    expect(labels.find((l) => l.best)!.level).toBe('best');
+    expect(labels.filter((l) => l.best)).toHaveLength(1);
+    for (const l of labels) expect(l.level).toBeDefined();
+  });
+
+  it('never puts a wrong word on a sound move, or a fitting word on a bad one', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const labels = assignLabels(cands, vicino, pool, lex.vicino, current.words, { ...five, maxLabels: 6 }, seeded(seed));
+      for (const l of labels) {
+        const fits = ['target', 'option', 'synonym'].includes(l.relation);
+        expect(fits, `${l.san} ${l.relation}`).toBe(l.loss <= five.goodLoss);
+      }
+      expect(labels.filter((l) => l.loss <= five.goodLoss).length).toBeGreaterThanOrEqual(2);
+      expect(labels.filter((l) => l.loss > five.goodLoss).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('can be made strict: only the best move is right', () => {
+    const labels = assignLabels(cands, vicino, pool, {}, current.words, { ...five, validMoves: 1 }, seeded(2));
+    expect(labels.filter((l) => l.relation === 'target')).toHaveLength(1);
+    expect(labels.find((l) => l.relation === 'target')!.best).toBe(true);
   });
 
   it('handles forced moves and empty input', () => {

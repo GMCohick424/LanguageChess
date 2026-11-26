@@ -78,6 +78,15 @@ export function DevPanel({ dev, onChange, labels, canReroll, onReroll, onLoadFen
           onChange={(maxLabels) => onChange({ maxLabels })}
         />
         <Slider
+          label="Sound moves that carry a fitting word"
+          help="The best move plus this many minus one other good moves. With 1, only the best move is right."
+          value={dev.validMoves}
+          min={1}
+          max={6}
+          disabled={dev.allMoves}
+          onChange={(validMoves) => onChange({ validMoves })}
+        />
+        <Slider
           label="Good-move margin"
           help="Moves this close to the best can carry a close word and count as found."
           value={dev.goodLoss}

@@ -1,4 +1,4 @@
-import type { Label } from '../game/lesson';
+import { LEVELS, type Label } from '../game/lesson';
 
 export const PIECE_GLYPH: Record<string, string> = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
 export const PIECE_NAME: Record<string, string> = {
@@ -21,13 +21,15 @@ interface Props {
   showKinds?: boolean;
   /** Study Italian: show that a move carries a word, but not which word. */
   hideWords?: boolean;
+  /** Show a badge with each move's level: brilliant, best, book, mistake and so on. */
+  showLevels?: boolean;
 }
 
 /**
  * Word chips drawn over the board. A chip belongs to one move, not one square:
  * it shows the moving piece, and two pieces heading for the same square get a chip each.
  */
-export function WordOverlay({ labels, orientation, selected, showScores, showKinds, hideWords }: Props) {
+export function WordOverlay({ labels, orientation, selected, showScores, showKinds, hideWords, showLevels }: Props) {
   const bySquare = new Map<string, Label[]>();
   for (const l of labels) bySquare.set(l.to, [...(bySquare.get(l.to) ?? []), l]);
 
@@ -47,8 +49,13 @@ export function WordOverlay({ labels, orientation, selected, showScores, showKin
             {group.map((l) => (
               <span
                 key={l.from + l.to + (l.promotion ?? '')}
-                className={`word-chip ${selected && selected !== l.from ? 'dim' : ''} ${selected === l.from ? 'lit' : ''} ${showKinds ? `kind-${l.relation}` : ''}`}
+                className={`word-chip ${selected && selected !== l.from ? 'dim' : ''} ${selected === l.from ? 'lit' : ''} ${showKinds ? `kind-${l.relation}` : ''} ${showLevels ? `lvl lvl-${l.level}` : ''}`}
               >
+                {showLevels && (
+                  <span className="chip-level" title={LEVELS[l.level].name}>
+                    {LEVELS[l.level].symbol}
+                  </span>
+                )}
                 <span className="chip-piece">{PIECE_GLYPH[l.piece]}</span>
                 {hideWords ? '• • •' : l.word.it}
                 {showScores && (

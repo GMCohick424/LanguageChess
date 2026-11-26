@@ -19,6 +19,8 @@ export interface Settings {
   audio: boolean;
   theme: Theme;
   study: Study;
+  /** Show how good each labelled move is (brilliant, best, book, mistake…). Gives the answer away. */
+  showLevels: boolean;
 }
 
 /**
@@ -55,6 +57,11 @@ export const THEMES = [
   { id: 'ocean', name: 'Ocean', a: '#eef5f8', b: '#6aa6ba' },
   { id: 'rose', name: 'Rose', a: '#fbf2f2', b: '#cf91a2' },
   { id: 'slate', name: 'Slate', a: '#f1f2f4', b: '#8a93a1' },
+  { id: 'forest', name: 'Forest night', a: '#101a15', b: '#4f8a66' },
+  { id: 'plum', name: 'Plum', a: '#19131f', b: '#8d6bb3' },
+  { id: 'ember', name: 'Ember', a: '#1c1512', b: '#b9744a' },
+  { id: 'deepsea', name: 'Deep sea', a: '#0d181d', b: '#3f8c99' },
+  { id: 'graphite', name: 'Graphite', a: '#161616', b: '#7c7c7c' },
 ] as const;
 
 export type Theme = (typeof THEMES)[number]['id'];
@@ -62,7 +69,7 @@ export type Theme = (typeof THEMES)[number]['id'];
 const PROGRESS_KEY = 'languagechess.progress.v1';
 const SETTINGS_KEY = 'languagechess.settings.v1';
 
-export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced' };
+export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced', showLevels: false };
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -117,6 +124,8 @@ export function saveSettings(s: Settings) {
 export interface DevConfig {
   /** How many moves carry a word each turn. */
   maxLabels: number;
+  /** How many sound moves carry a word that fits the sentence (1 = only the best move). */
+  validMoves: number;
   /** Put a word on every legal move, ignoring the limit above. */
   allMoves: boolean;
   /** Deal phrases that suit what is happening on the board. */
@@ -141,6 +150,7 @@ const DEV_KEY = 'languagechess.dev.v1';
 
 export const defaultDev: DevConfig = {
   maxLabels: 8,
+  validMoves: 4,
   allMoves: false,
   matchPhrases: true,
   goodLoss: 35,

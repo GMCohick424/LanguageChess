@@ -1,0 +1,92 @@
+# Where to change things
+
+Find the feature in the left column; the right columns say which file to open and what to look for. Paths are relative to `src/` unless they start with another folder.
+
+## Italian content
+
+| I want to… | File | Look for |
+|---|---|---|
+| Add or edit a phrase in an everyday subject | `data/italian/index.ts` (first six subjects), `data/italian/more.ts` (weather, family, health, home) | `phrase(id, english, italian, [glosses], note)` — one gloss per Italian word |
+| Add a whole new subject | `data/italian/more.ts` | Copy a `Category` block and add it to `moreCategories` |
+| Add or edit a grammar/tense subject or its memory tip | `data/italian/grammar.ts` | The `tip` field and the `phrases` list of each category |
+| Make a slot open-ended (several right words) | `data/italian/more.ts` | The last argument of `phrase(...)`: `{ slotIndex: [[italian, english], …] }`, or `openPatches` for phrases defined in `index.ts`. The English must contain `___` |
+| Change close words or opposites | `data/italian/lexicon.ts` | `syn` and `ant` per word. A close word counts as a right answer, so it must fit the sentence |
+| Change wrong verb forms used as near-misses | `data/italian/grammar.ts` | `grammarLexicon`; keys like `"pp-1:ho"` apply to one phrase |
+| Change a word's part of speech or features | `data/italian/wordinfo.ts` | The `raw` map; every phrase word must have an entry (a test enforces it) |
+| Decide which phrases suit which game moments | `data/italian/more.ts` | The `situations` map (check, capture, castle, winning, losing, opening, endgame) |
+| Add or edit sentence-builder sentences | `data/italian/story.ts` | `b(italian, english, note, next)` pieces; the `add(...)` block near the end extends lists |
+| Stop a wrong combination in the sentence builder | `data/italian/story.ts` | Give that parent its own list (see `haveEnd`, `whereIsEnd`, `preferEnd`, `without(...)`) |
+| Change the dictionary link target | `components/PhrasePanel.tsx` | `lookupUrl` |
+
+After any content change run `npm test`: the tests check that glosses line up, every word has grammar facts, open slots have a blank, and sentence-builder trees are well formed.
+
+## How the word game behaves
+
+| I want to… | File | Look for |
+|---|---|---|
+| Change which moves carry right and wrong words | `game/lesson.ts` | `assignLabels` |
+| Change how many moves carry a word, or how many are "right" | `storage/progress.ts` | `defaultDev.maxLabels`, `defaultDev.validMoves` (also sliders in the dev panel) |
+| Change what counts as a good or a weak move | `storage/progress.ts` | `defaultDev.goodLoss`, `defaultDev.weakLoss` (centipawns) |
+| Change which moves look "natural" | `game/lesson.ts` | `naturalness` |
+| Change the level thresholds (Best, Mistake, Blunder…) or their names and symbols | `game/lesson.ts` | `moveLevel`, `LEVELS` |
+| Change what makes a move "brilliant" | `game/useGame.ts` | The loop that sets `c.brilliant` in `prepareTurn` |
+| Add opening lines to the book | `game/book.ts` | `BOOK_LINES` (space-separated SAN) |
+| Change how a phrase is chosen for the position | `game/lesson.ts` | `pickPhrase`, `situationTags`, `TAG_WEIGHT`, `TAG_REASON` |
+| Change phrase order, retries, or what "mastered" means | `game/lesson.ts` | `createLesson`, `recordChoice` |
+| Change what happens when the player moves | `game/useGame.ts` | `playerMove` |
+| Change take-back / redo | `game/useGame.ts` | `snapshot`, `restore`, `undo`, `redo`; the key handler is in `components/Game.tsx` |
+| Change the three study modes | `storage/progress.ts` (`STUDY_OPTIONS` text), `components/Game.tsx` (`hideWords`), `components/PhrasePanel.tsx` (`study === 'chess'` and `study === 'italian'` blocks) | |
+
+## Chess engine and explanations
+
+| I want to… | File | Look for |
+|---|---|---|
+| Change bot strength for Easy / Medium / Hard | `game/useGame.ts` | `BOT` |
+| Change how deep moves are analysed | `storage/progress.ts` | `defaultDev.depth`; the sentence modes use `DEPTH` / `FAST_DEPTH` in `game/useStory.ts` |
+| Swap the engine build | `engine/stockfish.ts` (`getEngine` URL) and `public/stockfish/` | |
+| Change how the engine is talked to (UCI) | `engine/stockfish.ts` | `analyse`, `botMove` |
+| Change the "why this move is good" reasons | `game/chessNotes.ts` | `describeMove`, `explainMove`, `clarity` |
+| Change how evaluations are worded | `game/chessNotes.ts` | `evalText`, `evalMeaning` |
+
+## Sentence builder, time trial and puzzles
+
+| I want to… | File | Look for |
+|---|---|---|
+| Change how many options appear per turn | `game/useStory.ts` | `MAX_OPTIONS` |
+| Change the rules shared by these modes | `game/useStory.ts` | `StoryConfig` and `playerMove` |
+| Change time-trial lengths | `components/QuickModes.tsx` | `TRIAL_LENGTHS` |
+| Change the simplified starting positions | `game/daily.ts` | `QUICK_POSITIONS` |
+| Change or add checkmate puzzles | `game/daily.ts` | `MATE_POSITIONS` (keyed by moves to mate; each must be a verified forced mate) |
+| Change how the daily puzzle is chosen | `game/daily.ts` | `makePuzzle`, `seededRng`, `dateKey` |
+| Change tries allowed in a puzzle | `components/QuickModes.tsx` | `MAX_MISTAKES` |
+| Change the puzzle hints | `components/QuickModes.tsx` | `showGoal` and `moveHint` blocks in `PuzzleRun` |
+| Change streak or best-score rules | `game/daily.ts` | `dailyStreak`, `saveTrialBest` |
+
+## Screens and appearance
+
+| I want to… | File | Look for |
+|---|---|---|
+| Change the home page layout or add a mode card | `components/Home.tsx` | |
+| Add a new screen | `App.tsx` | The `Screen` type and the render block |
+| Change the big sentence banner | `components/SentenceBanner.tsx`; styles under "Large sentence banner" in `styles.css` | |
+| Change the feedback card rows | `components/PhrasePanel.tsx` | `FeedbackCard` |
+| Change the word chips on the board | `components/WordOverlay.tsx`; `.word-chip` in `styles.css` | |
+| Change the finished-phrase cards | `components/PhrasePanel.tsx` | `PhraseCard` |
+| Change the end-of-game summary | `components/Summary.tsx` | |
+| Change the checkmate / game-over box | `components/Game.tsx` | `game-over` block |
+| Add or edit a colour scheme | `styles.css` (a `:root[data-theme='…']` block) and `storage/progress.ts` (`THEMES`) | Every scheme sets the same variables as `:root` |
+| Change board colours | `styles.css` | `--sq-light`, `--sq-dark`, `--sq-last`, `--sq-selected` per scheme |
+| Change level colours | `styles.css` | `--lvl-…` variables |
+| Change desktop vs phone layout | `styles.css` | The `@media` blocks; `--board` sets the board size |
+| Add a dev-panel control | `components/DevPanel.tsx` and `DevConfig` in `storage/progress.ts` | |
+| Change spoken audio | `components/PhrasePanel.tsx` | `speak` |
+
+## Project plumbing
+
+| I want to… | File |
+|---|---|
+| Bump the version shown beside the logo | `package.json` (`"version"`), and add an entry to `CHANGELOG.md` |
+| Change the saved-settings defaults | `storage/progress.ts` (`defaultSettings`) |
+| Change what gets deployed, or the Node version used | `.github/workflows/deploy.yml` |
+| Change the base path or build options | `vite.config.ts` |
+| Change the one-command start | `package.json` (`prestart`, `start`) |

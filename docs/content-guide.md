@@ -1,0 +1,54 @@
+# Content guide
+
+How the Italian content is written, and what has and has not been checked.
+
+## A phrase
+
+```ts
+phrase('tr-2', 'I would like a ticket to ___.', 'Vorrei un biglietto per Roma.',
+  ['I would like', 'a', 'ticket', 'for', 'Rome'],
+  'Vorrei (I would like) is the polite way to ask for anything.',
+  { 4: [['Milano', 'Milan'], ['Napoli', 'Naples']] })
+```
+
+- **id** — unique, with the subject's prefix (`tr-`, `cs-`, `fo-`…).
+- **English** — what the player sees. Use `___` where a slot is open.
+- **Italian** — the full sentence with punctuation. It is split on spaces into words; punctuation is stripped and words are lower-cased for the chips.
+- **Glosses** — exactly one English gloss per Italian word, in order. These are literal, word-by-word meanings, so `per` in "un biglietto per Roma" is glossed "for".
+- **Note** — one or two sentences of grammar or usage. Keep claims modest: several early notes were corrected for overstating a rule.
+- **Open slots** (optional) — word index → other words that make an equally correct sentence. Check gender, number and article agreement for each alternative.
+
+Every word must also have an entry in `wordinfo.ts`. If the same spelling plays two roles (noun *lavoro* / verb *lavoro*), add a phrase-specific key such as `'pe-13:lavoro'`.
+
+## Close words, opposites and wrong forms
+
+In `lexicon.ts` and `grammarLexicon`:
+
+- **`syn`** — a close word is accepted as a right answer, so it must be a real synonym that fits the sentence it replaces. Words that are regional, dated, formal-only or broader in meaning were removed.
+- **`ant`** — a true opposite. It is placed on bad moves.
+- **`forms`** — wrong forms of the same word (another person or tense), used as near-misses in the grammar subjects.
+
+## Sentence-builder pieces
+
+```ts
+b('un caffè', 'a coffee', 'Article + masculine noun.', [ …what can follow… ])
+```
+
+Every path from a tree's `start` list to a piece with no `next` must be a correct sentence, and the English pieces must read correctly when joined in the same order. Shared ending lists are the usual source of mistakes: an ending that suits one parent may be wrong after another. When that happens, give the parent its own list.
+
+## What was verified, and how
+
+In November 2026 the content was checked against WordReference (dictionary and conjugator) and Treccani. Cambridge, Collins and Reverso blocked automated access.
+
+| Checked | Result |
+|---|---|
+| Word meanings in all phrases | Confirmed almost throughout; one error fixed (*noci* means walnuts, not nuts in general) |
+| Noun genders and verb tense/person in `wordinfo.ts` | All confirmed |
+| Verb forms in the grammar subjects | All 184 matched the conjugation tables |
+| Close-word and opposite pairs | Most confirmed; loose, regional and dated ones removed |
+| Whole sentences | A minority appear in a source as written or as a close parallel; most were confirmed piece by piece |
+| Sentence-builder combinations | Read through list by list; wrong combinations were fixed. None could be confirmed by finding the sentence in a source |
+
+**Not source-checked:** cultural remarks in notes (for example about ordering in a bar), a few grammar generalisations that only teaching materials state, and the small function words, which were not looked up individually.
+
+Treat the content as carefully reviewed but not as reviewed by a native speaker. The "dictionary ↗" link beside each word opens its WordReference page.
