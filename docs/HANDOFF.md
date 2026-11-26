@@ -1,0 +1,59 @@
+# Handoff — where things stand
+
+Written 26 November 2026, at version **0.18.0**. Read this first, then [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
+
+## State
+
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving 0.18.0.
+- **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
+- **Local folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. Run with `npm start`. Tests: `npm test` (72 passing). Build: `npm run build`.
+- Everything up to 0.18.0, and this file, is committed and pushed.
+- No background jobs, preview servers or checks are running.
+
+## How the owner likes to work
+
+- **Ask before pushing.** Commit and push only when told to; they have said "not yet" before. Once they say push, push and confirm the deploy.
+- **No hosting changes** until they ask. They want to move to proper hosting later (steps are listed below) but said not to change anything yet.
+- **Translations must be sourced.** Check new language content against real dictionaries (WordReference, Treccani, RAE, Larousse, TLFi), not from memory, and say plainly what could not be confirmed. Collins, Cambridge and Reverso block automated access.
+- **Bump the version** in `package.json` for each round of work and add a `CHANGELOG.md` entry. The badge beside the logo reads from `package.json`.
+- Dev-only options belong in the dev panel, not the main controls.
+
+## Open items
+
+1. **German is unverified.** `src/data/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/data/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.
+2. **No native-speaker review** of any language. The dictionary checks caught real errors but most whole sentences were confirmed only piece by piece.
+3. **Starter languages are thin.** Spanish, French and German have two subjects each, no part-of-speech notes (`wordInfo` returns nothing), and no sentence builder, time trial or daily puzzle. Challenge links always open an Italian puzzle.
+4. **Things built but never seen working in a real session:**
+   - a move rated Brilliant (the rule is tested, but none has come up in play);
+   - the Share button itself (clipboard / phone share sheet);
+   - a real iPhone — only an emulated phone size was checked;
+   - drag-and-drop, the promotion picker, spoken audio, a draw, and the bot checkmating the player;
+   - Rose, Slate and four of the five newer dark colour schemes were not viewed.
+5. **Known rough edges:**
+   - On a phone, long word chips overlap; "Notation list" mode reads better there.
+   - A background browser tab pauses the engine, so the game sits on "Placing words…" until the tab is active again.
+   - In a challenged time trial the length picker can still be changed, which no longer matches the friend's run.
+   - The sentence builder's English is made by joining pieces, so some lines read stiffly ("a tea that is hot").
+   - A few sentence-builder choice points offer four to seven options instead of eight, because the missing ones made wrong sentences.
+6. **Licensing.** Stockfish (in `public/stockfish/`) is GPL v3, credited in the README. The project's own code has no licence file.
+
+## Ideas discussed, not started
+
+- **Two-player.** Same-device pass-and-play is small. Online play needs a realtime backend, a way for both devices to see identical words, reconnect handling and anti-cheating; the owner was only curious and asked for it not to be built.
+- **Listening mode** (hear the word, find the move) and **more languages / more subjects** were suggested and not requested.
+
+## Steps toward proper hosting (none done, by request)
+
+1. Choose and buy a domain; check the name against existing trademarks.
+2. Decide the host: stay on GitHub Pages with a custom domain, or move to Cloudflare Pages / Netlify for preview deploys.
+3. Point DNS and turn on HTTPS.
+4. Separate testing from live (a staging branch or preview deploys) — today every push goes straight to the public site.
+5. Add a favicon and app icon, page title and description for link previews, a privacy note (progress is stored only in the browser), and a contact address.
+6. Settle licensing (see open item 6).
+7. Get a native-speaker review of the content.
+8. Optional: make it installable and usable offline (manifest + service worker); add privacy-friendly analytics.
+9. Only if accounts, synced progress or online play are added: a backend.
+
+## Where the verification evidence is
+
+The dictionary-check reports are summarised in [content-guide.md](content-guide.md). The fetched pages were in a temporary scratch folder and are not kept.
