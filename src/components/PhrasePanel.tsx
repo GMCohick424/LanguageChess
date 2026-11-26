@@ -1,0 +1,382 @@
+import type { ReactNode } from 'react';
+import type { Word, WordInfo } from '../data/types';
+import {
+  builtSentence,
+  currentPhrase,
+  defaultLabelOptions,
+  type CompletedPhrase,
+  type LessonState,
+} from '../game/lesson';
+import { evalMeaning, evalText } from '../game/chessNotes';
+import type { Feedback } from '../game/useGame';
+import { STUDY_OPTIONS, type Study } from '../storage/progress';
+import type { BannerWord } from './SentenceBanner';
+import { PIECE_GLYPH, PIECE_NAME } from './WordOverlay';
+
+export function speak(text: string) {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'it-IT';
+  u.rate = 0.9;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+const W = ({ word }: { word: Word }) => (
+  <>
+    <em className="it">{word.it}</em> (“{word.en}”)
+  </>
+);
+
+function lossText(loss: number | null): string | null {
+  if (loss === null) return null;
+  if (loss > 5000) return 'It lets a forced checkmate slip — a serious mistake.';
+  if (loss < 5) return 'As chess it was just as good as the best move.';
+  const pawns = (loss / 100).toFixed(1);
+  if (loss <= defaultLabelOptions.goodLoss)
+    return `As chess it was nearly as good — only about ${pawns} pawns behind the best move.`;
+  if (loss < 150) return `As chess it was a bit worse — about ${pawns} pawns behind the best move.`;
+  return `As chess it was a real mistake — about ${pawns} pawns worse than the best move.`;
+}
+
+/** A dictionary page for one Italian word, so any translation here can be checked. */
+export function lookupUrl(word: string): string {
+  // Drop an attached article (l'albergo → albergo) so the dictionary finds the headword.
+  const head = word.replace(/^(l'|un'|d')/i, '').trim();
+  return `https://www.wordreference.com/iten/${encodeURIComponent(head)}`;
+}
+
+export function Lookup({ word }: { word: string }) {
+  if (word.includes(' ')) return null;
+  return (
+    <a className="lookup" href={lookupUrl(word)} target="_blank" rel="noreferrer" title="Check this word on WordReference">
+      dictionary ↗
+    </a>
+  );
+}
+
+const RELATION_NAME: Record<string, string> = {
+  target: 'the exact word',
+  option: 'also right',
+  synonym: 'close word',
+  form: 'wrong form',
+  antonym: 'opposite',
+  unrelated: 'unrelated',
+};
+
+/** A word with its part of speech and features. */
+function WordLine({ word, info }: { word: Word; info?: WordInfo }) {
+  return (
+    <>
+      <em className="it">{word.it}</em> “{word.en}”
+      {info && (
+        <>
+          <span className="pos">{info.pos}</span>
+          {info.detail}
+        </>
+      )}{' '}
+      <Lookup word={word.it} />
+    </>
+  );
+}
+
+/** What happened on the move, laid out as labelled rows. */
+export function FeedbackCard({ feedback: f, study = 'balanced' }: { feedback: Feedback; study?: Study }) {
+  const played = f.playedLabel;
+  const option = f.outcome === 'correct' && played?.relation === 'option';
+  const bestMove = (
+    <>
+      <strong>
+        {PIECE_GLYPH[f.best.piece]} {f.best.san}
+      </strong>{' '}
+      ({PIECE_NAME[f.best.piece]} to {f.best.to}) — <W word={f.target} />
+    </>
+  );
+
+  let title: string;
+  let verdict: ReactNode;
+  if (option) {
+    title = `✓ Right — ${f.played.san} works too`;
+    verdict = 'This part of the phrase is open, so your word makes a correct sentence, and the move was a good one.';
+  } else if (f.outcome === 'correct') {
+    title = `✓ Right — ${f.best.san} was the best move`;
+    verdict = 'Exactly the word this phrase needs, on the strongest move.';
+  } else if (f.outcome === 'close') {
+    title = '≈ Close — a good move with a close word';
+    verdict = 'A close word to the one this phrase uses, on a good move — so it counts.';
+  } else {
+    title = '✗ Not the right move';
+    if (played?.relation === 'antonym') {
+      verdict = (
+        <>
+          That is the <strong>opposite</strong> of the word you needed. Opposites sit on weak moves.
+        </>
+      );
+    } else if (played?.relation === 'form') {
+      verdict = (
+        <>
+          Right word family, <strong>wrong form</strong>. Check who is doing it and which tense the phrase needs.
+        </>
+      );
+    } else if (played) {
+      verdict = 'Not the word this phrase needs.';
+    } else if (f.sameSquare) {
+      verdict = (
+        <>
+          You moved your <strong>{PIECE_NAME[f.played.piece]}</strong> to {f.played.to}, but{' '}
+          <em className="it">{f.sameSquare.word.it}</em> on that square belonged to the{' '}
+          <strong>{PIECE_NAME[f.sameSquare.piece]}</strong> move {f.sameSquare.san}. A word counts only for the piece
+          shown on its chip.
+        </>
+      );
+    } else {
+      verdict = 'That move carried no word.';
+    }
+  }
+
+  const filled = option ? played!.word : f.target;
+  const place =
+    f.before.length === 0
+      ? 'Opens the phrase'
+      : f.before.length + 1 === f.total
+        ? 'Closes the phrase'
+        : `Word ${f.before.length + 1} of ${f.total}`;
+  const showBest = f.outcome !== 'correct' || option;
+
+  return (
+    <div className={`card feedback ${f.outcome}`} role="status">
+      <div className="feedback-title">{title}</div>
+      <dl className="rows">
+        <dt>You played</dt>
+        <dd>
+          <strong>{f.played.san}</strong>
+          {played && (
+            <>
+              {' '}
+              — <W word={played.word} />
+            </>
+          )}
+        </dd>
+        <dt>Result</dt>
+        <dd>{verdict}</dd>
+        {showBest && (
+          <>
+            <dt>Best move</dt>
+            <dd>
+              {bestMove}
+              {f.outcome === 'missed' && ' The green arrow shows it.'}
+            </dd>
+          </>
+        )}
+        {showBest && lossText(f.loss) && (
+          <>
+            <dt>Chess</dt>
+            <dd>{lossText(f.loss)}</dd>
+          </>
+        )}
+        <div className="sep" />
+        <dt>In the phrase</dt>
+        <dd>
+          <span className="so-far">
+            {f.before.join(' ')} <mark>{filled.it}</mark>
+            {f.before.length + 1 < f.total && <span className="rest"> …</span>}
+          </span>
+          <br />
+          {place}, where the English needs “{filled.en}”.
+        </dd>
+        {f.openChoices && (
+          <>
+            <dt>Open choice</dt>
+            <dd>{f.openChoices.map((w) => w.it).join(', ')} would all make a correct sentence here.</dd>
+          </>
+        )}
+        <dt>{option ? "Engine's word" : 'The word'}</dt>
+        <dd>
+          <WordLine word={f.target} info={f.targetInfo} />
+        </dd>
+        {played && played.relation !== 'target' && (
+          <>
+            <dt>Your word</dt>
+            <dd>
+              <WordLine word={played.word} info={f.playedInfo} />
+            </dd>
+          </>
+        )}
+        {study === 'chess' && (
+          <>
+            <div className="sep" />
+            <dt>Position</dt>
+            <dd>
+              <strong>{evalText(f.chess.bestScore)}</strong> with best play — {evalMeaning(f.chess.bestScore)}.
+              {f.chess.playedScore !== null && f.outcome !== 'correct' && (
+                <>
+                  {' '}
+                  After your move it is <strong>{evalText(f.chess.playedScore)}</strong>.
+                </>
+              )}
+            </dd>
+            <dt>Why {f.best.san} is best</dt>
+            <dd>
+              <ul className="reasons">
+                {f.chess.bestDoes.map((r) => (
+                  <li key={r}>It {r}.</li>
+                ))}
+                <li>{f.chess.clarity}</li>
+              </ul>
+            </dd>
+            {f.chess.line && (
+              <>
+                <dt>Engine's line</dt>
+                <dd>
+                  <span className="san-line">{f.chess.line}</span>
+                  <br />
+                  <span className="muted">How the engine expects play to go after the best move.</span>
+                </dd>
+              </>
+            )}
+            {f.outcome !== 'correct' && f.chess.playedDoes.length > 0 && (
+              <>
+                <dt>Your {f.played.san}</dt>
+                <dd>
+                  <ul className="reasons">
+                    {f.chess.playedDoes.map((r) => (
+                      <li key={r}>It {r}.</li>
+                    ))}
+                    {f.chess.playedRisks.map((r) => (
+                      <li key={r} className="risk">
+                        But {r}.
+                      </li>
+                    ))}
+                  </ul>
+                  {f.chess.playedLine && (
+                    <>
+                      <span className="san-line">{f.chess.playedLine}</span>
+                      <br />
+                      <span className="muted">How the engine would answer your move.</span>
+                    </>
+                  )}
+                </dd>
+              </>
+            )}
+          </>
+        )}
+      </dl>
+      {study === 'italian' && f.labels.length > 0 && (
+        <div className="facts">
+          <div className="facts-title">Every word that was on the board</div>
+          <table className="reveal-table">
+            <tbody>
+              {f.labels.map((l) => (
+                <tr key={l.san} className={l === played ? 'mine' : ''}>
+                  <td className="san">
+                    {PIECE_GLYPH[l.piece]} {l.san}
+                  </td>
+                  <td>
+                    <em className="it">{l.word.it}</em>
+                  </td>
+                  <td>“{l.word.en}”</td>
+                  <td className="muted">{RELATION_NAME[l.relation]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The phrase being built, as words for the large banner. */
+export function lessonBanner(lesson: LessonState): { english: string; words: BannerWord[] } {
+  const phrase = currentPhrase(lesson);
+  const next = lesson.slots.length;
+  return {
+    english: builtSentence(phrase, lesson.slots).en,
+    words: phrase.words.map((w, i) => {
+      const slot = lesson.slots[i];
+      const isOpen = Boolean(phrase.open?.[i]);
+      if (slot) {
+        const shown = slot.chosen ?? slot.word;
+        return { text: shown.it, gloss: shown.en, state: slot.status };
+      }
+      if (i === next) return { text: '?', gloss: isOpen ? 'your choice' : w.en, state: 'next' };
+      return { text: '\u00a0', gloss: isOpen ? 'your choice' : undefined, state: isOpen ? 'open' : 'empty' };
+    }),
+  };
+}
+
+/** A finished phrase with its word-by-word breakdown and explanation. */
+export function PhraseCard({ done, open }: { done: CompletedPhrase; open: boolean }) {
+  const built = builtSentence(done.phrase, done.slots);
+  return (
+    <details className="card finished" open={open}>
+      <summary>
+        <span className="finished-it">{built.it}</span>
+        <span className="finished-en">{built.en}</span>
+      </summary>
+      <div className="breakdown">
+        {done.slots.map((s, i) => {
+          const shown = s.chosen ?? s.word;
+          return (
+            <span key={i} className={`slot ${s.status}`}>
+              <span className="slot-word">{shown.it}</span>
+              <span className="slot-gloss">{shown.en}</span>
+              {s.via && <span className="slot-via">you played {s.via.it}</span>}
+              {s.chosen && <span className="slot-via">your choice</span>}
+              <Lookup word={shown.it} />
+            </span>
+          );
+        })}
+      </div>
+      {done.phrase.note && <p className="note">{done.phrase.note}</p>}
+      <div className="finished-foot">
+        <button className="link" onClick={() => speak(built.it)}>
+          🔊 Hear it
+        </button>
+        <span className="muted">
+          {done.perfect ? 'Mastered' : 'Had a miss — it will come back later this game'}
+        </span>
+      </div>
+    </details>
+  );
+}
+
+interface Props {
+  lesson: LessonState;
+  feedback: Feedback | null;
+  study?: Study;
+}
+
+export function PhrasePanel({ lesson, feedback, study = 'balanced' }: Props) {
+  const phrase = currentPhrase(lesson);
+  const next = lesson.slots.length;
+  const finished = [...lesson.completed].reverse();
+  const nextIsOpen = Boolean(phrase.open?.[next]);
+
+  return (
+    <div className="phrase-panel">
+      <details className="card how">
+        <summary>
+          Word {Math.min(next + 1, phrase.words.length)} of {phrase.words.length} · how this works
+        </summary>
+        <p>
+          {nextIsOpen
+            ? 'Open choice: several words fit here, and each sits on a good move — pick any of them.'
+            : 'The best move carries the exact word. Other good moves may carry close words, so-so moves carry wrong forms, and weak moves carry opposites or unrelated words.'}
+        </p>
+        <p>{STUDY_OPTIONS.find((o) => o.value === study)!.blurb}</p>
+      </details>
+
+      {feedback && <FeedbackCard feedback={feedback} study={study} />}
+
+      {finished.length > 0 && (
+        <div className="finished-list">
+          <div className="eyebrow">Phrases you have built ({finished.length})</div>
+          {finished.map((c, i) => (
+            <PhraseCard key={`${c.phrase.id}-${finished.length - i}`} done={c} open={i === 0} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

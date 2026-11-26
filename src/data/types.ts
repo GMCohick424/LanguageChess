@@ -1,0 +1,84 @@
+export interface Word {
+  /** Italian word as shown on the board (lower-case, no punctuation). */
+  it: string;
+  /** Literal English gloss for this word. */
+  en: string;
+}
+
+export interface Phrase {
+  id: string;
+  /** English prompt shown to the player. */
+  en: string;
+  /** Full Italian sentence with punctuation, used for display and speech. */
+  it: string;
+  words: Word[];
+  /** Short explanation of the grammar or usage. */
+  note: string;
+  /** Open slots: word index → other words that are equally right there. The English then has "___". */
+  open?: Record<number, Word[]>;
+  /** Moments in a game this phrase suits. */
+  when?: Tag[];
+}
+
+export type Tag = 'check' | 'capture' | 'castle' | 'winning' | 'losing' | 'opening' | 'endgame';
+
+/** Part of speech and grammatical features of a word. */
+export interface WordInfo {
+  pos: string;
+  detail?: string;
+}
+
+export interface WordEntry {
+  /** Close words: put on other good moves, and count as found. */
+  syn?: Word[];
+  /** Opposites: put on weak moves. */
+  ant?: Word[];
+  /** Wrong forms of the same word (other person, other tense): near-misses on so-so moves. */
+  forms?: Word[];
+  /** Other words that fit an open slot: all fully correct, put on the other good moves. */
+  options?: Word[];
+}
+
+/** Keyed by the Italian word, or by "phraseId:word" for one phrase only. */
+export type Lexicon = Record<string, WordEntry>;
+
+export interface Category {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  /** Everyday subject, or a grammar point / tense. */
+  group?: 'topic' | 'grammar';
+  /** How to remember this grammar point. */
+  tip?: string;
+  phrases: Phrase[];
+}
+
+/**
+ * Build a phrase from a full Italian sentence and one English gloss per word.
+ * Words are the sentence split on spaces, lower-cased, punctuation removed.
+ */
+export function phrase(
+  id: string,
+  en: string,
+  it: string,
+  glosses: string[],
+  note = '',
+  open?: Record<number, [string, string][]>,
+): Phrase {
+  const tokens = it
+    .split(/\s+/)
+    .map((t) => t.replace(/[.,!?]/g, '').toLowerCase())
+    .filter(Boolean);
+  if (tokens.length !== glosses.length) {
+    throw new Error(`Phrase ${id}: ${tokens.length} words but ${glosses.length} glosses`);
+  }
+  const result: Phrase = { id, en, it, note, words: tokens.map((t, i) => ({ it: t, en: glosses[i] })) };
+  if (open) {
+    result.open = {};
+    for (const [index, alts] of Object.entries(open)) {
+      result.open[Number(index)] = alts.map(([w, e]) => ({ it: w.toLowerCase(), en: e }));
+    }
+  }
+  return result;
+}

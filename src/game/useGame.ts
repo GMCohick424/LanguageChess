@@ -1,0 +1,472 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Chess, type Square } from 'chess.js';
+import { categories, lexicon, wordInfo } from '../data/italian';
+import type { Category, Word, WordInfo } from '../data/types';
+import { getEngine, type EngineLine } from '../engine/stockfish';
+import { clarity, explainMove, lineToSan } from './chessNotes';
+import { loadProgress, markMastered, recordWord, type DevConfig, type Strength } from '../storage/progress';
+import {
+  assignLabels,
+  createLesson,
+  currentPhrase,
+  distractorPool,
+  lookup,
+  moveKey,
+  nextWord,
+  pickPhrase,
+  recordChoice,
+  type Candidate,
+  type Label,
+  type LessonState,
+  type SlotStatus,
+} from './lesson';
+
+export type Phase = 'loading' | 'player' | 'bot' | 'over';
+
+export interface Feedback {
+  outcome: SlotStatus;
+  /** The word the phrase needed, and the move that carried it. */
+  target: Word;
+  best: { san: string; from: string; to: string; piece: string };
+  played: { san: string; piece: string; to: string };
+  /** The label on the move the player made, if it had one. */
+  playedLabel: Label | null;
+  /** A labelled move by a different piece to the square the player moved to. */
+  sameSquare: Label | null;
+  /** Centipawns the played move was worse than the best one, when known. */
+  loss: number | null;
+  /** Part of speech and features of the needed word, and of the word played. */
+  targetInfo?: WordInfo;
+  playedInfo?: WordInfo;
+  /** The phrase so far: the words before this one, and how many words there are. */
+  before: string[];
+  total: number;
+  /** For an open slot, every word that would have been right. */
+  openChoices: Word[] | null;
+  /** Every move that carried a word this turn, best first. */
+  labels: Label[];
+  /** Chess notes: scores in centipawns for the player, what the moves do, and the engine's line. */
+  chess: {
+    bestScore: number;
+    playedScore: number | null;
+    bestDoes: string[];
+    playedDoes: string[];
+    /** What is risky or wrong about the move played. */
+    playedRisks: string[];
+    /** The engine's expected line from the best move. */
+    line: string;
+    /** The engine's expected line from the move played: how the bot should answer it. */
+    playedLine: string;
+    /** How the best move compares with the next-best one. */
+    clarity: string;
+  };
+}
+
+// Every legal move is scored so weak moves can be told from good ones.
+export const ALL_MOVES = 120;
+
+/** Everything needed to return to the moment before a player move. */
+interface Snapshot {
+  fen: string;
+  lesson: LessonState;
+  labels: Label[];
+  loss: Map<string, number>;
+  feedback: Feedback | null;
+  lastMove: { from: string; to: string } | null;
+}
+
+export interface GameResult {
+  title: string;
+  detail: string;
+  /** True when the player delivered checkmate. */
+  won: boolean;
+}
+export const BOT: Record<Strength, { skill: number; depth: number }> = {
+  easy: { skill: 0, depth: 1 },
+  medium: { skill: 5, depth: 5 },
+  hard: { skill: 12, depth: 10 },
+};
+
+export function toCandidate(chess: Chess, line: EngineLine): Candidate | null {
+  const from = line.uci.slice(0, 2);
+  const to = line.uci.slice(2, 4);
+  const promotion = line.uci[4];
+  const move = chess
+    .moves({ verbose: true })
+    .find((m) => m.from === from && m.to === to && (m.promotion ?? undefined) === promotion);
+  if (!move) return null;
+  const score =
+    line.mate !== null ? (line.mate > 0 ? 100000 - line.mate * 100 : -100000 - line.mate * 100) : (line.scoreCp ?? 0);
+  return { from, to, promotion, san: move.san, piece: move.piece, score, capture: move.isCapture(), castle: move.isKingsideCastle() || move.isQueensideCastle(), pv: line.pv };
+}
+
+export function describeResult(chess: Chess, playerColor: 'w' | 'b'): GameResult {
+  if (chess.isCheckmate()) {
+    return chess.turn() === playerColor
+      ? { title: 'Checkmate', detail: 'The bot wins this one.', won: false }
+      : { title: 'Checkmate!', detail: 'You win — well played.', won: true };
+  }
+  const draw = (detail: string): GameResult => ({ title: 'Draw', detail, won: false });
+  if (chess.isStalemate()) return draw('Stalemate: no legal moves, but no check.');
+  if (chess.isThreefoldRepetition()) return draw('The same position came up three times.');
+  if (chess.isInsufficientMaterial()) return draw('Neither side has enough pieces to checkmate.');
+  return draw('Fifty moves passed without a capture or pawn move.');
+}
+
+export function useGame(category: Category, playerColor: 'w' | 'b', strength: Strength, dev: DevConfig) {
+  // Read through a ref so slider changes apply from the next search without restarting the game.
+  const devRef = useRef(dev);
+  devRef.current = dev;
+  const chessRef = useRef(new Chess());
+  const tokenRef = useRef(0);
+  const phaseRef = useRef<Phase>('loading');
+  const lessonRef = useRef<LessonState | null>(null);
+  if (lessonRef.current === null) {
+    lessonRef.current = createLesson(category.phrases, Math.random, loadProgress().mastered[category.id] ?? []);
+  }
+  const labelsRef = useRef<Label[]>([]);
+  const lossRef = useRef(new Map<string, number>());
+  const pvRef = useRef(new Map<string, string[]>());
+
+  const [fen, setFen] = useState(() => chessRef.current.fen());
+  const [phase, setPhaseState] = useState<Phase>('loading');
+  const [labels, setLabelsState] = useState<Label[]>([]);
+  const [lesson, setLessonState] = useState<LessonState>(lessonRef.current);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
+  const [result, setResult] = useState<GameResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Take-back history: positions before each of the player's moves, and the ones undone.
+  const pastRef = useRef<Snapshot[]>([]);
+  const futureRef = useRef<Snapshot[]>([]);
+  const [historySize, setHistorySize] = useState({ past: 0, future: 0 });
+  const syncHistory = () => setHistorySize({ past: pastRef.current.length, future: futureRef.current.length });
+  const feedbackRef = useRef(feedback);
+  feedbackRef.current = feedback;
+  const lastMoveRef = useRef(lastMove);
+  lastMoveRef.current = lastMove;
+  const snapshot = (): Snapshot => ({
+    fen: chessRef.current.fen(),
+    lesson: lessonRef.current!,
+    labels: labelsRef.current,
+    loss: lossRef.current,
+    feedback: feedbackRef.current,
+    lastMove: lastMoveRef.current,
+  });
+
+  const setPhase = (p: Phase) => {
+    phaseRef.current = p;
+    setPhaseState(p);
+  };
+  const setLabels = (l: Label[]) => {
+    labelsRef.current = l;
+    setLabelsState(l);
+  };
+
+  const finish = useCallback(() => {
+    setResult(describeResult(chessRef.current, playerColor));
+    setLabels([]);
+    setPhase('over');
+  }, [playerColor]);
+
+  const prepareTurn = useCallback(
+    async (token: number) => {
+      const chess = chessRef.current;
+      if (chess.isGameOver()) return finish();
+      setPhase('loading');
+      setLabels([]);
+      try {
+        const lines = await getEngine().analyse(chess.fen(), ALL_MOVES, devRef.current.depth);
+        if (token !== tokenRef.current) return;
+        const candidates = lines.map((l) => toCandidate(chess, l)).filter((c): c is Candidate => c !== null);
+        lossRef.current = new Map(candidates.map((c) => [moveKey(c), candidates[0].score - c.score]));
+        pvRef.current = new Map(candidates.map((c) => [moveKey(c), c.pv ?? []]));
+        let state = lessonRef.current!;
+        if (devRef.current.matchPhrases && state.slots.length === 0 && candidates.length > 0) {
+          const best = candidates[0];
+          state = pickPhrase(state, {
+            goodMoves: candidates.filter((c) => best.score - c.score <= devRef.current.goodLoss).length,
+            inCheck: chess.inCheck(),
+            bestIsCapture: best.capture === true,
+            bestIsCastle: best.castle === true,
+            score: best.score,
+            moveNumber: chess.moveNumber(),
+            pieces: chess.board().flat().filter(Boolean).length,
+          });
+          lessonRef.current = state;
+          setLessonState(state);
+        }
+        const phrase = currentPhrase(state);
+        const slotIndex = state.slots.length;
+        setLabels(
+          assignLabels(
+            candidates,
+            nextWord(state),
+            // A word on every move needs more words than one subject has, so borrow from the others.
+            distractorPool(
+              devRef.current.allMoves
+                ? [...category.phrases, ...categories.flatMap((c) => c.phrases)]
+                : category.phrases,
+              phrase,
+            ),
+            { ...lookup(lexicon, phrase.id, nextWord(state).it), options: phrase.open?.[slotIndex] },
+            phrase.words,
+            devRef.current.allMoves ? { ...devRef.current, maxLabels: Infinity } : devRef.current,
+          ),
+        );
+      } catch (e) {
+        if (token !== tokenRef.current) return;
+        setError(e instanceof Error ? e.message : 'The chess engine could not start.');
+      }
+      setPhase('player');
+    },
+    [category, finish],
+  );
+
+  const botTurn = useCallback(
+    async (token: number) => {
+      const chess = chessRef.current;
+      setPhase('bot');
+      try {
+        const d = devRef.current;
+        const { skill, depth } = d.botOverride ? { skill: d.botSkill, depth: d.botDepth } : BOT[strength];
+        const [uci] = await Promise.all([
+          getEngine().botMove(chess.fen(), skill, depth),
+          new Promise((r) => setTimeout(r, 450)),
+        ]);
+        if (token !== tokenRef.current) return;
+        if (uci) {
+          const mv = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+          setLastMove({ from: mv.from, to: mv.to });
+          setFen(chess.fen());
+        }
+      } catch (e) {
+        if (token !== tokenRef.current) return;
+        setError(e instanceof Error ? e.message : 'The chess engine could not start.');
+        return;
+      }
+      await prepareTurn(token);
+    },
+    [strength, prepareTurn],
+  );
+
+  useEffect(() => {
+    const token = ++tokenRef.current;
+    if (chessRef.current.turn() === playerColor) void prepareTurn(token);
+    else void botTurn(token);
+    return () => {
+      tokenRef.current++;
+    };
+    // Start once per mounted game; the parent remounts for a new game.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const playerMove = useCallback(
+    (from: string, to: string, promotion?: string): boolean => {
+      if (phaseRef.current !== 'player') return false;
+      const chess = chessRef.current;
+      const current = labelsRef.current;
+      const before = snapshot();
+      const fenBefore = chess.fen();
+      const promo = promotion ?? current.find((l) => l.from === from && l.to === to)?.promotion ?? 'q';
+      let mv;
+      try {
+        mv = chess.move({ from, to, promotion: promo });
+      } catch {
+        return false;
+      }
+
+      pastRef.current.push(before);
+      futureRef.current = [];
+      syncHistory();
+
+      const best = current.find((l) => l.relation === 'target');
+      if (best) {
+        const key = moveKey({ from: mv.from, to: mv.to, promotion: mv.promotion ?? undefined });
+        const chosen = current.find((l) => moveKey(l) === key) ?? null;
+        const outcome: SlotStatus =
+          chosen?.relation === 'target' || chosen?.relation === 'option'
+            ? 'correct'
+            : chosen?.relation === 'synonym'
+              ? 'close'
+              : 'missed';
+        const playedNotes = explainMove(
+          fenBefore,
+          { from: mv.from, to: mv.to, promotion: mv.promotion ?? undefined },
+          pvRef.current.get(key),
+        );
+        const wasPhrase = currentPhrase(lessonRef.current!);
+        const wasIndex = lessonRef.current!.slots.length;
+        const before = lessonRef.current!.slots.map((s) => (s.chosen ?? s.word).it);
+        const { state, finished } = recordChoice(
+          lessonRef.current!,
+          outcome,
+          outcome === 'close' ? chosen!.word : undefined,
+          Math.random,
+          chosen?.relation === 'option' ? chosen.word : undefined,
+        );
+        lessonRef.current = state;
+        setLessonState(state);
+        recordWord(best.word.it, outcome !== 'missed');
+        setFeedback({
+          outcome,
+          target: best.word,
+          best: { san: best.san, from: best.from, to: best.to, piece: best.piece },
+          played: { san: mv.san, piece: mv.piece, to: mv.to },
+          playedLabel: chosen,
+          sameSquare: chosen ? null : (current.find((l) => l.to === mv.to) ?? null),
+          loss: lossRef.current.get(key) ?? null,
+          targetInfo: wordInfo(wasPhrase.id, best.word.it),
+          // A word that fills the same open slot is the same kind of word as the default one.
+          playedInfo:
+            chosen && chosen.relation !== 'target'
+              ? (wordInfo(wasPhrase.id, chosen.word.it) ??
+                (chosen.relation === 'option' ? wordInfo(wasPhrase.id, best.word.it) : undefined))
+              : undefined,
+          before,
+          total: wasPhrase.words.length,
+          openChoices: wasPhrase.open?.[wasIndex] ? [best.word, ...wasPhrase.open[wasIndex]] : null,
+          labels: [...current].sort((a, b) => a.loss - b.loss),
+          chess: {
+            bestScore: best.score,
+            playedScore: lossRef.current.has(key) ? best.score - lossRef.current.get(key)! : null,
+            bestDoes: explainMove(fenBefore, best, best.pv).does,
+            playedDoes: playedNotes.does,
+            playedRisks: playedNotes.risks,
+            line: lineToSan(fenBefore, best.pv ?? []),
+            playedLine: lineToSan(fenBefore, pvRef.current.get(key) ?? []),
+            clarity: clarity([...lossRef.current.values()].sort((a, b) => a - b)[1] ?? null),
+          },
+        });
+        if (finished?.perfect) markMastered(category.id, wasPhrase.id);
+      }
+
+      setLastMove({ from: mv.from, to: mv.to });
+      setFen(chess.fen());
+      setLabels([]);
+      if (chess.isGameOver()) finish();
+      else void botTurn(tokenRef.current);
+      return true;
+    },
+    [botTurn, category.id, finish],
+  );
+
+  const restore = useCallback(
+    (s: Snapshot) => {
+      const chess = new Chess(s.fen);
+      chessRef.current = chess;
+      const token = ++tokenRef.current; // cancels any search still running
+      lessonRef.current = s.lesson;
+      lossRef.current = s.loss;
+      setLessonState(s.lesson);
+      setFeedback(s.feedback);
+      setLastMove(s.lastMove);
+      setFen(s.fen);
+      setResult(null);
+      setError(null);
+      syncHistory();
+      if (chess.isGameOver()) finish();
+      else if (chess.turn() !== playerColor) void botTurn(token);
+      else if (s.labels.length > 0) {
+        // Same words as before, so a take-back is a real second try.
+        setLabels(s.labels);
+        setPhase('player');
+      } else void prepareTurn(token);
+    },
+    [botTurn, finish, playerColor, prepareTurn],
+  );
+
+  /** Take back your last move (and the bot's reply), returning to the same words. */
+  const undo = useCallback(() => {
+    const prev = pastRef.current.pop();
+    if (!prev) return;
+    futureRef.current.push(snapshot());
+    restore(prev);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restore]);
+
+  /** Step forward again after a take-back. */
+  const redo = useCallback(() => {
+    const next = futureRef.current.pop();
+    if (!next) return;
+    pastRef.current.push(snapshot());
+    restore(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restore]);
+
+  /** Dev: score the position again and deal fresh words. */
+  const reroll = useCallback(() => {
+    if (phaseRef.current === 'player') void prepareTurn(tokenRef.current);
+  }, [prepareTurn]);
+
+  /** Dev: jump to any position. Returns false if the FEN is not valid. */
+  const loadFen = useCallback(
+    (fenText: string): boolean => {
+      const next = new Chess();
+      try {
+        next.load(fenText.trim());
+      } catch {
+        return false;
+      }
+      chessRef.current = next;
+      pastRef.current = [];
+      futureRef.current = [];
+      syncHistory();
+      const token = ++tokenRef.current;
+      setFen(next.fen());
+      setLastMove(null);
+      setFeedback(null);
+      setResult(null);
+      if (next.isGameOver()) finish();
+      else if (next.turn() === playerColor) void prepareTurn(token);
+      else void botTurn(token);
+      return true;
+    },
+    [botTurn, finish, playerColor, prepareTurn],
+  );
+
+  const targetsFrom = useCallback(
+    (square: string): string[] =>
+      chessRef.current.moves({ square: square as Square, verbose: true }).map((m) => m.to),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fen],
+  );
+
+  const isOwnPiece = useCallback(
+    (square: string) => chessRef.current.get(square as Square)?.color === playerColor,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fen, playerColor],
+  );
+
+  const needsPromotion = useCallback(
+    (from: string, to: string) =>
+      chessRef.current
+        .moves({ square: from as Square, verbose: true })
+        .some((m) => m.to === to && m.promotion !== undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fen],
+  );
+
+  return {
+    fen,
+    phase,
+    labels,
+    lesson,
+    feedback,
+    lastMove,
+    result,
+    error,
+    inCheck: chessRef.current.inCheck(),
+    playerMove,
+    undo,
+    redo,
+    canUndo: historySize.past > 0,
+    canRedo: historySize.future > 0,
+    reroll,
+    loadFen,
+    targetsFrom,
+    isOwnPiece,
+    needsPromotion,
+  };
+}
