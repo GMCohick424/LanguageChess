@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LANGUAGES, type Language } from '../data/languages';
 import type { Word, WordInfo } from '../data/types';
 import {
   builtSentence,
@@ -15,10 +16,10 @@ import { STUDY_OPTIONS, type Study } from '../storage/progress';
 import type { BannerWord } from './SentenceBanner';
 import { PIECE_GLYPH, PIECE_NAME } from './WordOverlay';
 
-export function speak(text: string) {
+export function speak(text: string, lang = 'it-IT') {
   if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'it-IT';
+  u.lang = lang;
   u.rate = 0.9;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
@@ -41,17 +42,17 @@ function lossText(loss: number | null): string | null {
   return `As chess it was a real mistake — about ${pawns} pawns worse than the best move.`;
 }
 
-/** A dictionary page for one Italian word, so any translation here can be checked. */
-export function lookupUrl(word: string): string {
-  // Drop an attached article (l'albergo → albergo) so the dictionary finds the headword.
-  const head = word.replace(/^(l'|un'|d')/i, '').trim();
-  return `https://www.wordreference.com/iten/${encodeURIComponent(head)}`;
-}
-
-export function Lookup({ word }: { word: string }) {
+/** A link to the word's dictionary page, so any translation here can be checked. */
+export function Lookup({ word, language = LANGUAGES[0] }: { word: string; language?: Language }) {
   if (word.includes(' ')) return null;
   return (
-    <a className="lookup" href={lookupUrl(word)} target="_blank" rel="noreferrer" title="Check this word on WordReference">
+    <a
+      className="lookup"
+      href={language.lookupUrl(word)}
+      target="_blank"
+      rel="noreferrer"
+      title="Check this word on WordReference"
+    >
       dictionary ↗
     </a>
   );
@@ -76,7 +77,7 @@ const RELATION_NAME: Record<string, string> = {
 };
 
 /** A word with its part of speech and features. */
-function WordLine({ word, info }: { word: Word; info?: WordInfo }) {
+function WordLine({ word, info, language }: { word: Word; info?: WordInfo; language: Language }) {
   return (
     <>
       <em className="it">{word.it}</em> “{word.en}”
@@ -86,13 +87,21 @@ function WordLine({ word, info }: { word: Word; info?: WordInfo }) {
           {info.detail}
         </>
       )}{' '}
-      <Lookup word={word.it} />
+      <Lookup word={word.it} language={language} />
     </>
   );
 }
 
 /** What happened on the move, laid out as labelled rows. */
-export function FeedbackCard({ feedback: f, study = 'balanced' }: { feedback: Feedback; study?: Study }) {
+export function FeedbackCard({
+  feedback: f,
+  study = 'balanced',
+  language = LANGUAGES[0],
+}: {
+  feedback: Feedback;
+  study?: Study;
+  language?: Language;
+}) {
   const played = f.playedLabel;
   const option = f.outcome === 'correct' && played?.relation === 'option';
   const bestMove = (
@@ -223,13 +232,13 @@ export function FeedbackCard({ feedback: f, study = 'balanced' }: { feedback: Fe
         )}
         <dt>{option ? "Engine's word" : 'The word'}</dt>
         <dd>
-          <WordLine word={f.target} info={f.targetInfo} />
+          <WordLine word={f.target} info={f.targetInfo} language={language} />
         </dd>
         {played && played.relation !== 'target' && (
           <>
             <dt>Your word</dt>
             <dd>
-              <WordLine word={played.word} info={f.playedInfo} />
+              <WordLine word={played.word} info={f.playedInfo} language={language} />
             </dd>
           </>
         )}
@@ -340,7 +349,15 @@ export function lessonBanner(lesson: LessonState): { english: string; words: Ban
 }
 
 /** A finished phrase with its word-by-word breakdown and explanation. */
-export function PhraseCard({ done, open }: { done: CompletedPhrase; open: boolean }) {
+export function PhraseCard({
+  done,
+  open,
+  language = LANGUAGES[0],
+}: {
+  done: CompletedPhrase;
+  open: boolean;
+  language?: Language;
+}) {
   const built = builtSentence(done.phrase, done.slots);
   return (
     <details className="card finished" open={open}>
@@ -357,14 +374,14 @@ export function PhraseCard({ done, open }: { done: CompletedPhrase; open: boolea
               <span className="slot-gloss">{shown.en}</span>
               {s.via && <span className="slot-via">you played {s.via.it}</span>}
               {s.chosen && <span className="slot-via">your choice</span>}
-              <Lookup word={shown.it} />
+              <Lookup word={shown.it} language={language} />
             </span>
           );
         })}
       </div>
       {done.phrase.note && <p className="note">{done.phrase.note}</p>}
       <div className="finished-foot">
-        <button className="link" onClick={() => speak(built.it)}>
+        <button className="link" onClick={() => speak(built.it, language.speech)}>
           🔊 Hear it
         </button>
         <span className="muted">
@@ -379,9 +396,10 @@ interface Props {
   lesson: LessonState;
   feedback: Feedback | null;
   study?: Study;
+  language?: Language;
 }
 
-export function PhrasePanel({ lesson, feedback, study = 'balanced' }: Props) {
+export function PhrasePanel({ lesson, feedback, study = 'balanced', language = LANGUAGES[0] }: Props) {
   const phrase = currentPhrase(lesson);
   const next = lesson.slots.length;
   const finished = [...lesson.completed].reverse();
@@ -401,13 +419,13 @@ export function PhrasePanel({ lesson, feedback, study = 'balanced' }: Props) {
         <p>{STUDY_OPTIONS.find((o) => o.value === study)!.blurb}</p>
       </details>
 
-      {feedback && <FeedbackCard feedback={feedback} study={study} />}
+      {feedback && <FeedbackCard feedback={feedback} study={study} language={language} />}
 
       {finished.length > 0 && (
         <div className="finished-list">
           <div className="eyebrow">Phrases you have built ({finished.length})</div>
           {finished.map((c, i) => (
-            <PhraseCard key={`${c.phrase.id}-${finished.length - i}`} done={c} open={i === 0} />
+            <PhraseCard key={`${c.phrase.id}-${finished.length - i}`} done={c} open={i === 0} language={language} />
           ))}
         </div>
       )}

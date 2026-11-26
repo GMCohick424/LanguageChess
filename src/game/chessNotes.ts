@@ -194,3 +194,42 @@ export function clarity(nextBestLoss: number | null): string {
   if (nextBestLoss >= 15) return `It is best by a small margin — the next-best move is only about ${pawns} pawns behind.`;
   return 'Several moves were about as good here; this one was the engine’s first choice.';
 }
+
+/**
+ * A Brilliant move, following chess.com's published definition: a good piece sacrifice.
+ * - It is the best move or nearly so.
+ * - It gives up material: a piece (not a pawn) is left where it can be taken, and what it
+ *   captured on the way, if anything, is worth at least two points less than the piece.
+ * - The position after it is not bad for the player.
+ * - The player was not already completely winning without it.
+ */
+export function isBrilliant(
+  fen: string,
+  move: MoveRef,
+  facts: { loss: number; bestScore: number; nextBestScore: number | null },
+): boolean {
+  if (facts.loss > 15) return false; // best or nearly best
+  if (facts.bestScore - facts.loss < -50) return false; // not a bad position afterwards
+  if (facts.nextBestScore !== null && facts.nextBestScore >= 400) return false; // not winning anyway
+  let chess: Chess;
+  let m;
+  try {
+    chess = new Chess(fen);
+    m = chess.move({ from: move.from, to: move.to, promotion: move.promotion ?? 'q' });
+  } catch {
+    return false;
+  }
+  if (chess.isCheckmate()) return false;
+  const piece = m.promotion ?? m.piece;
+  if (piece === 'p' || piece === 'k') return false; // a piece sacrifice, not a pawn
+  const me = m.color;
+  const them = me === 'w' ? 'b' : 'w';
+  const attackers = chess.attackers(m.to as never, them);
+  if (attackers.length === 0) return false; // nothing can take it: no sacrifice
+  const defenders = chess.attackers(m.to as never, me);
+  const cheapest = Math.min(...attackers.map((sq) => VALUE[chess.get(sq)!.type]));
+  const canBeWon = defenders.length === 0 || cheapest < VALUE[piece];
+  if (!canBeWon) return false;
+  // Giving a knight for a knight is a trade; the piece must be worth clearly more than what it took.
+  return VALUE[piece] - (m.captured ? VALUE[m.captured] : 0) >= 2;
+}

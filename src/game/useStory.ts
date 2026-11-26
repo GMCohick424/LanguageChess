@@ -127,6 +127,8 @@ export function useStory(config: StoryConfig) {
   /** Bumped when a move is refused, so the screen can flash a reminder. */
   const [refused, setRefused] = useState(0);
   const [dealt, setDealt] = useState(0);
+  /** Puzzle mode: each try in order, "r" for a right piece and "w" for a wrong one. */
+  const [pattern, setPattern] = useState('');
   const feedbackRef = useRef(feedback);
   feedbackRef.current = feedback;
   const lastMoveRef = useRef(lastMove);
@@ -290,6 +292,7 @@ export function useStory(config: StoryConfig) {
         // so the position — and the route to checkmate — stays intact.
         mistakesRef.current++;
         setMistakes(mistakesRef.current);
+        setPattern((p) => p + 'w');
         setFeedback({
           played: { san: allowed.san, piece: allowed.piece, to: allowed.to },
           chosen: allowed,
@@ -324,7 +327,10 @@ export function useStory(config: StoryConfig) {
       const pos = positionRef.current;
       let completed: BuiltSentence | null = null;
       let verdict: 'right' | 'wrong' | undefined;
-      if (target && chosen) verdict = 'right';
+      if (target && chosen) {
+        verdict = 'right';
+        setPattern((p) => p + 'r');
+      }
       if (chosen) {
         const path = [...pos.path, chosen.branch];
         if (chosen.branch.next) setPosition({ turn: pos.turn, path });
@@ -420,6 +426,7 @@ export function useStory(config: StoryConfig) {
     moves,
     refused,
     dealt,
+    pattern,
     playerColor,
     /** Stop the game from outside, for example when the clock runs out. */
     stop: () => endGame('stopped'),

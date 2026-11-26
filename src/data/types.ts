@@ -68,7 +68,7 @@ export function phrase(
 ): Phrase {
   const tokens = it
     .split(/\s+/)
-    .map((t) => t.replace(/[.,!?]/g, '').toLowerCase())
+    .map((t) => t.replace(/[.,!?¿¡«»]/g, '').toLowerCase())
     .filter(Boolean);
   if (tokens.length !== glosses.length) {
     throw new Error(`Phrase ${id}: ${tokens.length} words but ${glosses.length} glosses`);

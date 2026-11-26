@@ -122,6 +122,8 @@ export interface DailyResult {
   solved: boolean;
   mistakes: number;
   moves: number;
+  /** Each try in order: "r" for a right piece, "w" for a wrong one. */
+  pattern?: string;
 }
 
 const DAILY_KEY = 'languagechess.daily.v1';
@@ -174,4 +176,70 @@ export function saveTrialBest(seconds: number, sentences: number): boolean {
   if (sentences <= (best[seconds] ?? 0)) return false;
   writeJson(TRIAL_KEY, { ...best, [seconds]: sentences });
   return true;
+}
+
+// ───────────── Sharing and challenge links ─────────────
+
+/** A short random seed for a puzzle or time trial that can be shared. */
+export function newSeed(): string {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+/** Tries as coloured squares, with no words in it, so a result can be shared without spoiling the puzzle. */
+export function patternSquares(pattern: string | undefined): string {
+  return [...(pattern ?? '')].map((c) => (c === 'r' ? '🟩' : '🟥')).join('');
+}
+
+/** The text someone pastes into a chat after the daily puzzle. */
+export function dailyShareText(date: string, result: DailyResult, url: string): string {
+  const head = `LanguageChess daily ${date}`;
+  const line = result.solved
+    ? `Solved in ${result.moves} moves, ${result.mistakes === 0 ? 'no wrong words' : result.mistakes === 1 ? '1 wrong word' : `${result.mistakes} wrong words`}`
+    : 'Not solved this time';
+  return [head, line, patternSquares(result.pattern), url].filter(Boolean).join('\n');
+}
+
+/** A game set up by a link, so two people can play exactly the same thing. */
+export type Challenge =
+  | { kind: 'daily' }
+  | { kind: 'puzzle'; seed: string; moves?: number; wrong?: number }
+  | { kind: 'trial'; seed: string; seconds: number; beat?: number };
+
+const SEED = /^[a-z0-9-]{1,40}$/i;
+const whole = (v: string | null, max: number) => {
+  const n = v === null ? NaN : Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= max ? n : undefined;
+};
+
+/** The part of a link after "#". Holds only the seed and a score: nothing personal. */
+export function challengeHash(c: Challenge): string {
+  const q = new URLSearchParams();
+  if (c.kind === 'daily') q.set('daily', '1');
+  if (c.kind === 'puzzle') {
+    q.set('puzzle', c.seed);
+    if (c.moves !== undefined) q.set('moves', String(c.moves));
+    if (c.wrong !== undefined) q.set('wrong', String(c.wrong));
+  }
+  if (c.kind === 'trial') {
+    q.set('trial', c.seed);
+    q.set('s', String(c.seconds));
+    if (c.beat !== undefined) q.set('beat', String(c.beat));
+  }
+  return `#${q.toString()}`;
+}
+
+/** Read a challenge from a link, ignoring anything malformed. */
+export function parseChallenge(hash: string): Challenge | null {
+  const q = new URLSearchParams(hash.replace(/^#/, ''));
+  if (q.has('daily')) return { kind: 'daily' };
+  const puzzle = q.get('puzzle');
+  if (puzzle && SEED.test(puzzle)) {
+    return { kind: 'puzzle', seed: puzzle, moves: whole(q.get('moves'), 99), wrong: whole(q.get('wrong'), 9) };
+  }
+  const trial = q.get('trial');
+  const seconds = whole(q.get('s'), 600);
+  if (trial && SEED.test(trial) && seconds && [60, 120, 180].includes(seconds)) {
+    return { kind: 'trial', seed: trial, seconds, beat: whole(q.get('beat'), 999) };
+  }
+  return null;
 }

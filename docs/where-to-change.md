@@ -20,6 +20,29 @@ Find the feature in the left column; the right columns say which file to open an
 
 After any content change run `npm test`: the tests check that glosses line up, every word has grammar facts, open slots have a blank, and sentence-builder trees are well formed.
 
+## Languages
+
+| I want to… | File | Look for |
+|---|---|---|
+| Add a language | `data/languages.ts` | Add an entry to `LANGUAGES` (name, flag, speech voice, subjects, lexicon, dictionary link) and a `LanguageId` |
+| Add Spanish or French phrases or subjects | `data/spanish/index.ts`, `data/french/index.ts` | Same `phrase(...)` format as Italian; add new subjects to `spanishCategories` / `frenchCategories` |
+| Give a starter language grammar facts | `data/languages.ts` | Replace `wordInfo: () => undefined` with a lookup like `data/italian/wordinfo.ts` |
+| Turn on sentence modes for a language | `data/languages.ts` (`sentenceModes`) | The trees in `data/italian/story.ts` are Italian; a new language needs its own |
+| Change how saved words are kept apart per language | `data/languages.ts` | `wordKey` |
+
+## Review, mistakes and sharing
+
+| I want to… | File | Look for |
+|---|---|---|
+| Change the review intervals | `storage/progress.ts` | `schedule`, `MAX_INTERVAL` |
+| Change which phrases the Review card deals | `game/review.ts` | `reviewCategory`, `MAX_PHRASES` |
+| Change what is saved for a mistake, or how many are kept | `storage/progress.ts` | `Mistake`, `addMistake`, `MAX_MISTAKES` |
+| Change the mistake screen | `components/Mistakes.tsx` | |
+| Change how a saved position is replayed | `game/useGame.ts` | `StartFrom` and the lesson set-up at the top of `useGame` |
+| Change the shared daily text | `game/daily.ts` | `dailyShareText`, `patternSquares` |
+| Change what a challenge link carries | `game/daily.ts` | `Challenge`, `challengeHash`, `parseChallenge`; links are opened in `App.tsx` (`screenFromLink`) |
+| Change the share button behaviour | `components/QuickModes.tsx` | `ShareButton` |
+
 ## How the word game behaves
 
 | I want to… | File | Look for |
@@ -29,7 +52,7 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change what counts as a good or a weak move | `storage/progress.ts` | `defaultDev.goodLoss`, `defaultDev.weakLoss` (centipawns) |
 | Change which moves look "natural" | `game/lesson.ts` | `naturalness` |
 | Change the level thresholds (Best, Mistake, Blunder…) or their names and symbols | `game/lesson.ts` | `moveLevel`, `LEVELS` |
-| Change what makes a move "brilliant" | `game/useGame.ts` | The loop that sets `c.brilliant` in `prepareTurn` |
+| Change what makes a move "brilliant" | `game/chessNotes.ts` | `isBrilliant` (follows chess.com: a good piece sacrifice) |
 | Add opening lines to the book | `game/book.ts` | `BOOK_LINES` (space-separated SAN) |
 | Change how a phrase is chosen for the position | `game/lesson.ts` | `pickPhrase`, `situationTags`, `TAG_WEIGHT`, `TAG_REASON` |
 | Change phrase order, retries, or what "mastered" means | `game/lesson.ts` | `createLesson`, `recordChoice` |

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Chessboard } from 'react-chessboard';
+import { LANGUAGES, type Language } from '../data/languages';
 import type { Category } from '../data/types';
 import { builtSentence, type CompletedPhrase, type Slot } from '../game/lesson';
-import { useGame } from '../game/useGame';
+import { useGame, type StartFrom } from '../game/useGame';
 import { STUDY_OPTIONS, loadDev, saveDev, type DevConfig, type Settings, type Study } from '../storage/progress';
 import { DevPanel } from './DevPanel';
 import { Segmented } from './Home';
@@ -23,6 +24,9 @@ interface Props {
   onSettings: (patch: Partial<Settings>) => void;
   onFinish: (data: GameSummaryData) => void;
   onHome: () => void;
+  language?: Language;
+  /** Replay a saved position part-way through a phrase. */
+  start?: StartFrom;
 }
 
 const PROMOTION_PIECES = [
@@ -32,9 +36,10 @@ const PROMOTION_PIECES = [
   { piece: 'n', label: 'Knight' },
 ];
 
-export function Game({ category, settings, onSettings, onFinish, onHome }: Props) {
+export function Game({ category, settings, onSettings, onFinish, onHome, language = LANGUAGES[0], start }: Props) {
   // Colour and strength are fixed for the life of one game.
-  const [color] = useState(settings.color);
+  // A replayed position is played from whichever side is to move in it.
+  const [color] = useState<'w' | 'b'>(start ? (start.fen.split(' ')[1] as 'w' | 'b') : settings.color);
   const [strength] = useState(settings.strength);
   const [dev, setDev] = useState<DevConfig>(loadDev);
   const updateDev = (patch: Partial<DevConfig>) => {
@@ -42,14 +47,14 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
     setDev(next);
     saveDev(next);
   };
-  const g = useGame(category, color, strength, dev);
+  const g = useGame(category, color, strength, dev, language, start);
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
 
   const builtCount = g.lesson.completed.length;
   useEffect(() => {
     const last = g.lesson.completed[builtCount - 1];
-    if (last && settings.audio) speak(builtSentence(last.phrase, last.slots).it);
+    if (last && settings.audio) speak(builtSentence(last.phrase, last.slots).it, language.speech);
     // Speak once per finished phrase.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [builtCount]);
@@ -135,7 +140,11 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
 
   return (
     <div className="game">
-      <SentenceBanner label="Say this in Italian" reason={g.lesson.reason} {...lessonBanner(g.lesson)} />
+      <SentenceBanner
+        label={start ? `Try again · say this in ${language.name}` : `Say this in ${language.name}`}
+        reason={g.lesson.reason}
+        {...lessonBanner(g.lesson)}
+      />
       <div className="board-column">
         <div className="board-wrap">
           <Chessboard
@@ -256,7 +265,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
           </details>
         )}
 
-        <PhrasePanel lesson={g.lesson} feedback={g.feedback} study={settings.study} />
+        <PhrasePanel lesson={g.lesson} feedback={g.feedback} study={settings.study} language={language} />
 
         {settings.labelMode === 'list' && (
           <div className="card">
@@ -285,7 +294,10 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
           <Segmented<Study>
             label="Study"
             value={settings.study}
-            options={STUDY_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            options={STUDY_OPTIONS.map((o) => ({
+              value: o.value,
+              label: o.value === 'italian' ? `Study ${language.name}` : o.label,
+            }))}
             onChange={(study) => onSettings({ study })}
           />
           <span className="muted study-blurb">{STUDY_OPTIONS.find((o) => o.value === settings.study)!.blurb}</span>
@@ -298,18 +310,6 @@ export function Game({ category, settings, onSettings, onFinish, onHome }: Props
             ]}
             onChange={(labelMode) => onSettings({ labelMode })}
           />
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={dev.allMoves}
-              onChange={(e) => {
-                updateDev({ allMoves: e.target.checked });
-                // Deal again straight away so the change is visible on this turn.
-                setTimeout(g.reroll, 0);
-              }}
-            />
-            Put a word on every possible move
-          </label>
           <label className="check">
             <input
               type="checkbox"

@@ -36,7 +36,8 @@ flowchart TB
   end
 
   subgraph Data["Italian content (src/data)"]
-    phrases["italian/index.ts, more.ts, grammar.ts<br/>subjects and phrases"]
+    langs["languages.ts<br/>Italian, Spanish, French"]
+    phrases["italian/index.ts, more.ts, grammar.ts<br/>spanish/, french/<br/>subjects and phrases"]
     lexicon["italian/lexicon.ts<br/>close words, opposites, wrong forms"]
     info["italian/wordinfo.ts<br/>part of speech and features"]
     trees["italian/story.ts<br/>branching sentences"]
@@ -59,7 +60,8 @@ flowchart TB
 
   useGame --> lesson & notes & book & Engine
   useStory --> Engine
-  useGame --> phrases & lexicon & info
+  useGame --> langs
+  langs --> phrases & lexicon & info
   useStory --> trees
   daily --> trees
 
@@ -144,6 +146,9 @@ All in the visitor's own browser, under these `localStorage` keys:
 | `languagechess.dev.v1` | Dev panel values |
 | `languagechess.daily.v1` | Daily puzzle results by date |
 | `languagechess.trial.v1` | Best time-trial score per length |
+| `languagechess.mistakes.v1` | The last 100 missed words, each with its position |
+
+Per-word progress also holds the spaced-repetition schedule (`interval`, `due`). Words from Spanish and French are stored with a language prefix (`es:`, `fr:`).
 
 ## Deployment
 

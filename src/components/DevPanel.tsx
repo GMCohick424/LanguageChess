@@ -77,6 +77,18 @@ export function DevPanel({ dev, onChange, labels, canReroll, onReroll, onLoadFen
           disabled={dev.allMoves}
           onChange={(maxLabels) => onChange({ maxLabels })}
         />
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={dev.allMoves}
+            onChange={(e) => {
+              onChange({ allMoves: e.target.checked });
+              // Deal again straight away so the change is visible on this turn.
+              setTimeout(onReroll, 0);
+            }}
+          />
+          Put a word on every possible move (crowded; for testing)
+        </label>
         <Slider
           label="Sound moves that carry a fitting word"
           help="The best move plus this many minus one other good moves. With 1, only the best move is right."

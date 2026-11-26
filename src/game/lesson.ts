@@ -277,13 +277,19 @@ export function createLesson(
   phrases: readonly Phrase[],
   rng: Rng = Math.random,
   masteredIds: readonly string[] = [],
+  /** Spaced repetition: phrases containing a word that is due for review jump the queue. */
+  isDue: (word: string) => boolean = () => false,
 ): LessonState {
   const mastered = new Set(masteredIds);
-  const fresh = phrases.filter((p) => !mastered.has(p.id));
-  const done = phrases.filter((p) => mastered.has(p.id));
+  const dueCount = (p: Phrase) => p.words.filter((w) => isDue(w.it)).length;
+  const dueFirst = (list: Phrase[]) => [...list].sort((a, b) => dueCount(b) - dueCount(a));
+  const hasDue = (p: Phrase) => dueCount(p) > 0;
+  const fresh = phrases.filter((p) => !mastered.has(p.id) && !hasDue(p));
+  const done = phrases.filter((p) => mastered.has(p.id) && !hasDue(p));
+  const due = phrases.filter(hasDue);
   return {
     all: [...phrases],
-    queue: [...shuffle(fresh, rng), ...shuffle(done, rng)],
+    queue: [...dueFirst(shuffle(due, rng)), ...shuffle(fresh, rng), ...shuffle(done, rng)],
     slots: [],
     completed: [],
     retried: [],

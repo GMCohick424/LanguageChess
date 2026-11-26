@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { categories, lexicon, wordInfo } from '../data/italian';
+import { LANGUAGES, wordKey, type Language } from '../data/languages';
 import type { Category, Word, WordInfo } from '../data/types';
 import { getEngine, type EngineLine } from '../engine/stockfish';
 import { isBookMove } from './book';
-import { clarity, explainMove, lineToSan } from './chessNotes';
-import { loadProgress, markMastered, recordWord, type DevConfig, type Strength } from '../storage/progress';
+import { clarity, explainMove, isBrilliant, lineToSan } from './chessNotes';
+import {
+  addMistake,
+  dueWords,
+  loadProgress,
+  markMastered,
+  recordWord,
+  type DevConfig,
+  type Strength,
+} from '../storage/progress';
 import {
   assignLabels,
   createLesson,
@@ -132,16 +140,43 @@ export function describeResult(chess: Chess, playerColor: 'w' | 'b'): GameResult
   return draw('Fifty moves passed without a capture or pawn move.');
 }
 
-export function useGame(category: Category, playerColor: 'w' | 'b', strength: Strength, dev: DevConfig) {
+/** Start from a saved position part-way through a phrase, to try a missed word again. */
+export interface StartFrom {
+  fen: string;
+  phraseId: string;
+  slot: number;
+}
+
+export function useGame(
+  category: Category,
+  playerColor: 'w' | 'b',
+  strength: Strength,
+  dev: DevConfig,
+  language: Language = LANGUAGES[0],
+  start?: StartFrom,
+) {
+  const { lexicon, wordInfo } = language;
   // Read through a ref so slider changes apply from the next search without restarting the game.
   const devRef = useRef(dev);
   devRef.current = dev;
-  const chessRef = useRef(new Chess());
+  const chessRef = useRef<Chess>(null as unknown as Chess);
+  if (chessRef.current === null) chessRef.current = start ? new Chess(start.fen) : new Chess();
   const tokenRef = useRef(0);
   const phaseRef = useRef<Phase>('loading');
   const lessonRef = useRef<LessonState | null>(null);
   if (lessonRef.current === null) {
-    lessonRef.current = createLesson(category.phrases, Math.random, loadProgress().mastered[category.id] ?? []);
+    const progress = loadProgress();
+    const due = new Set(dueWords(progress));
+    const lesson = createLesson(category.phrases, Math.random, progress.mastered[category.id] ?? [], (word) =>
+      due.has(wordKey(language.id, word)),
+    );
+    const again = start && category.phrases.find((p) => p.id === start.phraseId);
+    if (again) {
+      // Put the phrase first, with the words before the missed one already in place.
+      lesson.queue = [again, ...lesson.queue.filter((p) => p.id !== again.id)];
+      lesson.slots = again.words.slice(0, start.slot).map((word) => ({ word, status: 'correct' as const }));
+    }
+    lessonRef.current = lesson;
   }
   const labelsRef = useRef<Label[]>([]);
   const lossRef = useRef(new Map<string, number>());
@@ -200,11 +235,18 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
         const lines = await getEngine().analyse(chess.fen(), ALL_MOVES, devRef.current.depth);
         if (token !== tokenRef.current) return;
         const candidates = lines.map((l) => toCandidate(chess, l)).filter((c): c is Candidate => c !== null);
-        // A top move that leaves a piece to be taken, in a position that is not already lost, is a sacrifice.
-        for (const c of candidates) {
-          if (candidates[0].score - c.score > 15 || candidates[0].score < -50 || c.piece === 'p') continue;
-          c.brilliant = explainMove(chess.fen(), c, c.pv).risks.length > 0;
-        }
+        // Brilliant, as chess.com defines it: a good piece sacrifice that is best or nearly best,
+        // in a position that is neither bad afterwards nor already won without it.
+        candidates.forEach((c, i) => {
+          const loss = candidates[0].score - c.score;
+          if (loss > 15) return;
+          const other = candidates[i === 0 ? 1 : 0];
+          c.brilliant = isBrilliant(chess.fen(), c, {
+            loss,
+            bestScore: candidates[0].score,
+            nextBestScore: other ? other.score : null,
+          });
+        });
         candRef.current = new Map(candidates.map((c) => [moveKey(c), c]));
         lossRef.current = new Map(candidates.map((c) => [moveKey(c), candidates[0].score - c.score]));
         pvRef.current = new Map(candidates.map((c) => [moveKey(c), c.pv ?? []]));
@@ -232,7 +274,7 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
             // A word on every move needs more words than one subject has, so borrow from the others.
             distractorPool(
               devRef.current.allMoves
-                ? [...category.phrases, ...categories.flatMap((c) => c.phrases)]
+                ? [...category.phrases, ...language.categories.flatMap((c) => c.phrases)]
                 : category.phrases,
               phrase,
             ),
@@ -247,6 +289,7 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
       }
       setPhase('player');
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [category, finish],
   );
 
@@ -335,7 +378,20 @@ export function useGame(category: Category, playerColor: 'w' | 'b', strength: St
         );
         lessonRef.current = state;
         setLessonState(state);
-        recordWord(best.word.it, outcome !== 'missed');
+        recordWord(wordKey(language.id, best.word.it), outcome !== 'missed');
+        if (outcome === 'missed') {
+          addMistake({
+            language: language.id,
+            categoryId: category.id,
+            phraseId: wasPhrase.id,
+            slot: wasIndex,
+            fen: fenBefore,
+            word: best.word,
+            bestSan: best.san,
+            playedSan: mv.san,
+            playedWord: chosen ? chosen.word : null,
+          });
+        }
         setFeedback({
           outcome,
           target: best.word,

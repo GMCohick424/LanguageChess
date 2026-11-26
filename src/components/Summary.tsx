@@ -1,3 +1,4 @@
+import type { Language } from '../data/languages';
 import type { Word } from '../data/types';
 import type { GameSummaryData } from './Game';
 import { PhraseCard } from './PhrasePanel';
@@ -6,9 +7,10 @@ interface Props {
   data: GameSummaryData;
   onAgain: () => void;
   onHome: () => void;
+  language?: Language;
 }
 
-export function Summary({ data, onAgain, onHome }: Props) {
+export function Summary({ data, onAgain, onHome, language }: Props) {
   const slots = [...data.completed.flatMap((c) => c.slots), ...data.inProgress];
   const correct = slots.filter((s) => s.status === 'correct').length;
   const close = slots.filter((s) => s.status === 'close').length;
@@ -52,7 +54,7 @@ export function Summary({ data, onAgain, onHome }: Props) {
         <section className="finished-list">
           <div className="eyebrow">Phrases you built</div>
           {phrases.map((c) => (
-            <PhraseCard key={c.phrase.id} done={c} open />
+            <PhraseCard key={c.phrase.id} done={c} open language={language} />
           ))}
         </section>
       )}

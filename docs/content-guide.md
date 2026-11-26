@@ -36,6 +36,12 @@ b('un caffè', 'a coffee', 'Article + masculine noun.', [ …what can follow… 
 
 Every path from a tree's `start` list to a piece with no `next` must be a correct sentence, and the English pieces must read correctly when joined in the same order. Shared ending lists are the usual source of mistakes: an ending that suits one parent may be wrong after another. When that happens, give the parent its own list.
 
+## Spanish and French
+
+These are starter sets: two subjects of ten phrases each, plus a handful of close words and opposites. They use the same `phrase(...)` format. They have no part-of-speech entries yet, so the explanation shows the meaning and a dictionary link only, and the sentence builder, time trial and puzzles remain Italian-only.
+
+Both were checked the same way as the Italian. Spanish used WordReference and the Real Academia Española (DLE and the Diccionario panhispánico de dudas); French used WordReference, Larousse and the TLFi. Word meanings and every verb form were confirmed, nothing came back wrong, and the doubtful items — a few notes that overstated a rule, and close words that were really the same verb in a blunter form — were corrected. About a third of the sentences were confirmed only piece by piece.
+
 ## What was verified, and how
 
 In November 2026 the content was checked against WordReference (dictionary and conjugator) and Treccani. Cambridge, Collins and Reverso blocked automated access.

@@ -3,14 +3,19 @@ import { Chessboard } from 'react-chessboard';
 import { joinPieces, type Branch } from '../data/italian/story';
 import {
   QUICK_POSITIONS,
+  challengeHash,
+  dailyShareText,
   dailyStreak,
   dateKey,
   loadDaily,
   loadTrialBest,
   makePuzzle,
+  newSeed,
+  patternSquares,
   saveDaily,
   saveTrialBest,
   seededRng,
+  type Challenge,
   type DailyResult,
   type Puzzle,
 } from '../game/daily';
@@ -24,6 +29,33 @@ import { storyBanner } from './StoryGame';
 import { PIECE_GLYPH, PIECE_NAME, WordOverlay } from './WordOverlay';
 
 type Story = ReturnType<typeof useStory>;
+
+/** The address of this site with a challenge attached. */
+const linkTo = (c: Challenge) => `${window.location.origin}${window.location.pathname}${challengeHash(c)}`;
+
+/** Hands text to the phone's share sheet where there is one, otherwise copies it. */
+function ShareButton({ label, text, primary }: { label: string; text: () => string; primary?: boolean }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const share = async () => {
+    const value = text();
+    try {
+      if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        await navigator.share({ text: value });
+        return;
+      }
+      await navigator.clipboard.writeText(value);
+      setState('copied');
+    } catch {
+      setState('failed');
+    }
+    setTimeout(() => setState('idle'), 2500);
+  };
+  return (
+    <button className={primary ? 'primary' : 'secondary'} onClick={share}>
+      {state === 'copied' ? 'Copied — paste it anywhere' : state === 'failed' ? 'Could not copy' : label}
+    </button>
+  );
+}
 
 /** The board for the quick modes: only moves that carry words can be played. */
 function StoryBoard({ g, overlay, foot }: { g: Story; overlay?: ReactNode; foot?: ReactNode }) {
@@ -158,9 +190,20 @@ function Pieces({ pieces }: { pieces: Branch[] }) {
 
 const TRIAL_LENGTHS = [60, 120, 180] as const;
 
-export function TimeTrial({ settings, onHome }: { settings: Settings; onHome: () => void }) {
-  const [seconds, setSeconds] = useState<number>(120);
+export function TimeTrial({
+  settings,
+  onHome,
+  challenge,
+}: {
+  settings: Settings;
+  onHome: () => void;
+  /** Opened from a friend's link: same length, same positions and themes, and a score to beat. */
+  challenge?: Extract<Challenge, { kind: 'trial' }>;
+}) {
+  const [seconds, setSeconds] = useState<number>(challenge?.seconds ?? 120);
   const [run, setRun] = useState(0);
+  const [seed, setSeed] = useState(() => challenge?.seed ?? newSeed());
+  const beat = challenge && seed === challenge.seed ? challenge.beat : undefined;
   const best = loadTrialBest();
 
   if (run === 0) {
@@ -172,6 +215,12 @@ export function TimeTrial({ settings, onHome }: { settings: Settings; onHome: ()
           few pieces, the bot answers at once, and only moves that carry words can be played. Every word continues the
           sentence correctly — just keep building.
         </p>
+        {beat !== undefined && (
+          <p className="reason">
+            A friend challenged you: beat {beat} {beat === 1 ? 'sentence' : 'sentences'} in {seconds / 60}{' '}
+            {seconds === 60 ? 'minute' : 'minutes'}, from the same positions and themes.
+          </p>
+        )}
         <div className="card trial-setup">
           <Segmented<string>
             label="Length"
@@ -198,8 +247,13 @@ export function TimeTrial({ settings, onHome }: { settings: Settings; onHome: ()
     <TrialRun
       key={run}
       seconds={seconds}
+      seed={seed}
+      beat={beat}
       settings={settings}
-      onAgain={() => setRun(run + 1)}
+      onAgain={() => {
+        setSeed(newSeed());
+        setRun(run + 1);
+      }}
       onSetup={() => setRun(0)}
       onHome={onHome}
     />
@@ -208,13 +262,25 @@ export function TimeTrial({ settings, onHome }: { settings: Settings; onHome: ()
 
 function TrialRun(props: {
   seconds: number;
+  seed: string;
+  beat?: number;
   settings: Settings;
   onAgain: () => void;
   onSetup: () => void;
   onHome: () => void;
 }) {
   const { seconds, settings } = props;
-  const g = useStory({ color: 'w', strength: settings.strength, restrict: true, fast: true, positions: QUICK_POSITIONS });
+  // Seeded, with a fixed non-random bot, so a shared link gives the same positions and themes.
+  const rng = useMemo(() => seededRng(`trial:${props.seed}`), [props.seed]);
+  const g = useStory({
+    color: 'w',
+    strength: settings.strength,
+    restrict: true,
+    fast: true,
+    positions: QUICK_POSITIONS,
+    rng,
+    bot: { skill: 20, depth: 2 },
+  });
   const [left, setLeft] = useState(seconds * 1000);
   const deadline = useRef<number | null>(null);
   const [record, setRecord] = useState(false);
@@ -283,7 +349,24 @@ function TrialRun(props: {
                     ? `New best — the old one was ${previousBest.current}.`
                     : `Your best at this length is ${Math.max(previousBest.current, g.built.length)}.`}
                 </p>
+                {props.beat !== undefined && (
+                  <p>
+                    <strong>
+                      {g.built.length > props.beat
+                        ? `You beat your friend's ${props.beat}!`
+                        : g.built.length === props.beat
+                          ? `A tie with your friend's ${props.beat}.`
+                          : `Your friend's ${props.beat} still stands.`}
+                    </strong>
+                  </p>
+                )}
                 <div className="game-over-actions">
+                  <ShareButton
+                    label="Challenge a friend"
+                    text={() =>
+                      `I built ${g.built.length} ${g.built.length === 1 ? 'sentence' : 'sentences'} in ${seconds / 60} min on LanguageChess. Same positions, same themes — can you beat it?\n${linkTo({ kind: 'trial', seed: props.seed, seconds, beat: g.built.length })}`
+                    }
+                  />
                   <button className="primary" onClick={props.onAgain}>
                     Play again
                   </button>
@@ -348,13 +431,24 @@ function resultLine(r: DailyResult): string {
   return `Solved in ${r.moves} moves with ${tries}`;
 }
 
-export function DailyPuzzle({ settings, onHome }: { settings: Settings; onHome: () => void }) {
+export function DailyPuzzle({
+  settings,
+  onHome,
+  challenge,
+}: {
+  settings: Settings;
+  onHome: () => void;
+  /** Opened from a friend's link: the same puzzle, with their result to beat. */
+  challenge?: Extract<Challenge, { kind: 'puzzle' }>;
+}) {
   const today = dateKey();
   const [results, setResults] = useState(loadDaily);
   // A practice puzzle keeps its own random seed, so it stays the same puzzle while it is on screen.
-  const [practice, setPracticeState] = useState<{ n: number; seed: string } | null>(null);
-  const setPractice = (n: number | null) =>
-    setPracticeState(n === null ? null : { n, seed: `practice-${Date.now()}-${Math.random()}` });
+  const [practice, setPracticeState] = useState<{ n: number; seed: string } | null>(
+    challenge ? { n: 0, seed: challenge.seed } : null,
+  );
+  const setPractice = (n: number | null) => setPracticeState(n === null ? null : { n, seed: newSeed() });
+  const fromFriend = challenge && practice?.seed === challenge.seed ? challenge : undefined;
   const done = results[today];
   const streak = dailyStreak(results);
 
@@ -363,7 +457,18 @@ export function DailyPuzzle({ settings, onHome }: { settings: Settings; onHome: 
       <PuzzleRun
         key={practice.seed}
         puzzle={makePuzzle(practice.seed)}
-        title={`Practice puzzle ${practice.n}`}
+        title={fromFriend ? 'Challenge puzzle' : `Practice puzzle ${practice.n}`}
+        intro={
+          fromFriend && fromFriend.moves !== undefined
+            ? `A friend solved this in ${fromFriend.moves} moves with ${fromFriend.wrong ?? 0} wrong. Can you match it?`
+            : fromFriend
+              ? 'A friend sent you this puzzle.'
+              : undefined
+        }
+        shareLabel="Challenge a friend"
+        shareText={(r) =>
+          `${r.solved ? `I solved this LanguageChess puzzle in ${r.moves} moves with ${r.mistakes} wrong` : 'This LanguageChess puzzle beat me'} ${patternSquares(r.pattern)} — your turn:\n${linkTo({ kind: 'puzzle', seed: practice.seed, moves: r.solved ? r.moves : undefined, wrong: r.solved ? r.mistakes : undefined })}`
+        }
         audio={settings.audio}
         onHome={onHome}
         actions={
@@ -389,7 +494,9 @@ export function DailyPuzzle({ settings, onHome }: { settings: Settings; onHome: 
         <div className="stat-row">
           <div className="stat">
             <span className="stat-value">{done.solved ? '✓' : '✗'}</span>
-            <span className="stat-label">{resultLine(done)}</span>
+            <span className="stat-label">
+              {resultLine(done)} {patternSquares(done.pattern)}
+            </span>
           </div>
           <div className="stat">
             <span className="stat-value">{streak}</span>
@@ -413,7 +520,12 @@ export function DailyPuzzle({ settings, onHome }: { settings: Settings; onHome: 
         </section>
         <p className="muted">A new puzzle arrives tomorrow. Until then, practice puzzles are unlimited and do not affect your streak.</p>
         <div className="summary-actions">
-          <button className="primary" onClick={() => setPractice(1)}>
+          <ShareButton
+            primary
+            label="Share today's result"
+            text={() => dailyShareText(today, done, linkTo({ kind: 'daily' }))}
+          />
+          <button className="secondary" onClick={() => setPractice(1)}>
             Practice (unlimited)
           </button>
           <button className="secondary" onClick={onHome}>
@@ -429,6 +541,8 @@ export function DailyPuzzle({ settings, onHome }: { settings: Settings; onHome: 
       key={today}
       puzzle={makePuzzle(today)}
       title={`Daily puzzle · ${today}`}
+      shareLabel="Share result"
+      shareText={(r) => dailyShareText(today, r, linkTo({ kind: 'daily' }))}
       audio={settings.audio}
       onHome={onHome}
       onDone={(r) => {
@@ -480,6 +594,10 @@ function PuzzleRun(props: {
   audio: boolean;
   onHome: () => void;
   onDone?: (r: DailyResult) => void;
+  /** A line shown above the puzzle, such as a friend's result to beat. */
+  intro?: string;
+  shareLabel: string;
+  shareText: (r: DailyResult) => string;
   actions: ReactNode;
   aside?: ReactNode;
 }) {
@@ -499,10 +617,17 @@ function PuzzleRun(props: {
     depth: 12,
   });
 
+  const outcomeNow = (): DailyResult => ({
+    solved: g.outcome === 'solved',
+    mistakes: g.mistakes,
+    moves: g.moves,
+    pattern: g.pattern,
+  });
+
   useEffect(() => {
     if (g.outcome === 'playing') return;
     if (g.outcome === 'solved' && props.audio) speak(puzzle.it);
-    props.onDone?.({ solved: g.outcome === 'solved', mistakes: g.mistakes, moves: g.moves });
+    props.onDone?.(outcomeNow());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.outcome]);
 
@@ -554,7 +679,13 @@ function PuzzleRun(props: {
                       ? `${g.result.title}: the game on the board ended first.`
                       : `${MAX_MISTAKES} wrong words used up.`}
                 </p>
-                <div className="game-over-actions">{props.actions}</div>
+                <p className="pattern" aria-label="Your tries">
+                  {patternSquares(g.pattern)}
+                </p>
+                <div className="game-over-actions">
+                  <ShareButton label={props.shareLabel} text={() => props.shareText(outcomeNow())} />
+                  {props.actions}
+                </div>
                 <button className="link" onClick={props.onHome}>
                   Back to main page
                 </button>
@@ -572,6 +703,8 @@ function PuzzleRun(props: {
         </div>
 
         {g.error && <div className="card feedback missed">{g.error}</div>}
+
+        {props.intro && <div className="reason">{props.intro}</div>}
 
         <div className="card">
           <div className="eyebrow">How to solve it</div>

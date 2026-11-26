@@ -1,6 +1,6 @@
 # LanguageChess
 
-Learn Italian by playing chess. You play a bot, and the moves on the board carry Italian words: knowing the word helps you find a good move, and finding the best move teaches you the word.
+Learn a language by playing chess — Italian in full, with starter sets for Spanish and French. You play a bot, and the moves on the board carry Italian words: knowing the word helps you find a good move, and finding the best move teaches you the word.
 
 **Play it:** https://gmcohick424.github.io/LanguageChess/
 
@@ -19,7 +19,7 @@ So Italian knowledge rules out the bad moves, and chess picks the best of the re
 
 | Mode | What you do |
 |---|---|
-| **Find the word** | Build a given phrase one word at a time. 16 subjects: everyday topics (travel, food, family, health…) and grammar (present, past, imperfect, future, conditional, reflexive verbs). |
+| **Find the word** | Build a given phrase one word at a time. Italian has 16 subjects: everyday topics (travel, food, family, health…) and grammar (present, past, imperfect, future, conditional, reflexive verbs). Spanish and French have two subjects each. |
 | **Free build** | No wrong answers: every option continues the sentence correctly and just says something different. |
 | **Time trial** | Build as many sentences as you can in one to three minutes, from simple positions. |
 | **Daily puzzle** | One sentence a day that ends in checkmate, with optional hints and unlimited practice puzzles. |
@@ -31,6 +31,9 @@ So Italian knowledge rules out the bad moves, and chess picks the best of the re
 - **Explanations** — part of speech, gender and number, or verb, tense and person for every word, with a dictionary link.
 - **Open choices** — some slots accept several right words.
 - **Phrases that suit the position** — a "help" phrase when you are in check, an ordering phrase when the best move is a capture.
+- **Review** — spaced repetition: words return after 1, 2, 4, 8… days, and a missed word is due again at once.
+- **Mistake review** — every missed word with the position it happened in, replayable.
+- **Sharing** — a spoiler-free daily result to paste into a chat, and challenge links that give a friend the same puzzle or time trial.
 - **Take back / redo** — buttons or the ← and → keys.
 - **Ten colour schemes**, four light and six dark.
 - **Spoken Italian** for finished sentences, using the browser's voice.
@@ -63,6 +66,8 @@ src/
   game/         game logic: move labelling, lessons, chess notes, puzzles
   engine/       Stockfish wrapper
   data/italian/ phrases, close words, grammar facts, sentence trees
+  data/spanish/, data/french/   starter subjects
+  data/languages.ts             the list of languages
   storage/      settings and progress in localStorage
 public/stockfish/   the chess engine (WASM)
 docs/           architecture, where-to-change guide, content guide

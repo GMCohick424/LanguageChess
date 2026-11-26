@@ -1,6 +1,9 @@
 export interface WordStat {
   seen: number;
   correct: number;
+  /** Spaced repetition: days until the next review, and the day (YYYY-MM-DD) it falls due. */
+  interval?: number;
+  due?: string;
 }
 
 export interface Progress {
@@ -21,6 +24,8 @@ export interface Settings {
   study: Study;
   /** Show how good each labelled move is (brilliant, best, book, mistake…). Gives the answer away. */
   showLevels: boolean;
+  /** Which language is being learned: 'it', 'es' or 'fr'. */
+  language: string;
 }
 
 /**
@@ -69,7 +74,7 @@ export type Theme = (typeof THEMES)[number]['id'];
 const PROGRESS_KEY = 'languagechess.progress.v1';
 const SETTINGS_KEY = 'languagechess.settings.v1';
 
-export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced', showLevels: false };
+export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced', showLevels: false, language: 'it' };
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -92,11 +97,86 @@ export function loadProgress(): Progress {
   return read<Progress>(PROGRESS_KEY, { words: {}, mastered: {} });
 }
 
+/** Local calendar day as YYYY-MM-DD, optionally some days ahead. */
+export function dayKey(date: Date = new Date(), plusDays = 0): string {
+  const d = new Date(date);
+  d.setDate(d.getDate() + plusDays);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+const MAX_INTERVAL = 60;
+
+/**
+ * Spaced repetition: a word you get right comes back after 1 day, then 2, 4, 8… (up to 60).
+ * A word you miss is due again straight away and its interval starts over.
+ */
+export function schedule(stat: WordStat | undefined, correct: boolean, today: Date = new Date()): WordStat {
+  const prev = stat ?? { seen: 0, correct: 0 };
+  const interval = correct ? Math.min(prev.interval ? prev.interval * 2 : 1, MAX_INTERVAL) : 0;
+  return {
+    seen: prev.seen + 1,
+    correct: prev.correct + (correct ? 1 : 0),
+    interval,
+    due: dayKey(today, interval),
+  };
+}
+
 export function recordWord(word: string, correct: boolean) {
   const p = loadProgress();
-  const stat = p.words[word] ?? { seen: 0, correct: 0 };
-  p.words[word] = { seen: stat.seen + 1, correct: stat.correct + (correct ? 1 : 0) };
+  p.words[word] = schedule(p.words[word], correct);
   write(PROGRESS_KEY, p);
+}
+
+/** Words whose review day has arrived, most overdue first. */
+export function dueWords(progress: Progress, today: Date = new Date()): string[] {
+  const now = dayKey(today);
+  return Object.entries(progress.words)
+    .filter(([, s]) => s.due !== undefined && s.due <= now)
+    .sort((a, b) => a[1].due!.localeCompare(b[1].due!))
+    .map(([word]) => word);
+}
+
+/** A move where the word was missed, kept so the position can be looked at and tried again. */
+export interface Mistake {
+  id: string;
+  date: string;
+  language: string;
+  categoryId: string;
+  phraseId: string;
+  /** Which word of the phrase was being placed. */
+  slot: number;
+  /** The position before the move. */
+  fen: string;
+  word: { it: string; en: string };
+  bestSan: string;
+  playedSan: string;
+  playedWord: { it: string; en: string } | null;
+}
+
+const MISTAKES_KEY = 'languagechess.mistakes.v1';
+const MAX_MISTAKES = 100;
+
+export function loadMistakes(): Mistake[] {
+  try {
+    const raw = localStorage.getItem(MISTAKES_KEY);
+    return raw ? (JSON.parse(raw) as Mistake[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addMistake(m: Omit<Mistake, 'id' | 'date'>) {
+  const entry: Mistake = { ...m, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, date: dayKey() };
+  write(MISTAKES_KEY, [entry, ...loadMistakes()].slice(0, MAX_MISTAKES));
+}
+
+export function removeMistake(id: string) {
+  write(MISTAKES_KEY, loadMistakes().filter((m) => m.id !== id));
+}
+
+export function clearMistakes() {
+  write(MISTAKES_KEY, []);
 }
 
 export function markMastered(categoryId: string, phraseId: string) {

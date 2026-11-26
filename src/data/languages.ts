@@ -1,0 +1,87 @@
+import { categories as italianCategories, lexicon as italianLexicon, wordInfo as italianWordInfo } from './italian';
+import { frenchCategories, frenchLexicon } from './french';
+import { spanishCategories, spanishLexicon } from './spanish';
+import type { Category, Lexicon, WordInfo } from './types';
+
+export type LanguageId = 'it' | 'es' | 'fr';
+
+export interface Language {
+  id: LanguageId;
+  /** English name, used in sentences such as "Say this in Italian". */
+  name: string;
+  /** The language's name for itself. */
+  native: string;
+  flag: string;
+  /** Voice to use for speech, as a BCP 47 tag. */
+  speech: string;
+  /** A starter set: fewer subjects, no grammar facts, and no sentence-building modes yet. */
+  beta: boolean;
+  categories: Category[];
+  lexicon: Lexicon;
+  /** Part of speech and features, where they have been written. */
+  wordInfo: (phraseId: string, word: string) => WordInfo | undefined;
+  /** Dictionary page for a word. */
+  lookupUrl: (word: string) => string;
+  /** Free build, time trial and daily puzzle exist for this language. */
+  sentenceModes: boolean;
+}
+
+// Drop an attached article or pronoun (l'albergo → albergo, j'ai → ai) so the dictionary finds the headword.
+const head = (word: string) => encodeURIComponent(word.replace(/^(l'|un'|d'|j'|m'|s'|c'|n')/i, '').trim());
+
+export const LANGUAGES: Language[] = [
+  {
+    id: 'it',
+    name: 'Italian',
+    native: 'Italiano',
+    flag: '🇮🇹',
+    speech: 'it-IT',
+    beta: false,
+    categories: italianCategories,
+    lexicon: italianLexicon,
+    wordInfo: italianWordInfo,
+    lookupUrl: (w) => `https://www.wordreference.com/iten/${head(w)}`,
+    sentenceModes: true,
+  },
+  {
+    id: 'es',
+    name: 'Spanish',
+    native: 'Español',
+    flag: '🇪🇸',
+    speech: 'es-ES',
+    beta: true,
+    categories: spanishCategories,
+    lexicon: spanishLexicon,
+    wordInfo: () => undefined,
+    lookupUrl: (w) => `https://www.wordreference.com/es/en/translation.asp?spen=${head(w)}`,
+    sentenceModes: false,
+  },
+  {
+    id: 'fr',
+    name: 'French',
+    native: 'Français',
+    flag: '🇫🇷',
+    speech: 'fr-FR',
+    beta: true,
+    categories: frenchCategories,
+    lexicon: frenchLexicon,
+    wordInfo: () => undefined,
+    lookupUrl: (w) => `https://www.wordreference.com/fren/${head(w)}`,
+    sentenceModes: false,
+  },
+];
+
+export function getLanguage(id: string | undefined): Language {
+  return LANGUAGES.find((l) => l.id === id) ?? LANGUAGES[0];
+}
+
+/** Which language a subject belongs to. */
+export function languageOf(categoryId: string): Language {
+  return LANGUAGES.find((l) => l.categories.some((c) => c.id === categoryId)) ?? LANGUAGES[0];
+}
+
+/**
+ * The key a word is stored under for progress and review. Italian keeps bare words so earlier
+ * progress still counts; other languages are prefixed so "la" in Spanish and "la" in French differ.
+ */
+export const wordKey = (language: LanguageId, word: string) => (language === 'it' ? word : `${language}:${word}`);

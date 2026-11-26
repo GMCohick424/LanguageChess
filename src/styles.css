@@ -2045,3 +2045,98 @@ details.how .check {
     display: none;
   }
 }
+
+.pattern {
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  margin: 4px 0 0;
+}
+
+.summary .reason,
+.side-column > .reason {
+  display: block;
+}
+
+/* Language picker, review cards, mistake review */
+
+.language-select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.category-card:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+  border-color: var(--line);
+}
+
+.category-grid[hidden] {
+  display: none;
+}
+
+.beta-note {
+  margin: 24px 0 0;
+  max-width: 70ch;
+}
+
+.mistakes {
+  max-width: 860px;
+}
+
+.mistake-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.mistake {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.mistake-board {
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mistake-word {
+  font-size: 1.25rem;
+}
+
+.arrow-key {
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: #fff;
+}
+
+.arrow-key.red {
+  background: #c8553d;
+}
+
+.arrow-key.green {
+  background: #2f9e5b;
+}
+
+@media (max-width: 620px) {
+  .mistake {
+    grid-template-columns: 1fr;
+  }
+
+  .mistake-board {
+    max-width: 260px;
+  }
+}

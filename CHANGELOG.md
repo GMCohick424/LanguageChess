@@ -3,6 +3,14 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.17.0
+- Spanish and French starter sets (two subjects each) with a language picker; dictionary links and speech follow the language.
+- Spaced repetition: words come back after 1, 2, 4, 8… days; a Review card gathers the phrases with words due today.
+- Mistake review: every missed word with its position, and "Try this position again".
+- Shareable daily results and challenge links for puzzles and time trials.
+- Brilliant follows chess.com's definition: a good piece sacrifice.
+- "A word on every possible move" moved into the dev panel.
+
 ## 0.16.0
 - Version number shown beside the logo.
 - Less guessing in the word game: a few sound moves each carry a word that fits the sentence, and wrong words sit only on bad moves.

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { categories } from '../data/italian';
+import type { Language } from '../data/languages';
 import { countSentences, storyTrees } from '../data/italian/story';
 import type { Category } from '../data/types';
 import { dailyStreak, dateKey, loadDaily, loadTrialBest } from '../game/daily';
+import { dueCount } from '../game/review';
 import {
   STUDY_OPTIONS,
   loadProgress,
+  loadMistakes,
   resetProgress,
   type Settings,
   type Strength,
@@ -19,6 +21,9 @@ interface Props {
   onStory: () => void;
   onTrial: () => void;
   onDaily: () => void;
+  onReview: () => void;
+  onMistakes: () => void;
+  language: Language;
 }
 
 export function Segmented<T extends string>(props: {
@@ -46,8 +51,21 @@ export function Segmented<T extends string>(props: {
   );
 }
 
-export function Home({ settings, onSettings, onPlay, onStory, onTrial, onDaily }: Props) {
+export function Home({
+  settings,
+  onSettings,
+  onPlay,
+  onStory,
+  onTrial,
+  onDaily,
+  onReview,
+  onMistakes,
+  language,
+}: Props) {
+  const categories = language.categories;
   const [progress, setProgress] = useState(loadProgress);
+  const due = dueCount(language, progress);
+  const mistakeCount = loadMistakes().filter((m) => m.language === language.id).length;
   const daily = loadDaily();
   const today = dateKey();
   const streak = dailyStreak(daily);
@@ -57,9 +75,9 @@ export function Home({ settings, onSettings, onPlay, onStory, onTrial, onDaily }
   return (
     <div className="home">
       <section className="hero">
-        <h1>Learn Italian one move at a time</h1>
+        <h1>Learn {language.name} one move at a time</h1>
         <p>
-          You get a phrase in English. Each turn, a few sound moves carry Italian words that fit it and the
+          You get a phrase in English. Each turn, a few sound moves carry {language.name} words that fit it and the
           bad moves carry words that don’t. Know the word and you avoid the bad moves; find the best move
           and you have found the word.
         </p>
@@ -101,15 +119,52 @@ export function Home({ settings, onSettings, onPlay, onStory, onTrial, onDaily }
         <Segmented<Study>
           label="Study"
           value={settings.study}
-          options={STUDY_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          options={STUDY_OPTIONS.map((o) => ({
+            value: o.value,
+            label: o.value === 'italian' ? `Study ${language.name}` : o.label,
+          }))}
           onChange={(study) => onSettings({ study })}
         />
         <span className="muted study-blurb">{STUDY_OPTIONS.find((o) => o.value === settings.study)!.blurb}</span>
         <span className="muted study-note">Applies to the “Find the word” subjects below.</span>
       </div>
 
-      <h2 className="section-title">Build sentences</h2>
+      <h2 className="section-title">Keep what you learn</h2>
       <section className="category-grid mode-grid">
+        <button className="category-card" onClick={onReview} disabled={due === 0}>
+          <span className="category-icon" aria-hidden>
+            🔁
+          </span>
+          <span className="category-name">Review</span>
+          <span className="category-desc">
+            Words come back after one day, then two, four, eight… A word you miss is due again straight away.
+          </span>
+          <span className="category-meta">
+            {due === 0 ? 'Nothing due today' : `${due} ${due === 1 ? 'word' : 'words'} due today`}
+          </span>
+        </button>
+        <button className="category-card" onClick={onMistakes}>
+          <span className="category-icon" aria-hidden>
+            📝
+          </span>
+          <span className="category-name">Mistake review</span>
+          <span className="category-desc">
+            Every word you missed, with the position it happened in. Look at what you played, then try it again.
+          </span>
+          <span className="category-meta">
+            {mistakeCount === 0 ? 'No mistakes saved' : `${mistakeCount} saved`}
+          </span>
+        </button>
+      </section>
+
+      {!language.sentenceModes && (
+        <p className="muted beta-note">
+          {language.name} is a starter set: two subjects for the “Find the word” game. The sentence builder, time
+          trial and daily puzzle are Italian-only for now.
+        </p>
+      )}
+      {language.sentenceModes && <h2 className="section-title">Build sentences</h2>}
+      <section className="category-grid mode-grid" hidden={!language.sentenceModes}>
         <button className="category-card story-card" onClick={onDaily}>
           <span className="category-icon" aria-hidden>
             📅
