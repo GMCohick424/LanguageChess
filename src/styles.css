@@ -1723,3 +1723,23 @@ details.how .check {
   color: var(--danger-ink);
   font-weight: 600;
 }
+
+/* Phones: keep the top bar on one line and the word chips as small as is still readable. */
+@media (max-width: 520px) {
+  .topbar {
+    padding: 10px 14px;
+  }
+
+  .topbar-note {
+    display: none;
+  }
+
+  .word-chip {
+    font-size: 0.58rem;
+    padding: 3px 5px;
+  }
+
+  .banner {
+    padding: 12px 14px;
+  }
+}
