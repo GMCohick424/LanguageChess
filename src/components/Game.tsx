@@ -82,8 +82,9 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
   const targets = useMemo(() => (selected ? g.targetsFrom(selected) : []), [selected, g]);
 
   const tryMove = (from: string, to: string): boolean => {
-    const labelled = g.labels.some((l) => l.from === from && l.to === to && l.promotion);
-    if (!labelled && g.phase === 'player' && g.needsPromotion(from, to)) {
+    // A pawn reaching the last rank always asks which piece: queen, rook, bishop and knight
+    // are four different moves, and each may carry a different word.
+    if (g.phase === 'player' && g.needsPromotion(from, to)) {
       setPromotion({ from, to });
       return false;
     }

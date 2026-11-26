@@ -23,6 +23,7 @@ interface Props {
   onDaily: () => void;
   onReview: () => void;
   onMistakes: () => void;
+  onSandbox: () => void;
   language: Language;
 }
 
@@ -60,6 +61,7 @@ export function Home({
   onDaily,
   onReview,
   onMistakes,
+  onSandbox,
   language,
 }: Props) {
   const categories = language.categories;
@@ -253,6 +255,9 @@ export function Home({
       ))}
 
       <footer className="home-footer">
+        <button className="link" onClick={onSandbox}>
+          🧪 Sandbox (for testing)
+        </button>
         <span>
           {wordsLearned} {wordsLearned === 1 ? 'word' : 'words'} found so far
         </span>

@@ -102,6 +102,7 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change board colours | `styles.css` | `--sq-light`, `--sq-dark`, `--sq-last`, `--sq-selected` per scheme |
 | Change level colours | `styles.css` | `--lvl-…` variables |
 | Change desktop vs phone layout | `styles.css` | The `@media` blocks; `--board` sets the board size |
+| Add something to the sandbox, or a preset position | `components/Sandbox.tsx` | `POSITIONS` and the three sections |
 | Add a dev-panel control | `components/DevPanel.tsx` and `DevConfig` in `storage/progress.ts` | |
 | Change spoken audio | `components/PhrasePanel.tsx` | `speak` |
 

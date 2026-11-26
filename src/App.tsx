@@ -4,6 +4,7 @@ import type { Category } from './data/types';
 import { Game, type GameSummaryData } from './components/Game';
 import { Home } from './components/Home';
 import { Mistakes } from './components/Mistakes';
+import { Sandbox } from './components/Sandbox';
 import { DailyPuzzle, TimeTrial } from './components/QuickModes';
 import { StoryGame } from './components/StoryGame';
 import { Summary } from './components/Summary';
@@ -19,6 +20,7 @@ type Screen =
   | { name: 'trial'; key: number; challenge?: Extract<Challenge, { kind: 'trial' }> }
   | { name: 'daily'; key: number; challenge?: Extract<Challenge, { kind: 'puzzle' }> }
   | { name: 'mistakes' }
+  | { name: 'sandbox' }
   | { name: 'summary'; data: GameSummaryData };
 
 /** A link such as …/#puzzle=abc123 opens straight into that challenge. */
@@ -116,6 +118,7 @@ export function App() {
             onDaily={() => setScreen({ name: 'daily', key: Date.now() })}
             onReview={review}
             onMistakes={() => setScreen({ name: 'mistakes' })}
+            onSandbox={() => setScreen({ name: 'sandbox' })}
           />
         )}
         {screen.name === 'trial' && (
@@ -126,6 +129,23 @@ export function App() {
         )}
         {screen.name === 'story' && (
           <StoryGame key={screen.key} settings={settings} onSettings={updateSettings} onHome={home} />
+        )}
+        {screen.name === 'sandbox' && (
+          <Sandbox
+            language={language}
+            settings={settings}
+            onSettings={updateSettings}
+            onHome={home}
+            onPlayPosition={(fen) => {
+              const category = language.categories[0];
+              setScreen({
+                name: 'game',
+                category,
+                key: Date.now(),
+                start: { fen, phraseId: category.phrases[0].id, slot: 0 },
+              });
+            }}
+          />
         )}
         {screen.name === 'mistakes' && <Mistakes language={language.id} onReplay={replay} onHome={home} />}
         {screen.name === 'game' && (

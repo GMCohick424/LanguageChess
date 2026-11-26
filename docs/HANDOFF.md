@@ -1,13 +1,13 @@
 # Handoff — where things stand
 
-Written 26 November 2026, at version **0.18.0**. Read this first, then [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
+Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox screen added, promotion picker now always asks). 0.19.0 is committed, pushed and live. Read this first, then [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
 
 ## State
 
-- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving 0.18.0.
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving 0.19.0.
 - **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
 - **Local folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. Run with `npm start`. Tests: `npm test` (72 passing). Build: `npm run build`.
-- Everything up to 0.18.0, and this file, is committed and pushed.
+- Everything up to 0.19.0, and this file, is committed and pushed.
 - No background jobs, preview servers or checks are running.
 
 ## How the owner likes to work
@@ -27,7 +27,7 @@ Written 26 November 2026, at version **0.18.0**. Read this first, then [architec
    - a move rated Brilliant (the rule is tested, but none has come up in play);
    - the Share button itself (clipboard / phone share sheet);
    - a real iPhone — only an emulated phone size was checked;
-   - drag-and-drop, the promotion picker, spoken audio, a draw, and the bot checkmating the player;
+   - drag-and-drop, spoken audio, a draw, and the bot checkmating the player;
    - Rose, Slate and four of the five newer dark colour schemes were not viewed.
 5. **Known rough edges:**
    - On a phone, long word chips overlap; "Notation list" mode reads better there.

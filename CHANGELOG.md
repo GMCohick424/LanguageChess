@@ -3,6 +3,10 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.19.0
+- Sandbox screen (link at the bottom of the home page): see how words are dealt to moves for any position, preview every colour scheme on sample elements, and open a promotion position.
+- Promotion always asks which piece, so queen, rook, bishop and knight promotions carrying different words cannot be mixed up.
+
 ## 0.18.0
 - German starter set (two subjects), matching Spanish and French. **Not yet verified against a dictionary** — it is flagged as such in the app and is there for testing.
 - "Show each move's level on the board" moved into the dev panel.
