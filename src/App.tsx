@@ -1,17 +1,18 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { LANGUAGES, getLanguage } from './data/languages';
 import type { Category } from './data/types';
 import { Game, type GameSummaryData } from './components/Game';
 import { Home } from './components/Home';
 import { Mistakes } from './components/Mistakes';
 import { Sandbox } from './components/Sandbox';
+import { Tutorial, Welcome } from './components/Tutorial';
 import { DailyPuzzle, TimeTrial } from './components/QuickModes';
 import { StoryGame } from './components/StoryGame';
 import { Summary } from './components/Summary';
 import { parseChallenge, type Challenge } from './game/daily';
 import { reviewCategory } from './game/review';
 import type { StartFrom } from './game/useGame';
-import { THEMES, loadProgress, loadSettings, saveSettings, type Mistake, type Settings } from './storage/progress';
+import { isDark, loadProgress, loadSettings, saveSettings, type Mistake, type Settings } from './storage/progress';
 
 type Screen =
   | { name: 'home' }
@@ -21,12 +22,18 @@ type Screen =
   | { name: 'daily'; key: number; challenge?: Extract<Challenge, { kind: 'puzzle' }> }
   | { name: 'mistakes' }
   | { name: 'sandbox' }
+  | { name: 'welcome' }
+  | { name: 'tutorial' }
   | { name: 'summary'; data: GameSummaryData };
 
 /** A link such as …/#puzzle=abc123 opens straight into that challenge. */
 function screenFromLink(): Screen {
   const challenge = parseChallenge(window.location.hash);
-  if (!challenge) return { name: 'home' };
+  if (!challenge) {
+    // A first-time visitor is asked whether they have been before. Anyone with saved progress has.
+    const isNew = !loadSettings().welcomed && Object.keys(loadProgress().words).length === 0;
+    return isNew ? { name: 'welcome' } : { name: 'home' };
+  }
   // Clear the address so a refresh or a later visit starts from the home page.
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
   if (challenge.kind === 'trial') return { name: 'trial', key: Date.now(), challenge };
@@ -45,6 +52,21 @@ export function App() {
 
   const updateSettings = (patch: Partial<Settings>) => {
     const next = { ...settings, ...patch };
+    // Picking a scheme also makes it the one the light / dark switch returns to.
+    if (patch.theme) {
+      if (isDark(patch.theme)) next.darkTheme = patch.theme;
+      else next.lightTheme = patch.theme;
+    }
+    setSettings(next);
+    saveSettings(next);
+  };
+  const dark = isDark(settings.theme);
+  /** Light ↔ dark. Starts from the neutral pair (Slate and Graphite) and remembers any scheme you choose. */
+  const flipMode = () => {
+    const current = dark ? { darkTheme: settings.theme } : { lightTheme: settings.theme };
+    const merged = { ...settings, ...current };
+    const theme = dark ? merged.lightTheme : merged.darkTheme;
+    const next = { ...merged, theme };
     setSettings(next);
     saveSettings(next);
   };
@@ -75,19 +97,21 @@ export function App() {
           </span>
         </div>
         <div className="topbar-right">
-          <div className="theme-picker" role="group" aria-label="Colour scheme">
-            {THEMES.map((t) => (
-              <button
-                key={t.id}
-                className={`theme-swatch ${settings.theme === t.id ? 'active' : ''}`}
-                style={{ '--a': t.a, '--b': t.b } as CSSProperties}
-                title={`${t.name} colours`}
-                aria-label={`${t.name} colour scheme`}
-                aria-pressed={settings.theme === t.id}
-                onClick={() => updateSettings({ theme: t.id })}
-              />
-            ))}
-          </div>
+          <button
+            className="mode-flip"
+            role="switch"
+            aria-checked={dark}
+            aria-label="Dark mode"
+            title={dark ? 'Switch to light' : 'Switch to dark'}
+            onClick={flipMode}
+          >
+            <span className={dark ? '' : 'on'} aria-hidden>
+              ☀️
+            </span>
+            <span className={dark ? 'on' : ''} aria-hidden>
+              🌙
+            </span>
+          </button>
           <select
             className="language-select"
             aria-label="Language to learn"
@@ -119,6 +143,7 @@ export function App() {
             onReview={review}
             onMistakes={() => setScreen({ name: 'mistakes' })}
             onSandbox={() => setScreen({ name: 'sandbox' })}
+            onTutorial={() => setScreen({ name: 'tutorial' })}
           />
         )}
         {screen.name === 'trial' && (
@@ -130,6 +155,20 @@ export function App() {
         {screen.name === 'story' && (
           <StoryGame key={screen.key} settings={settings} onSettings={updateSettings} onHome={home} />
         )}
+        {screen.name === 'welcome' && (
+          <Welcome
+            language={language}
+            onNew={() => {
+              updateSettings({ welcomed: true });
+              setScreen({ name: 'tutorial' });
+            }}
+            onReturning={() => {
+              updateSettings({ welcomed: true });
+              home();
+            }}
+          />
+        )}
+        {screen.name === 'tutorial' && <Tutorial language={language} onDone={home} />}
         {screen.name === 'sandbox' && (
           <Sandbox
             language={language}

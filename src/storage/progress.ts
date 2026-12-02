@@ -26,6 +26,11 @@ export interface Settings {
   showLevels: boolean;
   /** Which language is being learned: 'it', 'es' or 'fr'. */
   language: string;
+  /** The schemes the light / dark switch flips between. They start neutral and follow what you pick. */
+  lightTheme: Theme;
+  darkTheme: Theme;
+  /** The visitor has answered the "have you been here before?" question. */
+  welcomed: boolean;
 }
 
 /**
@@ -57,24 +62,30 @@ export const STUDY_OPTIONS: { value: Study; label: string; blurb: string }[] = [
 ];
 
 export const THEMES = [
-  { id: 'classic', name: 'Classic', a: '#f6f1e7', b: '#7fa283' },
-  { id: 'midnight', name: 'Midnight', a: '#12161d', b: '#5f7690' },
-  { id: 'ocean', name: 'Ocean', a: '#eef5f8', b: '#6aa6ba' },
-  { id: 'rose', name: 'Rose', a: '#fbf2f2', b: '#cf91a2' },
-  { id: 'slate', name: 'Slate', a: '#f1f2f4', b: '#8a93a1' },
-  { id: 'forest', name: 'Forest night', a: '#101a15', b: '#4f8a66' },
-  { id: 'plum', name: 'Plum', a: '#19131f', b: '#8d6bb3' },
-  { id: 'ember', name: 'Ember', a: '#1c1512', b: '#b9744a' },
-  { id: 'deepsea', name: 'Deep sea', a: '#0d181d', b: '#3f8c99' },
-  { id: 'graphite', name: 'Graphite', a: '#161616', b: '#7c7c7c' },
+  { id: 'classic', name: 'Classic', a: '#f6f1e7', b: '#7fa283', dark: false },
+  { id: 'midnight', name: 'Midnight', a: '#12161d', b: '#5f7690', dark: true },
+  { id: 'ocean', name: 'Ocean', a: '#eef5f8', b: '#6aa6ba', dark: false },
+  { id: 'rose', name: 'Rose', a: '#fbf2f2', b: '#cf91a2', dark: false },
+  { id: 'slate', name: 'Slate', a: '#f1f2f4', b: '#8a93a1', dark: false },
+  { id: 'forest', name: 'Forest night', a: '#101a15', b: '#4f8a66', dark: true },
+  { id: 'plum', name: 'Plum', a: '#19131f', b: '#8d6bb3', dark: true },
+  { id: 'ember', name: 'Ember', a: '#1c1512', b: '#b9744a', dark: true },
+  { id: 'deepsea', name: 'Deep sea', a: '#0d181d', b: '#3f8c99', dark: true },
+  { id: 'graphite', name: 'Graphite', a: '#161616', b: '#7c7c7c', dark: true },
 ] as const;
 
 export type Theme = (typeof THEMES)[number]['id'];
 
+export const isDark = (theme: Theme) => THEMES.find((t) => t.id === theme)?.dark ?? false;
+
 const PROGRESS_KEY = 'languagechess.progress.v1';
 const SETTINGS_KEY = 'languagechess.settings.v1';
 
-export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced', showLevels: false, language: 'it' };
+export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced', showLevels: false, language: 'it',
+  welcomed: false,
+  lightTheme: 'slate',
+  darkTheme: 'graphite',
+};
 
 function read<T>(key: string, fallback: T): T {
   try {

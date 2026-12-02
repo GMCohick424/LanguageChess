@@ -26,6 +26,7 @@ import { Segmented } from './Home';
 import { speak } from './PhrasePanel';
 import { SentenceBanner } from './SentenceBanner';
 import { storyBanner } from './StoryGame';
+import { useNarrow } from './useNarrow';
 import { PIECE_GLYPH, PIECE_NAME, WordOverlay } from './WordOverlay';
 
 type Story = ReturnType<typeof useStory>;
@@ -61,6 +62,7 @@ function ShareButton({ label, text, primary }: { label: string; text: () => stri
 function StoryBoard({ g, overlay, foot }: { g: Story; overlay?: ReactNode; foot?: ReactNode }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
+  const narrow = useNarrow();
 
   useEffect(() => {
     if (g.refused === 0) return;
@@ -135,7 +137,7 @@ function StoryBoard({ g, overlay, foot }: { g: Story; overlay?: ReactNode; foot?
             onSquareClick: ({ square }) => onSquare(square),
           }}
         />
-        <WordOverlay labels={labels} orientation="w" selected={selected} />
+        {!narrow && <WordOverlay labels={labels} orientation="w" selected={selected} />}
         {overlay}
       </div>
       <div className="board-foot">
@@ -144,7 +146,29 @@ function StoryBoard({ g, overlay, foot }: { g: Story; overlay?: ReactNode; foot?
         </div>
         {foot}
       </div>
+      {narrow && g.options.length > 0 && <OptionList options={g.options} onPlay={(o) => g.playerMove(o.from, o.to)} />}
     </div>
+  );
+}
+
+/** On a phone: the pieces on offer as a list to tap, since they do not fit on the squares. */
+export function OptionList(props: {
+  options: { san: string; piece: string; from: string; to: string; branch: { it: string } }[];
+  onPlay: (o: { from: string; to: string }) => void;
+}) {
+  return (
+    <ul className="candidate-list option-list">
+      {props.options.map((o) => (
+        <li key={o.san}>
+          <button onClick={() => props.onPlay(o)}>
+            <span className="san">
+              {PIECE_GLYPH[o.piece]} {o.san}
+            </span>
+            <span className="cand-word">{o.branch.it}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

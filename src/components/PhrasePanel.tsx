@@ -214,22 +214,6 @@ export function FeedbackCard({
             <dd>{lossText(f.loss)}</dd>
           </>
         )}
-        <div className="sep" />
-        <dt>In the phrase</dt>
-        <dd>
-          <span className="so-far">
-            {f.before.join(' ')} <mark>{filled.it}</mark>
-            {f.before.length + 1 < f.total && <span className="rest"> …</span>}
-          </span>
-          <br />
-          {place}, where the English needs “{filled.en}”.
-        </dd>
-        {f.openChoices && (
-          <>
-            <dt>Open choice</dt>
-            <dd>{f.openChoices.map((w) => w.it).join(', ')} would all make a correct sentence here.</dd>
-          </>
-        )}
         <dt>{option ? "Engine's word" : 'The word'}</dt>
         <dd>
           <WordLine word={f.target} info={f.targetInfo} language={language} />
@@ -301,6 +285,26 @@ export function FeedbackCard({
           </>
         )}
       </dl>
+      <details className="more">
+        <summary>Where it sits in the phrase</summary>
+        <dl className="rows">
+        <dt>In the phrase</dt>
+        <dd>
+          <span className="so-far">
+            {f.before.join(' ')} <mark>{filled.it}</mark>
+            {f.before.length + 1 < f.total && <span className="rest"> …</span>}
+          </span>
+          <br />
+          {place}, where the English needs “{filled.en}”.
+        </dd>
+        {f.openChoices && (
+          <>
+            <dt>Open choice</dt>
+            <dd>{f.openChoices.map((w) => w.it).join(', ')} would all make a correct sentence here.</dd>
+          </>
+        )}
+        </dl>
+      </details>
       {study === 'italian' && f.labels.length > 0 && (
         <div className="facts">
           <div className="facts-title">Every word that was on the board</div>
@@ -397,38 +401,72 @@ interface Props {
   feedback: Feedback | null;
   study?: Study;
   language?: Language;
+  /** "move": what to do now and the last explanation. "phrases": the finished phrases. */
+  view?: 'move' | 'phrases';
+  /** Shown between the "Now" card and the explanation: the list of moves, when there is one. */
+  between?: ReactNode;
 }
 
-export function PhrasePanel({ lesson, feedback, study = 'balanced', language = LANGUAGES[0] }: Props) {
+export function PhrasePanel({ lesson, feedback, study = 'balanced', language = LANGUAGES[0], view = 'move', between }: Props) {
   const phrase = currentPhrase(lesson);
   const next = lesson.slots.length;
   const finished = [...lesson.completed].reverse();
   const nextIsOpen = Boolean(phrase.open?.[next]);
+  const word = phrase.words[next];
+
+  if (view === 'phrases') {
+    return (
+      <div className="phrase-panel">
+        {finished.length === 0 ? (
+          <div className="card muted">
+            No phrases finished yet. Each one you complete is kept here with its word-by-word breakdown and a note on
+            the grammar.
+          </div>
+        ) : (
+          <div className="finished-list">
+            {finished.map((c, i) => (
+              <PhraseCard key={`${c.phrase.id}-${finished.length - i}`} done={c} open={i === 0} language={language} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="phrase-panel">
-      <details className="card how">
-        <summary>
-          Word {Math.min(next + 1, phrase.words.length)} of {phrase.words.length} · how this works
-        </summary>
-        <p>
-          {nextIsOpen
-            ? 'Open choice: several words fit here, and each sits on a good move — pick any of them.'
-            : 'A few sound moves each carry a word that fits the phrase: the best move has the exact word, and other good moves have it too, or a close word. The bad moves carry words that do not fit — opposites, wrong forms or unrelated words. Know the word and you can rule out the bad moves; chess picks the best of the rest.'}
+      <div className="card now">
+        <div className="eyebrow">
+          Now · word {Math.min(next + 1, phrase.words.length)} of {phrase.words.length}
+        </div>
+        <div className="now-task">
+          {nextIsOpen ? (
+            <>Your choice: several words fit here.</>
+          ) : (
+            <>
+              Find the word for <strong>“{word?.en}”</strong>.
+            </>
+          )}
+        </div>
+        <p className="now-hint">
+          {study === 'italian'
+            ? 'The words are hidden. Play the best move you can find; the word is revealed afterwards.'
+            : 'It sits on a good move. The bad moves carry words that do not fit.'}
         </p>
-        <p>{STUDY_OPTIONS.find((o) => o.value === study)!.blurb}</p>
-      </details>
+        <details className="how">
+          <summary>How this works</summary>
+          <p>
+            {nextIsOpen
+              ? 'Open choice: several words fit here, and each sits on a good move — pick any of them.'
+              : 'A few sound moves each carry a word that fits the phrase: the best move has the exact word, and other good moves have it too, or a close word. The bad moves carry words that do not fit — opposites, wrong forms or unrelated words. Know the word and you can rule out the bad moves; chess picks the best of the rest.'}
+          </p>
+          <p>{STUDY_OPTIONS.find((o) => o.value === study)!.blurb}</p>
+        </details>
+      </div>
+
+      {between}
 
       {feedback && <FeedbackCard feedback={feedback} study={study} language={language} />}
-
-      {finished.length > 0 && (
-        <div className="finished-list">
-          <div className="eyebrow">Phrases you have built ({finished.length})</div>
-          {finished.map((c, i) => (
-            <PhraseCard key={`${c.phrase.id}-${finished.length - i}`} done={c} open={i === 0} language={language} />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

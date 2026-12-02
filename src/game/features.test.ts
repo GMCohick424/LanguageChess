@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES, getLanguage, languageOf, wordKey } from '../data/languages';
 import { dayKey, dueWords, schedule, type Progress } from '../storage/progress';
+import { reach } from '../components/Tutorial';
 import { isBrilliant } from './chessNotes';
 import { challengeHash, dailyShareText, parseChallenge, patternSquares } from './daily';
 import { createLesson } from './lesson';
@@ -180,5 +181,19 @@ describe('sharing and challenge links', () => {
     expect(parseChallenge('#trial=abc&s=999')).toBeNull();
     expect(parseChallenge('#trial=abc&s=60&beat=-4')).toEqual({ kind: 'trial', seed: 'abc', seconds: 60, beat: undefined });
     expect(parseChallenge('#puzzle=ok&moves=abc')).toEqual({ kind: 'puzzle', seed: 'ok', moves: undefined, wrong: undefined });
+  });
+});
+
+describe('tutorial piece moves', () => {
+  it('shows where each piece can go on an empty board', () => {
+    expect(reach('p', 'd2').sort()).toEqual(['d3', 'd4']);
+    expect(reach('p', 'd3')).toEqual(['d4']);
+    expect(reach('n', 'd4').sort()).toEqual(['b3', 'b5', 'c2', 'c6', 'e2', 'e6', 'f3', 'f5']);
+    expect(reach('n', 'a1').sort()).toEqual(['b3', 'c2']);
+    expect(reach('b', 'd4')).toHaveLength(13);
+    expect(reach('r', 'd4')).toHaveLength(14);
+    expect(reach('q', 'd4')).toHaveLength(27);
+    expect(reach('k', 'd4')).toHaveLength(8);
+    expect(reach('k', 'a1').sort()).toEqual(['a2', 'b1', 'b2']);
   });
 });

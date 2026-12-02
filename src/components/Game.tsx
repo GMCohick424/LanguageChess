@@ -6,6 +6,7 @@ import { builtSentence, type CompletedPhrase, type Slot } from '../game/lesson';
 import { useGame, type StartFrom } from '../game/useGame';
 import { STUDY_OPTIONS, loadDev, saveDev, type DevConfig, type Settings, type Study } from '../storage/progress';
 import { DevPanel } from './DevPanel';
+import { useNarrow } from './useNarrow';
 import { Segmented } from './Home';
 import { LevelTag, PhrasePanel, lessonBanner, speak } from './PhrasePanel';
 import { SentenceBanner } from './SentenceBanner';
@@ -50,6 +51,13 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
   const g = useGame(category, color, strength, dev, language, start);
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
+  const [tab, setTab] = useState<'move' | 'phrases' | 'options'>('move');
+  // On a phone the squares are too small to read words, so they are listed under the board instead.
+  const narrow = useNarrow();
+  // A new explanation is the thing to look at, so bring its tab forward.
+  useEffect(() => {
+    if (g.feedback) setTab('move');
+  }, [g.feedback]);
 
   const builtCount = g.lesson.completed.length;
   useEffect(() => {
@@ -170,7 +178,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
               onSquareClick: ({ square }) => onSquare(square),
             }}
           />
-          {settings.labelMode === 'board' && (
+          {settings.labelMode === 'board' && !narrow && (
             <WordOverlay
               labels={g.labels}
               orientation={color}
@@ -243,6 +251,9 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
             <button className="secondary small" disabled={!g.canRedo} onClick={g.redo} title="Right arrow key">
               Redo →
             </button>
+            <button className={g.phase === 'over' ? 'primary small' : 'secondary small'} onClick={finish}>
+              {g.phase === 'over' ? 'See what you learned' : 'End game'}
+            </button>
           </div>
         </div>
       </div>
@@ -259,6 +270,28 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
 
         {g.error && <div className="card feedback bad">{g.error}</div>}
 
+        <div className="tabs" role="tablist" aria-label="Game panel">
+          {(
+            [
+              ['move', 'This move'],
+              ['phrases', `Phrases built (${builtCount})`],
+              ['options', 'Options'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={tab === id}
+              className={tab === id ? 'active' : ''}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'move' && (
+          <>
         {category.tip && (
           <details className="card tip" open={builtCount === 0}>
             <summary>💡 How to remember: {category.name}</summary>
@@ -266,11 +299,17 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
           </details>
         )}
 
-        <PhrasePanel lesson={g.lesson} feedback={g.feedback} study={settings.study} language={language} />
-
-        {settings.labelMode === 'list' && (
+        <PhrasePanel
+          view="move"
+          lesson={g.lesson}
+          feedback={g.feedback}
+          study={settings.study}
+          language={language}
+          between={
+            <>
+        {(settings.labelMode === 'list' || narrow) && (
           <div className="card">
-            <div className="eyebrow">Candidate moves</div>
+            <div className="eyebrow">Moves that carry a word — tap one to play it</div>
             {g.labels.length === 0 ? (
               <div className="muted">{g.phase === 'player' ? 'No candidates this turn.' : 'Waiting…'}</div>
             ) : (
@@ -291,7 +330,20 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
           </div>
         )}
 
-        <div className="controls">
+            </>
+          }
+        />
+          </>
+        )}
+
+        {tab === 'phrases' && (
+          <PhrasePanel view="phrases" lesson={g.lesson} feedback={g.feedback} study={settings.study} language={language} />
+        )}
+
+        {tab === 'options' && (
+          <>
+        <div className="controls card">
+          <div className="eyebrow">Options</div>
           <Segmented<Study>
             label="Study"
             value={settings.study}
@@ -315,9 +367,6 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
             <input type="checkbox" checked={settings.audio} onChange={(e) => onSettings({ audio: e.target.checked })} />
             Speak finished phrases
           </label>
-          <button className={g.phase === 'over' ? 'primary' : 'secondary'} onClick={finish}>
-            {g.phase === 'over' ? 'See what you learned' : 'End game'}
-          </button>
         </div>
 
         <DevPanel
@@ -331,6 +380,8 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
           showLevels={settings.showLevels}
           onShowLevels={(showLevels) => onSettings({ showLevels })}
         />
+          </>
+        )}
       </aside>
     </div>
   );

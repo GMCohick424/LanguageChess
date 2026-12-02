@@ -5,6 +5,8 @@ import { moveLevel, type Label } from '../game/lesson';
 import { useStory, type BuiltSentence, type StoryFeedback, type StoryOption } from '../game/useStory';
 import type { Settings } from '../storage/progress';
 import { speak } from './PhrasePanel';
+import { OptionList } from './QuickModes';
+import { useNarrow } from './useNarrow';
 import { SentenceBanner, type BannerWord } from './SentenceBanner';
 import { PIECE_GLYPH, PIECE_NAME, WordOverlay } from './WordOverlay';
 
@@ -144,6 +146,7 @@ export function StoryGame({ settings, onSettings, onHome }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [showMeanings, setShowMeanings] = useState(false);
   const [ended, setEnded] = useState(false);
+  const narrow = useNarrow();
 
   const builtCount = g.built.length;
   useEffect(() => {
@@ -273,7 +276,7 @@ export function StoryGame({ settings, onSettings, onHome }: Props) {
               onSquareClick: ({ square }) => onSquare(square),
             }}
           />
-          <WordOverlay labels={labels} orientation={color} selected={selected} />
+          {!narrow && <WordOverlay labels={labels} orientation={color} selected={selected} />}
           {g.phase === 'over' && g.result && (
             <div className="game-over" role="alertdialog" aria-label={g.result.title}>
               <div className={`game-over-box ${g.result.won ? 'won' : ''}`}>
@@ -307,6 +310,7 @@ export function StoryGame({ settings, onSettings, onHome }: Props) {
             </button>
           </div>
         </div>
+        {narrow && g.options.length > 0 && <OptionList options={g.options} onPlay={(o) => g.playerMove(o.from, o.to)} />}
       </div>
 
       <aside className="side-column">

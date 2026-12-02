@@ -18,6 +18,10 @@ Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox
 - **Bump the version** in `package.json` for each round of work and add a `CHANGELOG.md` entry. The badge beside the logo reads from `package.json`.
 - Dev-only options belong in the dev panel, not the main controls.
 
+## Since this note was first written
+
+- **0.20.0** (1 December 2026): welcome screen and three-part tutorial, home page rebuilt, top bar fixed for narrow windows. Pushed and live. The owner also wants to keep improving layouts for readability; the home page, top bar, the word game's side panel (now three tabs) and the phone layout have been reworked, and colour schemes moved into Settings behind a light/dark switch. The end-of-game summary, the mistake list and the sentence-builder and puzzle side panels are the obvious next candidates. The phone layout was checked at an emulated iPhone size only, never on a real phone.
+
 ## Open items
 
 1. **German is unverified.** `src/data/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/data/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.

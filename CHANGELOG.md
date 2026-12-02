@@ -3,6 +3,14 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.20.0
+- Welcome screen for first-time visitors ("Have you been here before?") leading to an optional tutorial in three parts: how chess works, how the language fits in, and a tour of the site.
+- Home page rebuilt for readability: a hero with one suggested next step, three numbered sections, row-style tiles, and settings folded into one panel with a summary line.
+- Game screen: the side panel is three tabs (This move, Phrases built, Options) instead of one long scroll; a "Now" card states the word to find; the explanation card opens shorter with detail folded away; End game sits beside Take back.
+- Phone layout reworked: one-line top bar, compact sentence banner, full-width board, words listed under the board to tap (not drawn on the squares), stacked explanation rows, larger tap targets, and room for the notch and home bar.
+- Colour schemes moved into Settings; the top bar has a small ☀️ / 🌙 switch between a light and a dark scheme (neutral Slate and Graphite until you pick others).
+- Larger base text.
+
 ## 0.19.0
 - Sandbox screen (link at the bottom of the home page): see how words are dealt to moves for any position, preview every colour scheme on sample elements, and open a promotion position.
 - Promotion always asks which piece, so queen, rook, bishop and knight promotions carrying different words cannot be mixed up.

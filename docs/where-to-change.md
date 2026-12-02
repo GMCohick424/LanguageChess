@@ -90,15 +90,20 @@ After any content change run `npm test`: the tests check that glosses line up, e
 
 | I want to… | File | Look for |
 |---|---|---|
-| Change the home page layout or add a mode card | `components/Home.tsx` | |
+| Change the home page layout or add a mode card | `components/Home.tsx` | `Tile`, `Section`, and the hero's suggested next step (`next`) |
+| Change the welcome question or the tutorial steps | `components/Tutorial.tsx` | `Welcome`, `CHAPTERS`, `steps`, and `TryIt` for the practice step |
+| Change when the welcome screen appears | `App.tsx` | `screenFromLink` (shown when `settings.welcomed` is false and there is no saved progress) |
 | Add a new screen | `App.tsx` | The `Screen` type and the render block |
 | Change the big sentence banner | `components/SentenceBanner.tsx`; styles under "Large sentence banner" in `styles.css` | |
-| Change the feedback card rows | `components/PhrasePanel.tsx` | `FeedbackCard` |
+| Change the feedback card rows | `components/PhrasePanel.tsx` | `FeedbackCard` (the folded part is `details.more`) |
+| Change the game panel's tabs or the "Now" card | `components/Game.tsx` (`tab` state and the `tabs` block), `components/PhrasePanel.tsx` (`view`) | |
 | Change the word chips on the board | `components/WordOverlay.tsx`; `.word-chip` in `styles.css` | |
 | Change the finished-phrase cards | `components/PhrasePanel.tsx` | `PhraseCard` |
 | Change the end-of-game summary | `components/Summary.tsx` | |
 | Change the checkmate / game-over box | `components/Game.tsx` | `game-over` block |
-| Add or edit a colour scheme | `styles.css` (a `:root[data-theme='…']` block) and `storage/progress.ts` (`THEMES`) | Every scheme sets the same variables as `:root` |
+| Add or edit a colour scheme | `styles.css` (a `:root[data-theme='…']` block) and `storage/progress.ts` (`THEMES`, with its `dark` flag) | Every scheme sets the same variables as `:root`. The picker is in the Settings panel of `components/Home.tsx` |
+| Change the light / dark switch | `App.tsx` (`flipMode`) and `storage/progress.ts` (`lightTheme`, `darkTheme` defaults) | |
+| Change the phone layout | `styles.css` (the "Phone layout" block, `max-width: 600px`) and `components/useNarrow.ts` | On phones words are listed under the board: `OptionList` in `components/QuickModes.tsx`, and the candidate list in `components/Game.tsx` |
 | Change board colours | `styles.css` | `--sq-light`, `--sq-dark`, `--sq-last`, `--sq-selected` per scheme |
 | Change level colours | `styles.css` | `--lvl-…` variables |
 | Change desktop vs phone layout | `styles.css` | The `@media` blocks; `--board` sets the board size |

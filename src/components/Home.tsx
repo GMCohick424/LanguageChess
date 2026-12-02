@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type React from 'react';
 import type { Language } from '../data/languages';
 import { countSentences, storyTrees } from '../data/italian/story';
 import type { Category } from '../data/types';
@@ -6,6 +7,7 @@ import { dailyStreak, dateKey, loadDaily, loadTrialBest } from '../game/daily';
 import { dueCount } from '../game/review';
 import {
   STUDY_OPTIONS,
+  THEMES,
   loadProgress,
   loadMistakes,
   resetProgress,
@@ -24,6 +26,7 @@ interface Props {
   onReview: () => void;
   onMistakes: () => void;
   onSandbox: () => void;
+  onTutorial: () => void;
   language: Language;
 }
 
@@ -52,6 +55,51 @@ export function Segmented<T extends string>(props: {
   );
 }
 
+/** One tile on the home page: an icon, a name, one line of what it is, and a status line. */
+function Tile(props: {
+  icon: string;
+  name: string;
+  desc: string;
+  meta?: string;
+  progress?: number;
+  onClick: () => void;
+  disabled?: boolean;
+  tone?: 'plain' | 'accent';
+}) {
+  return (
+    <button className={`tile ${props.tone === 'accent' ? 'accent' : ''}`} onClick={props.onClick} disabled={props.disabled}>
+      <span className="tile-icon" aria-hidden>
+        {props.icon}
+      </span>
+      <span className="tile-text">
+        <span className="tile-name">{props.name}</span>
+        <span className="tile-desc">{props.desc}</span>
+        {props.progress !== undefined && (
+          <span className="progress-track" aria-hidden>
+            <span className="progress-fill" style={{ width: `${props.progress}%` }} />
+          </span>
+        )}
+        {props.meta && <span className="tile-meta">{props.meta}</span>}
+      </span>
+    </button>
+  );
+}
+
+function Section(props: { step?: string; title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <section className="home-section">
+      <header className="home-section-head">
+        {props.step && <span className="home-step">{props.step}</span>}
+        <div>
+          <h2>{props.title}</h2>
+          <p>{props.hint}</p>
+        </div>
+      </header>
+      {props.children}
+    </section>
+  );
+}
+
 export function Home({
   settings,
   onSettings,
@@ -62,6 +110,7 @@ export function Home({
   onReview,
   onMistakes,
   onSandbox,
+  onTutorial,
   language,
 }: Props) {
   const categories = language.categories;
@@ -74,89 +123,66 @@ export function Home({
   const trialBest = loadTrialBest();
   const wordsLearned = Object.values(progress.words).filter((w) => w.correct > 0).length;
 
+  const masteredIn = (c: Category) =>
+    (progress.mastered[c.id] ?? []).filter((id) => c.phrases.some((p) => p.id === id)).length;
+  // The suggested next step: the first subject that is not finished yet.
+  const next = categories.find((c) => masteredIn(c) < c.phrases.length) ?? categories[0];
+  const started = masteredIn(next) > 0;
+  const study = STUDY_OPTIONS.find((o) => o.value === settings.study)!;
+  const studyLabel = (o: (typeof STUDY_OPTIONS)[number]) => (o.value === 'italian' ? `Study ${language.name}` : o.label);
+  const subjectTiles = (group: 'topic' | 'grammar') =>
+    categories
+      .filter((c) => (c.group ?? 'topic') === group)
+      .map((c) => {
+        const done = masteredIn(c);
+        return (
+          <Tile
+            key={c.id}
+            icon={c.icon}
+            name={c.name}
+            desc={c.description}
+            progress={Math.round((done / c.phrases.length) * 100)}
+            meta={`${done} of ${c.phrases.length} phrases mastered`}
+            onClick={() => onPlay(c)}
+          />
+        );
+      });
+  const hasGrammar = categories.some((c) => c.group === 'grammar');
+
   return (
     <div className="home">
       <section className="hero">
-        <h1>Learn {language.name} one move at a time</h1>
-        <p>
-          You get a phrase in English. Each turn, a few sound moves carry {language.name} words that fit it and the
-          bad moves carry words that don’t. Know the word and you avoid the bad moves; find the best move
-          and you have found the word.
-        </p>
-      </section>
-
-      <section className="settings-row">
-        <Segmented<Strength>
-          label="Bot"
-          value={settings.strength}
-          options={[
-            { value: 'easy', label: 'Easy' },
-            { value: 'medium', label: 'Medium' },
-            { value: 'hard', label: 'Hard' },
-          ]}
-          onChange={(strength) => onSettings({ strength })}
-        />
-        <Segmented<'w' | 'b'>
-          label="Play as"
-          value={settings.color}
-          options={[
-            { value: 'w', label: 'White' },
-            { value: 'b', label: 'Black' },
-          ]}
-          onChange={(color) => onSettings({ color })}
-        />
-        <Segmented<'board' | 'list'>
-          label="Words"
-          value={settings.labelMode}
-          options={[
-            { value: 'board', label: 'On board' },
-            { value: 'list', label: 'Notation list' },
-          ]}
-          onChange={(labelMode) => onSettings({ labelMode })}
-        />
-      </section>
-
-      <div className="study-row card">
-        <span className="study-title">What do you want to study?</span>
-        <Segmented<Study>
-          label="Study"
-          value={settings.study}
-          options={STUDY_OPTIONS.map((o) => ({
-            value: o.value,
-            label: o.value === 'italian' ? `Study ${language.name}` : o.label,
-          }))}
-          onChange={(study) => onSettings({ study })}
-        />
-        <span className="muted study-blurb">{STUDY_OPTIONS.find((o) => o.value === settings.study)!.blurb}</span>
-        <span className="muted study-note">Applies to the “Find the word” subjects below.</span>
-      </div>
-
-      <h2 className="section-title">Keep what you learn</h2>
-      <section className="category-grid mode-grid">
-        <button className="category-card" onClick={onReview} disabled={due === 0}>
-          <span className="category-icon" aria-hidden>
-            🔁
-          </span>
-          <span className="category-name">Review</span>
-          <span className="category-desc">
-            Words come back after one day, then two, four, eight… A word you miss is due again straight away.
-          </span>
-          <span className="category-meta">
-            {due === 0 ? 'Nothing due today' : `${due} ${due === 1 ? 'word' : 'words'} due today`}
-          </span>
-        </button>
-        <button className="category-card" onClick={onMistakes}>
-          <span className="category-icon" aria-hidden>
-            📝
-          </span>
-          <span className="category-name">Mistake review</span>
-          <span className="category-desc">
-            Every word you missed, with the position it happened in. Look at what you played, then try it again.
-          </span>
-          <span className="category-meta">
-            {mistakeCount === 0 ? 'No mistakes saved' : `${mistakeCount} saved`}
-          </span>
-        </button>
+        <div className="hero-text">
+          <h1>Learn {language.name} one move at a time</h1>
+          <p>
+            Play chess against a bot. The good moves carry {language.name} words that fit your phrase, and the bad
+            moves carry words that don’t.
+          </p>
+          <div className="hero-actions">
+            <button className="primary big" onClick={() => (due > 0 ? onReview() : onPlay(next))}>
+              {due > 0
+                ? `▶ Review ${due} ${due === 1 ? 'word' : 'words'} due today`
+                : `▶ ${started ? 'Continue' : 'Start with'} ${next.name}`}
+            </button>
+            <button className="secondary big" onClick={onTutorial}>
+              How it works
+            </button>
+          </div>
+        </div>
+        <dl className="hero-stats" aria-label="Your progress">
+          <div>
+            <dt>Words found</dt>
+            <dd>{wordsLearned}</dd>
+          </div>
+          <div>
+            <dt>Due today</dt>
+            <dd>{due}</dd>
+          </div>
+          <div>
+            <dt>Daily streak</dt>
+            <dd>{streak}</dd>
+          </div>
+        </dl>
       </section>
 
       {language.unverified && (
@@ -165,102 +191,159 @@ export function Home({
           against a dictionary, unlike the Italian, Spanish and French. Expect mistakes, and do not rely on it yet.
         </p>
       )}
-      {!language.sentenceModes && (
+
+      <Section step="1" title="Learn phrases" hint="The main game. Pick a subject and build its phrases, one word per move.">
+        <div className="tile-grid">{subjectTiles('topic')}</div>
+        {hasGrammar && (
+          <>
+            <h3 className="home-subtitle">Grammar and tenses</h3>
+            <div className="tile-grid">{subjectTiles('grammar')}</div>
+          </>
+        )}
+      </Section>
+
+      <Section step="2" title="Keep what you learn" hint="Short sessions that bring back the words you need most.">
+        <div className="tile-grid">
+          <Tile
+            icon="🔁"
+            name="Review"
+            desc="Words return after 1, 2, 4, 8 days. A missed word is due again at once."
+            meta={due === 0 ? 'Nothing due today' : `${due} ${due === 1 ? 'word' : 'words'} due today`}
+            onClick={onReview}
+            disabled={due === 0}
+          />
+          <Tile
+            icon="📝"
+            name="Mistake review"
+            desc="Every word you missed, with its position, ready to try again."
+            meta={mistakeCount === 0 ? 'No mistakes saved' : `${mistakeCount} saved`}
+            onClick={onMistakes}
+          />
+        </div>
+      </Section>
+
+      {language.sentenceModes ? (
+        <Section step="3" title="Other ways to play" hint="Build whole sentences: a daily puzzle, a race against the clock, or a free game.">
+          <div className="tile-grid">
+            <Tile
+              tone="accent"
+              icon="📅"
+              name="Daily puzzle"
+              desc="One sentence a day that ends in checkmate. Hints and unlimited practice inside."
+              meta={`${daily[today] ? (daily[today].solved ? '✓ Solved today' : '✗ Played today') : 'Not played yet today'} · ${streak} ${streak === 1 ? 'day' : 'days'} in a row`}
+              onClick={onDaily}
+            />
+            <Tile
+              tone="accent"
+              icon="⏱️"
+              name="Time trial"
+              desc="Build as many sentences as you can in one to three minutes."
+              meta={`Best: ${Object.keys(trialBest).length === 0 ? 'no games yet' : Object.entries(trialBest).map(([sec, n]) => `${n} in ${Number(sec) / 60} min`).join(' · ')}`}
+              onClick={onTrial}
+            />
+            <Tile
+              tone="accent"
+              icon="🧩"
+              name="Free build"
+              desc="No clock and no wrong answers: every word makes a correct sentence."
+              meta={`${storyTrees.length} themes · ${storyTrees.reduce((n, t) => n + countSentences(t.start), 0)} possible sentences`}
+              onClick={onStory}
+            />
+          </div>
+        </Section>
+      ) : (
         <p className="muted beta-note">
-          {language.name} is a starter set: two subjects for the “Find the word” game. The sentence builder, time
-          trial and daily puzzle are Italian-only for now.
+          {language.name} is a starter set: two subjects for the main game. The daily puzzle, time trial and free
+          build are Italian-only for now.
         </p>
       )}
-      {language.sentenceModes && <h2 className="section-title">Build sentences</h2>}
-      <section className="category-grid mode-grid" hidden={!language.sentenceModes}>
-        <button className="category-card story-card" onClick={onDaily}>
-          <span className="category-icon" aria-hidden>
-            📅
-          </span>
-          <span className="category-name">Daily puzzle</span>
-          <span className="category-desc">
-            One sentence a day that ends in checkmate: each piece of the sentence sits on a move of a forced mate.
-            Three wrong pieces ends it. Optional hints and unlimited practice puzzles are inside.
-          </span>
-          <span className="category-meta">
-            {daily[today]
-              ? daily[today].solved
-                ? '✓ Solved today'
-                : '✗ Played today'
-              : 'Not played yet today'}{' '}
-            · {streak} {streak === 1 ? 'day' : 'days'} in a row
-          </span>
-        </button>
-        <button className="category-card story-card" onClick={onTrial}>
-          <span className="category-icon" aria-hidden>
-            ⏱️
-          </span>
-          <span className="category-name">Time trial</span>
-          <span className="category-desc">
-            Build as many sentences as you can in one to three minutes. Simple positions, instant replies, and only
-            moves with words can be played.
-          </span>
-          <span className="category-meta">
-            Best: {Object.keys(trialBest).length === 0 ? 'no games yet' : Object.entries(trialBest).map(([s, n]) => `${n} in ${Number(s) / 60} min`).join(' · ')}
-          </span>
-        </button>
-        <button className="category-card story-card" onClick={onStory}>
-          <span className="category-icon" aria-hidden>
-            🧩
-          </span>
-          <span className="category-name">Free build</span>
-          <span className="category-desc">
-            A full game with no clock and no wrong answers: every word continues the sentence correctly, and each move
-            is explained along with what the others would have said.
-          </span>
-          <span className="category-meta">
-            {storyTrees.length} themes · {storyTrees.reduce((n, t) => n + countSentences(t.start), 0)} possible
-            sentences
-          </span>
-        </button>
-      </section>
 
-      {(
-        [
-          ['topic', 'Find the word — pick a subject'],
-          ['grammar', 'Grammar & tenses'],
-        ] as const
-      ).map(([group, title]) => (
-        <div key={group}>
-          <h2 className="section-title">{title}</h2>
-          <section className="category-grid">
-            {categories
-              .filter((c) => (c.group ?? 'topic') === group)
-              .map((c) => {
-                const done = (progress.mastered[c.id] ?? []).filter((id) => c.phrases.some((p) => p.id === id)).length;
-                const pct = Math.round((done / c.phrases.length) * 100);
-                return (
-                  <button key={c.id} className="category-card" onClick={() => onPlay(c)}>
-                    <span className="category-icon" aria-hidden>
-                      {c.icon}
-                    </span>
-                    <span className="category-name">{c.name}</span>
-                    <span className="category-desc">{c.description}</span>
-                    <span className="progress-track" aria-hidden>
-                      <span className="progress-fill" style={{ width: `${pct}%` }} />
-                    </span>
-                    <span className="category-meta">
-                      {done} of {c.phrases.length} phrases mastered
-                    </span>
-                  </button>
-                );
-              })}
-          </section>
+      <details className="card home-settings">
+        <summary>
+          <span className="home-settings-title">Settings</span>
+          <span className="muted">
+            {settings.strength[0].toUpperCase() + settings.strength.slice(1)} bot · playing{' '}
+            {settings.color === 'w' ? 'White' : 'Black'} · words {settings.labelMode === 'board' ? 'on the board' : 'in a list'} ·{' '}
+            {studyLabel(study)}
+          </span>
+        </summary>
+        <div className="settings-list">
+          <div className="setting">
+            <Segmented<Strength>
+              label="Bot strength"
+              value={settings.strength}
+              options={[
+                { value: 'easy', label: 'Easy' },
+                { value: 'medium', label: 'Medium' },
+                { value: 'hard', label: 'Hard' },
+              ]}
+              onChange={(strength) => onSettings({ strength })}
+            />
+            <span className="muted">How well the computer opponent plays.</span>
+          </div>
+          <div className="setting">
+            <Segmented<'w' | 'b'>
+              label="You play"
+              value={settings.color}
+              options={[
+                { value: 'w', label: 'White' },
+                { value: 'b', label: 'Black' },
+              ]}
+              onChange={(color) => onSettings({ color })}
+            />
+            <span className="muted">White moves first.</span>
+          </div>
+          <div className="setting">
+            <Segmented<'board' | 'list'>
+              label="Show words"
+              value={settings.labelMode}
+              options={[
+                { value: 'board', label: 'On the board' },
+                { value: 'list', label: 'In a list' },
+              ]}
+              onChange={(labelMode) => onSettings({ labelMode })}
+            />
+            <span className="muted">The list is easier to read on a phone.</span>
+          </div>
+          <div className="setting">
+            <Segmented<Study>
+              label="Study mode"
+              value={settings.study}
+              options={STUDY_OPTIONS.map((o) => ({ value: o.value, label: studyLabel(o) }))}
+              onChange={(mode) => onSettings({ study: mode })}
+            />
+            <span className="muted">{study.blurb} Applies to “Learn phrases”.</span>
+          </div>
+          <div className="setting">
+            <span className="segmented-label">Colour scheme</span>
+            <div className="scheme-grid">
+              {THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  className={`scheme ${settings.theme === t.id ? 'chosen' : ''}`}
+                  aria-pressed={settings.theme === t.id}
+                  onClick={() => onSettings({ theme: t.id })}
+                >
+                  <span className="theme-swatch" style={{ '--a': t.a, '--b': t.b } as React.CSSProperties} />
+                  {t.name}
+                </button>
+              ))}
+            </div>
+            <span className="muted">
+              The ☀️ / 🌙 switch in the top bar flips between a light and a dark scheme, and remembers the ones you pick
+              here.
+            </span>
+          </div>
         </div>
-      ))}
+      </details>
 
       <footer className="home-footer">
-        <button className="link" onClick={onSandbox}>
-          🧪 Sandbox (for testing)
+        <button className="link" onClick={onTutorial}>
+          Tutorial
         </button>
-        <span>
-          {wordsLearned} {wordsLearned === 1 ? 'word' : 'words'} found so far
-        </span>
+        <button className="link" onClick={onSandbox}>
+          Sandbox (for testing)
+        </button>
         {wordsLearned > 0 && (
           <button
             className="link"
