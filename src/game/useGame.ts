@@ -55,6 +55,8 @@ export interface Feedback {
   total: number;
   /** For an open slot, every word that would have been right. */
   openChoices: Word[] | null;
+  /** Classic play: whether this was a key moment, and whether the move earned the word. */
+  classic?: { key: boolean; earned: boolean };
   /** Every move that carried a word this turn, best first. */
   labels: Label[];
   /** How good the played move and the best move were. Null when the engine did not rate the move. */
@@ -79,6 +81,10 @@ export interface Feedback {
 
 // Every legal move is scored so weak moves can be told from good ones.
 export const ALL_MOVES = 120;
+/** Classic play: the best move must beat the next by this many centipawns for a key moment. */
+const KEY_GAP = 120;
+/** Classic play: move levels that earn the next word. */
+const STRONG: Level[] = ['brilliant', 'best', 'book', 'excellent', 'good'];
 
 /** Everything needed to return to the moment before a player move. */
 interface Snapshot {
@@ -89,6 +95,7 @@ interface Snapshot {
   feedback: Feedback | null;
   lastMove: { from: string; to: string } | null;
   moves: MoveRecord[];
+  key: boolean;
 }
 
 export interface GameResult {
@@ -156,6 +163,11 @@ export function useGame(
   dev: DevConfig,
   language: Language = LANGUAGES[0],
   start?: StartFrom,
+  /**
+   * Classic play: an ordinary game of chess. Words are not on the board except at key moments;
+   * every strong move earns the next word of the sentence.
+   */
+  classic = false,
 ) {
   const { lexicon, wordInfo } = language;
   // Read through a ref so slider changes apply from the next search without restarting the game.
@@ -181,6 +193,13 @@ export function useGame(
     lessonRef.current = lesson;
   }
   const labelsRef = useRef<Label[]>([]);
+  // Classic play: a key moment is a position where one move is clearly better than the rest.
+  const keyRef = useRef(false);
+  const [keyMoment, setKeyState] = useState(false);
+  const setKey = (k: boolean) => {
+    keyRef.current = k;
+    setKeyState(k);
+  };
   const lossRef = useRef(new Map<string, number>());
   const pvRef = useRef(new Map<string, string[]>());
   const candRef = useRef(new Map<string, Candidate>());
@@ -218,6 +237,7 @@ export function useGame(
     feedback: feedbackRef.current,
     lastMove: lastMoveRef.current,
     moves: movesRef.current,
+    key: keyRef.current,
   });
 
   const setPhase = (p: Phase) => {
@@ -277,6 +297,10 @@ export function useGame(
         }
         const phrase = currentPhrase(state);
         const slotIndex = state.slots.length;
+        // One move standing well clear of the next (or a forced mate) makes this a key moment.
+        const isKey =
+          classic && candidates.length > 1 && candidates[0].score - candidates[1].score >= KEY_GAP;
+        setKey(isKey);
         setLabels(
           assignLabels(
             candidates,
@@ -290,7 +314,11 @@ export function useGame(
             ),
             { ...lookup(lexicon, phrase.id, nextWord(state).it), options: phrase.open?.[slotIndex] },
             phrase.words,
-            devRef.current.allMoves ? { ...devRef.current, maxLabels: Infinity, validMoves: Infinity } : devRef.current,
+            isKey
+              ? { ...devRef.current, validMoves: 1 }
+              : devRef.current.allMoves
+                ? { ...devRef.current, maxLabels: Infinity, validMoves: Infinity }
+                : devRef.current,
           ),
         );
       } catch (e) {
@@ -364,7 +392,7 @@ export function useGame(
       if (best) {
         const key = moveKey({ from: mv.from, to: mv.to, promotion: mv.promotion ?? undefined });
         const chosen = current.find((l) => moveKey(l) === key) ?? null;
-        const outcome: SlotStatus =
+        let outcome: SlotStatus =
           chosen?.relation === 'target' || chosen?.relation === 'option'
             ? 'correct'
             : chosen?.relation === 'synonym'
@@ -387,20 +415,33 @@ export function useGame(
             },
           ]);
         }
+        // Classic play, away from a key moment: the move is just chess. A strong one earns the
+        // next word of the sentence; a weak one earns nothing and costs nothing.
+        const quiet = classic && !keyRef.current;
+        const cost = lossRef.current.get(key);
+        const strong =
+          playedCand !== undefined &&
+          STRONG.includes(moveLevel(cost!, { best: key === moveKey(best), book: playedCand.book, brilliant: playedCand.brilliant }));
+        if (quiet) outcome = strong ? 'correct' : 'close';
+        const counts = !quiet || strong;
         const wasPhrase = currentPhrase(lessonRef.current!);
         const wasIndex = lessonRef.current!.slots.length;
         const before = lessonRef.current!.slots.map((s) => (s.chosen ?? s.word).it);
-        const { state, finished } = recordChoice(
-          lessonRef.current!,
-          outcome,
-          outcome === 'close' ? chosen!.word : undefined,
-          Math.random,
-          chosen?.relation === 'option' ? chosen.word : undefined,
-        );
-        lessonRef.current = state;
-        setLessonState(state);
-        recordWord(wordKey(language.id, best.word.it), outcome !== 'missed');
-        if (outcome === 'missed') {
+        let finished: ReturnType<typeof recordChoice>['finished'] = null;
+        if (counts) {
+          const result = recordChoice(
+            lessonRef.current!,
+            outcome,
+            !quiet && outcome === 'close' ? chosen!.word : undefined,
+            Math.random,
+            !quiet && chosen?.relation === 'option' ? chosen.word : undefined,
+          );
+          finished = result.finished;
+          lessonRef.current = result.state;
+          setLessonState(result.state);
+          recordWord(wordKey(language.id, best.word.it), outcome !== 'missed');
+        }
+        if (!quiet && outcome === 'missed') {
           addMistake({
             language: language.id,
             categoryId: category.id,
@@ -418,8 +459,9 @@ export function useGame(
           target: best.word,
           best: { san: best.san, from: best.from, to: best.to, piece: best.piece },
           played: { san: mv.san, piece: mv.piece, to: mv.to },
-          playedLabel: chosen,
-          sameSquare: chosen ? null : (current.find((l) => l.to === mv.to) ?? null),
+          playedLabel: quiet ? null : chosen,
+          sameSquare: quiet || chosen ? null : (current.find((l) => l.to === mv.to) ?? null),
+          classic: classic ? { key: !quiet, earned: quiet ? strong : outcome !== 'missed' } : undefined,
           loss: lossRef.current.get(key) ?? null,
           targetInfo: wordInfo(wasPhrase.id, best.word.it),
           // A word that fills the same open slot is the same kind of word as the default one.
@@ -472,6 +514,7 @@ export function useGame(
       lessonRef.current = s.lesson;
       lossRef.current = s.loss;
       setMoves(s.moves);
+      setKey(s.key);
       setLessonState(s.lesson);
       setFeedback(s.feedback);
       setLastMove(s.lastMove);
@@ -572,6 +615,10 @@ export function useGame(
     result,
     error,
     inCheck: chessRef.current.inCheck(),
+    /** Classic play: one move is clearly best here, and the words are on the board. */
+    keyMoment,
+    /** The engine's first choice this turn, for hints. */
+    bestNow: labels.find((l) => l.best) ?? null,
     /** Dev: a rough rating from the moves played so far this game. */
     elo: estimateElo(moveRecords),
     playerMove,

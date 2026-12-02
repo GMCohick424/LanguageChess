@@ -61,6 +61,17 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change take-back / redo | `game/useGame.ts` | `snapshot`, `restore`, `undo`, `redo`; the key handler is in `components/Game.tsx` |
 | Change the three study modes | `storage/progress.ts` (`STUDY_OPTIONS` text), `components/Game.tsx` (`hideWords`), `components/PhrasePanel.tsx` (`study === 'chess'` and `study === 'italian'` blocks) | |
 
+## Classic chess (play style)
+
+| I want to… | File | Look for |
+|---|---|---|
+| Change what counts as a key moment | `game/useGame.ts` | `KEY_GAP` (centipawns between the best and second-best move) |
+| Change which moves earn a word | `game/useGame.ts` | `STRONG`, and the `quiet` / `strong` / `counts` lines in `playerMove` |
+| Change the hint or take-back question | `game/quiz.ts` (`makeQuestion`), `components/Game.tsx` (`ask`, `settleQuiz`, the `quiz` dialog) | |
+| Change the classic explanation card | `components/PhrasePanel.tsx` | `ClassicCard` |
+| Change the play-style names or default | `storage/progress.ts` | `PLAY_STYLES`, `defaultSettings.playStyle`; the picker is in section 1 of `components/Home.tsx` |
+| Move or remove the Elo readout at the top of the game panel | `components/Game.tsx` | `elo-chip` |
+
 ## Chess engine and explanations
 
 | I want to… | File | Look for |

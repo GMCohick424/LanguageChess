@@ -3,6 +3,7 @@ import { Chessboard } from 'react-chessboard';
 import { LANGUAGES, type Language } from '../data/languages';
 import type { Category } from '../data/types';
 import { builtSentence, type CompletedPhrase, type Slot } from '../game/lesson';
+import { makeQuestion, type Question } from '../game/quiz';
 import { useGame, type StartFrom } from '../game/useGame';
 import {
   ARROW_OPTIONS,
@@ -21,7 +22,7 @@ import { useNarrow } from './useNarrow';
 import { Segmented } from './Home';
 import { LevelTag, PhrasePanel, lessonBanner, speak } from './PhrasePanel';
 import { SentenceBanner } from './SentenceBanner';
-import { PIECE_GLYPH, WordOverlay } from './WordOverlay';
+import { PIECE_GLYPH, PIECE_NAME, WordOverlay } from './WordOverlay';
 
 export interface GameSummaryData {
   category: Category;
@@ -39,6 +40,8 @@ interface Props {
   language?: Language;
   /** Replay a saved position part-way through a phrase. */
   start?: StartFrom;
+  /** Classic play: a normal game of chess where strong moves earn words. */
+  classic?: boolean;
 }
 
 const PROMOTION_PIECES = [
@@ -48,7 +51,16 @@ const PROMOTION_PIECES = [
   { piece: 'n', label: 'Knight' },
 ];
 
-export function Game({ category, settings, onSettings, onFinish, onHome, language = LANGUAGES[0], start }: Props) {
+export function Game({
+  category,
+  settings,
+  onSettings,
+  onFinish,
+  onHome,
+  language = LANGUAGES[0],
+  start,
+  classic = false,
+}: Props) {
   // Colour and strength are fixed for the life of one game.
   // A replayed position is played from whichever side is to move in it.
   const [color] = useState<'w' | 'b'>(start ? (start.fen.split(' ')[1] as 'w' | 'b') : settings.color);
@@ -59,7 +71,29 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
     setDev(next);
     saveDev(next);
   };
-  const g = useGame(category, color, strength, dev, language, start);
+  const g = useGame(category, color, strength, dev, language, start, classic);
+  // Classic play: words are on the board only at key moments.
+  const showWords = !classic || g.keyMoment;
+  // Classic play: a hint or a take-back is paid for with a quick word question.
+  const [quiz, setQuiz] = useState<{ purpose: 'hint' | 'undo'; q: Question; picked: number | null } | null>(null);
+  const [hint, setHint] = useState<'arrow' | 'piece' | null>(null);
+  useEffect(() => setHint(null), [g.fen]);
+  const ask = (purpose: 'hint' | 'undo') => {
+    const known = [...g.lesson.completed.flatMap((c) => c.slots), ...g.lesson.slots].map((x) => x.word);
+    const q = makeQuestion(known, category.phrases.flatMap((p) => p.words));
+    if (q) setQuiz({ purpose, q, picked: null });
+    else if (purpose === 'undo') g.undo();
+    else setHint('arrow');
+  };
+  const settleQuiz = () => {
+    if (!quiz || quiz.picked === null) return;
+    const right = quiz.picked === quiz.q.answer;
+    if (quiz.purpose === 'undo') g.undo();
+    // A right answer shows the move; a wrong one still says which piece to look at.
+    else setHint(right ? 'arrow' : 'piece');
+    setQuiz(null);
+  };
+  const takeBack = () => (classic ? ask('undo') : g.undo());
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
   const [tab, setTab] = useState<'move' | 'phrases' | 'options'>('move');
@@ -96,7 +130,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         setSelected(null);
-        g.undo();
+        if (g.canUndo) takeBack();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         setSelected(null);
@@ -105,7 +139,8 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [g.undo, g.redo]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.undo, g.redo, g.canUndo, classic, g.lesson]);
 
   const targets = useMemo(() => (selected ? g.targetsFrom(selected) : []), [selected, g]);
 
@@ -136,7 +171,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
     squareStyles[g.lastMove.from] = { background: 'var(--sq-last)' };
     squareStyles[g.lastMove.to] = { background: 'var(--sq-last)' };
   }
-  if (settings.labelMode === 'board') {
+  if (settings.labelMode === 'board' && showWords) {
     for (const l of g.labels) squareStyles[l.to] = { ...squareStyles[l.to], boxShadow: 'inset 0 0 0 3px var(--accent)' };
   }
   if (selected) {
@@ -155,10 +190,22 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
       : g.phase === 'bot'
         ? 'The bot is thinking…'
         : g.phase === 'loading'
-          ? 'Placing words on the board…'
-          : g.inCheck
-            ? 'You are in check — your move.'
-            : 'Your move.';
+          ? classic
+            ? 'Reading the position…'
+            : 'Placing words on the board…'
+          : hint === 'piece' && g.bestNow
+            ? `Hint: look at your ${PIECE_NAME[g.bestNow.piece]}.`
+            : hint === 'arrow'
+              ? 'Hint: follow the blue arrow.'
+              : g.inCheck
+                ? 'You are in check — your move.'
+                : classic && g.keyMoment
+                  ? 'Key moment — one move stands out.'
+                  : 'Your move.';
+
+  // In classic play a strong move has no label, so compare the squares to know the arrow would be redundant.
+  const sameAsPlayed =
+    classic && g.feedback?.classic && !g.feedback.classic.key && g.feedback.played.san === g.feedback.best.san;
 
   const finish = () =>
     onFinish({
@@ -170,8 +217,16 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
   return (
     <div className="game">
       <SentenceBanner
-        label={start ? `Try again · say this in ${language.name}` : `Say this in ${language.name}`}
-        reason={g.lesson.reason}
+        label={
+          start
+            ? `Try again · say this in ${language.name}`
+            : !classic
+              ? `Say this in ${language.name}`
+              : g.keyMoment
+                ? '★ Key moment — the best move carries the next word'
+                : `Your sentence in ${language.name} — every strong move earns a word`
+        }
+        reason={classic ? null : g.lesson.reason}
         {...lessonBanner(g.lesson)}
       />
       <div className="board-column">
@@ -188,10 +243,14 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
               squareStyles,
               allowDrawingArrows: false,
               // After a miss or a near-miss, point at the move that was best.
-              arrows:
-                arrowOn && g.feedback && (!g.feedback.playedLabel?.best || settings.study === 'chess')
+              arrows: [
+                ...(arrowOn && g.feedback && (!g.feedback.playedLabel?.best || settings.study === 'chess') && !sameAsPlayed
                   ? [{ startSquare: g.feedback.best.from, endSquare: g.feedback.best.to, color: '#2f9e5b' }]
-                  : [],
+                  : []),
+                ...(hint === 'arrow' && g.bestNow
+                  ? [{ startSquare: g.bestNow.from, endSquare: g.bestNow.to, color: '#2f6fd0' }]
+                  : []),
+              ],
               onPieceDrop: ({ sourceSquare, targetSquare }) => {
                 setSelected(null);
                 return targetSquare ? tryMove(sourceSquare, targetSquare) : false;
@@ -199,7 +258,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
               onSquareClick: ({ square }) => onSquare(square),
             }}
           />
-          {settings.labelMode === 'board' && !narrow && (
+          {settings.labelMode === 'board' && !narrow && showWords && (
             <WordOverlay
               labels={g.labels}
               orientation={color}
@@ -237,6 +296,51 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
               </div>
             </div>
           )}
+          {quiz && (
+            <div className="promotion" role="dialog" aria-label="Word question">
+              <div className="promotion-box quiz-box">
+                <div className="eyebrow">
+                  {quiz.purpose === 'hint' ? 'For a hint' : 'To take the move back'} · one quick question
+                </div>
+                <div className="quiz-word">
+                  What does <em className="it">{quiz.q.word.it}</em> mean?
+                </div>
+                <div className="quiz-options">
+                  {quiz.q.options.map((o, i) => (
+                    <button
+                      key={o}
+                      disabled={quiz.picked !== null}
+                      className={
+                        quiz.picked === null ? '' : i === quiz.q.answer ? 'good' : i === quiz.picked ? 'bad' : ''
+                      }
+                      onClick={() => setQuiz({ ...quiz, picked: i })}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+                {quiz.picked !== null && (
+                  <>
+                    <p className="quiz-result" role="status">
+                      {quiz.picked === quiz.q.answer
+                        ? quiz.purpose === 'hint'
+                          ? '✓ Right. Here is your hint.'
+                          : '✓ Right. Taking the move back.'
+                        : `✗ It means “${quiz.q.word.en}”. ${quiz.purpose === 'hint' ? 'You still get a smaller hint: which piece to look at.' : 'The move is taken back anyway.'}`}
+                    </p>
+                    <button className="primary" onClick={settleQuiz}>
+                      Continue
+                    </button>
+                  </>
+                )}
+                {quiz.picked === null && (
+                  <button className="link" onClick={() => setQuiz(null)}>
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           {promotion && (
             <div className="promotion" role="dialog" aria-label="Choose a piece">
               <div className="promotion-box">
@@ -266,7 +370,16 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
             {status}
           </div>
           <div className="history-buttons">
-            <button className="secondary small" disabled={!g.canUndo} onClick={g.undo} title="Left arrow key">
+            {classic && (
+              <button
+                className="secondary small"
+                disabled={g.phase !== 'player' || hint === 'arrow'}
+                onClick={() => ask('hint')}
+              >
+                💡 Hint
+              </button>
+            )}
+            <button className="secondary small" disabled={!g.canUndo} onClick={takeBack} title="Left arrow key">
               ← Take back
             </button>
             <button className="secondary small" disabled={!g.canRedo} onClick={g.redo} title="Right arrow key">
@@ -285,6 +398,12 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
             {category.icon} {category.name}
           </span>
           <span className="score">
+            {g.elo && (
+              <span className="elo-chip" title="Rough rating estimate from this game's moves. A dev feature.">
+                Elo ≈ {g.elo.elo}
+                {g.elo.provisional ? '?' : ''} <span className="dev-tag">dev</span>
+              </span>
+            )}
             {g.lesson.completed.length} {g.lesson.completed.length === 1 ? 'phrase' : 'phrases'} done
           </span>
         </div>
@@ -326,9 +445,10 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
           feedback={g.feedback}
           study={settings.study}
           language={language}
+          classic={classic ? { key: g.keyMoment } : undefined}
           between={
             <>
-        {(settings.labelMode === 'list' || narrow) && (
+        {(settings.labelMode === 'list' || narrow) && showWords && (
           <div className="card">
             <div className="eyebrow">Moves that carry a word — tap one to play it</div>
             {g.labels.length === 0 ? (

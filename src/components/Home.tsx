@@ -8,12 +8,14 @@ import { dueCount } from '../game/review';
 import {
   ARROW_OPTIONS,
   MOTION_OPTIONS,
+  PLAY_STYLES,
   STUDY_OPTIONS,
   THEMES,
   loadProgress,
   loadMistakes,
   resetProgress,
   type Motion,
+  type PlayStyle,
   type Settings,
   type Strength,
   type Study,
@@ -196,6 +198,15 @@ export function Home({
       )}
 
       <Section step="1" title="Learn phrases" hint="The main game. Pick a subject and build its phrases, one word per move.">
+        <div className="play-style card">
+          <Segmented<PlayStyle>
+            label="How to play"
+            value={settings.playStyle}
+            options={PLAY_STYLES.map((o) => ({ value: o.value, label: o.label }))}
+            onChange={(playStyle) => onSettings({ playStyle })}
+          />
+          <span className="muted">{PLAY_STYLES.find((o) => o.value === settings.playStyle)!.blurb}</span>
+        </div>
         <div className="tile-grid">{subjectTiles('topic')}</div>
         {hasGrammar && (
           <>

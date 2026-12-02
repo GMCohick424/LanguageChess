@@ -24,6 +24,8 @@ Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox
 
 - **0.21.0**: experimental Elo estimate in the dev panel (word game only, per game, not saved). The curve in `game/elo.ts` is a rule of thumb and has not been calibrated against real ratings; the words on the board inflate it. Also in 0.21.0: the best-move arrow clears after a few seconds, animations have an Off / Subtle / Full setting, and the board's word chips were restyled. Pushed and live.
 
+- **0.22.0**: "Classic chess" play style (home page, "How to play"): an ordinary game where each strong move earns the next word, words appear on the board only at key moments, and hints and take-backs cost a word question. Word hunt is still the default. The live Elo estimate is also shown at the top of the game panel with a "dev" label, at the owner's request "for the time being". Checked in the browser: earning a word, the hint question and the blue hint arrow. Not seen in a real session: a key moment, a wrong quiz answer, the quiz-gated take-back, and the phone layout of the four-button row. Not yet pushed when this was written.
+
 ## Open items
 
 1. **German is unverified.** `src/data/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/data/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.

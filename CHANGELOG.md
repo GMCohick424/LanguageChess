@@ -3,6 +3,13 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.22.0
+- **Classic chess**, a second way to play the phrase subjects (choose it under "How to play" on the home page). You play an ordinary game: no words on the board most turns. Every strong move (Good or better) earns the next word of your sentence; a weaker move earns nothing and costs nothing.
+- Key moments: when one move is clearly better than the rest (by 1.2 pawns or more), the words appear on the board as in Word hunt, and only the best move carries the right one.
+- Hints and take-backs in Classic cost one quick word question ("What does … mean?"), drawn from the words you have earned so far. A right answer to a hint shows a blue arrow for a strong move; a wrong one shows the answer and names the piece to look at. A take-back goes through either way.
+- The live Elo estimate now shows at the top of the game panel with a "dev" label (for the time being; it is still also in the dev panel).
+- Word hunt (the original game) is unchanged and remains the default. Replays from the mistake list always use Word hunt.
+
 ## 0.21.0
 - The green best-move arrow now clears after a few seconds. Setting: off, 4 seconds, 8 seconds, or until the next move.
 - Animations with a setting: Off, Subtle (short fades) or Full (pops, slides, a shake on a miss, staggered lists). Pieces slide at a matching speed, and devices that ask for reduced motion get none.

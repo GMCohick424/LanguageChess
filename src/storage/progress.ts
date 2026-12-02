@@ -29,6 +29,11 @@ export interface Settings {
   /** The schemes the light / dark switch flips between. They start neutral and follow what you pick. */
   lightTheme: Theme;
   darkTheme: Theme;
+  /**
+   * How the main game is played. "hunt": words sit on the moves every turn.
+   * "classic": an ordinary game of chess where strong moves earn words and key moments test them.
+   */
+  playStyle: PlayStyle;
   /** How much the interface moves: none, gentle fades, or livelier pops and slides. */
   motion: Motion;
   /** Seconds the green best-move arrow stays after a move: 0 = never shown, -1 = until the next move. */
@@ -36,6 +41,22 @@ export interface Settings {
   /** The visitor has answered the "have you been here before?" question. */
   welcomed: boolean;
 }
+
+export type PlayStyle = 'hunt' | 'classic';
+
+export const PLAY_STYLES: { value: PlayStyle; label: string; blurb: string }[] = [
+  {
+    value: 'hunt',
+    label: 'Word hunt',
+    blurb: 'Every turn, words sit on the moves. Find the word and you find a good move.',
+  },
+  {
+    value: 'classic',
+    label: 'Classic chess',
+    blurb:
+      'Play a normal game. Each strong move earns the next word of your sentence. At key moments the words appear on the board, and hints and take-backs cost a quick word question.',
+  },
+];
 
 export type Motion = 'off' | 'subtle' | 'full';
 
@@ -106,6 +127,7 @@ const SETTINGS_KEY = 'languagechess.settings.v1';
 export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced', showLevels: false, language: 'it',
   welcomed: false,
   motion: 'subtle',
+  playStyle: 'hunt',
   arrowSeconds: 4,
   lightTheme: 'slate',
   darkTheme: 'graphite',

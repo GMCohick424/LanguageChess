@@ -92,6 +92,84 @@ function WordLine({ word, info, language }: { word: Word; info?: WordInfo; langu
   );
 }
 
+/** Classic play, an ordinary move: how good it was as chess, and the word it earned, if any. */
+function ClassicCard({ f, language }: { f: Feedback; language: Language }) {
+  const earned = f.classic!.earned;
+  const level = f.playedLevel;
+  const weak = level === 'mistake' || level === 'blunder';
+  const wasBest = f.played.san === f.best.san;
+  return (
+    <div className={`card feedback ${earned ? 'correct' : weak ? 'missed' : 'close'}`} role="status">
+      <div className="feedback-title">
+        {earned
+          ? `✓ ${level ? LEVELS[level].name : 'Strong'} move — you earned “${f.target.it}”`
+          : `${weak ? '✗' : '≈'} ${level ? LEVELS[level].name : 'Unrated move'} — no word this turn`}
+      </div>
+      <dl className="rows">
+        <dt>You played</dt>
+        <dd>
+          <strong>{f.played.san}</strong> {level && <LevelTag level={level} />} {level && `${LEVELS[level].meaning}.`}
+        </dd>
+        {earned ? (
+          <>
+            <dt>Word earned</dt>
+            <dd>
+              <WordLine word={f.target} info={f.targetInfo} language={language} />
+            </dd>
+            <dt>In the phrase</dt>
+            <dd>
+              <span className="so-far">
+                {f.before.join(' ')} <mark>{f.target.it}</mark>
+                {f.before.length + 1 < f.total && <span className="rest"> …</span>}
+              </span>
+            </dd>
+          </>
+        ) : (
+          <>
+            <dt>Result</dt>
+            <dd>
+              Only strong moves earn a word, so the next one is still waiting: “{f.target.en}”. Nothing is lost.
+            </dd>
+          </>
+        )}
+        {!wasBest && (
+          <>
+            <dt>Best move</dt>
+            <dd>
+              <strong>
+                {PIECE_GLYPH[f.best.piece]} {f.best.san}
+              </strong>{' '}
+              ({PIECE_NAME[f.best.piece]} to {f.best.to}). {lossText(f.loss)}
+            </dd>
+            <dt>Why {f.best.san}</dt>
+            <dd>
+              <ul className="reasons">
+                {f.chess.bestDoes.map((r) => (
+                  <li key={r}>It {r}.</li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
+        {f.chess.playedRisks.length > 0 && (
+          <>
+            <dt>Watch out</dt>
+            <dd>
+              <ul className="reasons">
+                {f.chess.playedRisks.map((r) => (
+                  <li key={r} className="risk">
+                    {r[0].toUpperCase() + r.slice(1)}.
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
+      </dl>
+    </div>
+  );
+}
+
 /** What happened on the move, laid out as labelled rows. */
 export function FeedbackCard({
   feedback: f,
@@ -102,6 +180,7 @@ export function FeedbackCard({
   study?: Study;
   language?: Language;
 }) {
+  if (f.classic && !f.classic.key) return <ClassicCard f={f} language={language} />;
   const played = f.playedLabel;
   const option = f.outcome === 'correct' && played?.relation === 'option';
   const bestMove = (
@@ -405,9 +484,11 @@ interface Props {
   view?: 'move' | 'phrases';
   /** Shown between the "Now" card and the explanation: the list of moves, when there is one. */
   between?: ReactNode;
+  /** Classic play, and whether this turn is a key moment. */
+  classic?: { key: boolean };
 }
 
-export function PhrasePanel({ lesson, feedback, study = 'balanced', language = LANGUAGES[0], view = 'move', between }: Props) {
+export function PhrasePanel({ lesson, feedback, study = 'balanced', language = LANGUAGES[0], view = 'move', between, classic }: Props) {
   const phrase = currentPhrase(lesson);
   const next = lesson.slots.length;
   const finished = [...lesson.completed].reverse();
@@ -440,7 +521,15 @@ export function PhrasePanel({ lesson, feedback, study = 'balanced', language = L
           Now · word {Math.min(next + 1, phrase.words.length)} of {phrase.words.length}
         </div>
         <div className="now-task">
-          {nextIsOpen ? (
+          {classic && !classic.key ? (
+            <>
+              Play your move. A strong one earns <strong>“{word?.en}”</strong>.
+            </>
+          ) : classic ? (
+            <>
+              Key moment: find the best move. It carries <strong>“{word?.en}”</strong>.
+            </>
+          ) : nextIsOpen ? (
             <>Your choice: several words fit here.</>
           ) : (
             <>
@@ -449,9 +538,13 @@ export function PhrasePanel({ lesson, feedback, study = 'balanced', language = L
           )}
         </div>
         <p className="now-hint">
-          {study === 'italian'
-            ? 'The words are hidden. Play the best move you can find; the word is revealed afterwards.'
-            : 'It sits on a good move. The bad moves carry words that do not fit.'}
+          {classic && !classic.key
+            ? 'No words on the board this turn: just play chess. Stuck? A hint costs one quick word question.'
+            : classic
+              ? 'One move is clearly better than the rest here, so the words are on the board.'
+              : study === 'italian'
+                ? 'The words are hidden. Play the best move you can find; the word is revealed afterwards.'
+                : 'It sits on a good move. The bad moves carry words that do not fit.'}
         </p>
         <details className="how">
           <summary>How this works</summary>

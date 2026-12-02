@@ -198,6 +198,7 @@ export function App() {
             settings={settings}
             language={language}
             start={screen.start}
+            classic={settings.playStyle === 'classic' && !screen.start}
             onSettings={updateSettings}
             onFinish={(data) => setScreen({ name: 'summary', data })}
             onHome={home}
