@@ -3,6 +3,16 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.23.0
+Classic chess now gives a reason to learn the words and makes you produce them.
+- **Claim the word.** A strong move no longer hands you the next word: it offers it, and you claim it by answering a question. Miss and the word stays open for your next strong move.
+- **A ladder of questions.** The more often you have got a word right, the harder it is asked: pick its meaning → pick the word from close alternatives → type it → type it into a gap in a different sentence. Typed answers forgive accents, and there are accent buttons.
+- **Tokens.** You start a game with 2. Each claimed word earns 1. They buy a hint arrow (1), a take-back (1), a peek at the evaluation and the bot's threat (1), or a weaker reply from the bot (2). These replace the old hint and take-back questions.
+- **Rebuild the sentence.** When a sentence is complete you put it back together from shuffled words; getting it right earns 2 tokens.
+- **Recall check.** The end-of-game summary asks you to produce the words you claimed (up to 8). Recalled words move further out on the review schedule; missed ones come back first.
+- **Wrong-answer setting** (Settings → "Wrong answer in Classic chess"): Nothing (default), Lose a token, or Bot plays its best.
+- **Key moments are rarer.** They now need a 2-pawn gap, at least four turns since the last one, a game that is not already decided, and they skip obvious recaptures. Before, late in a game the words came back nearly every turn.
+
 ## 0.22.0
 - **Classic chess**, a second way to play the phrase subjects (choose it under "How to play" on the home page). You play an ordinary game: no words on the board most turns. Every strong move (Good or better) earns the next word of your sentence; a weaker move earns nothing and costs nothing.
 - Key moments: when one move is clearly better than the rest (by 1.2 pawns or more), the words appear on the board as in Word hunt, and only the best move carries the right one.

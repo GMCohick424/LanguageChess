@@ -33,7 +33,13 @@ import {
   type SlotStatus,
 } from './lesson';
 
-export type Phase = 'loading' | 'player' | 'bot' | 'over';
+export type Phase = 'loading' | 'player' | 'bot' | 'over' | 'claim';
+
+/** Classic play: a word a strong move has offered, waiting for the player to claim it. */
+export interface Claim {
+  word: Word;
+  phraseId: string;
+}
 
 export interface Feedback {
   outcome: SlotStatus;
@@ -56,7 +62,7 @@ export interface Feedback {
   /** For an open slot, every word that would have been right. */
   openChoices: Word[] | null;
   /** Classic play: whether this was a key moment, and whether the move earned the word. */
-  classic?: { key: boolean; earned: boolean };
+  classic?: { key: boolean; earned: boolean; claim: 'none' | 'pending' | 'won' | 'lost' };
   /** Every move that carried a word this turn, best first. */
   labels: Label[];
   /** How good the played move and the best move were. Null when the engine did not rate the move. */
@@ -82,7 +88,11 @@ export interface Feedback {
 // Every legal move is scored so weak moves can be told from good ones.
 export const ALL_MOVES = 120;
 /** Classic play: the best move must beat the next by this many centipawns for a key moment. */
-const KEY_GAP = 120;
+const KEY_GAP = 200;
+/** Classic play: player turns that must pass between key moments, so they stay occasional. */
+const KEY_COOLDOWN = 4;
+/** Classic play: beyond this lead (centipawns) the game is decided and nothing is a key moment, except a forced mate. */
+const KEY_DECIDED = 700;
 /** Classic play: move levels that earn the next word. */
 const STRONG: Level[] = ['brilliant', 'best', 'book', 'excellent', 'good'];
 
@@ -200,6 +210,20 @@ export function useGame(
     keyRef.current = k;
     setKeyState(k);
   };
+  const sinceKeyRef = useRef(KEY_COOLDOWN);
+  const claimRef = useRef<Claim | null>(null);
+  const [claim, setClaimState] = useState<Claim | null>(null);
+  const setClaim = (c: Claim | null) => {
+    claimRef.current = c;
+    setClaimState(c);
+  };
+  // A one-off change to the bot's next reply: a deliberately weaker move, or its strongest.
+  const botNextRef = useRef<'soft' | 'hard' | null>(null);
+  const [botNext, setBotNextState] = useState<'soft' | 'hard' | null>(null);
+  const setBotNext = (m: 'soft' | 'hard' | null) => {
+    botNextRef.current = m;
+    setBotNextState(m);
+  };
   const lossRef = useRef(new Map<string, number>());
   const pvRef = useRef(new Map<string, string[]>());
   const candRef = useRef(new Map<string, Candidate>());
@@ -298,8 +322,16 @@ export function useGame(
         const phrase = currentPhrase(state);
         const slotIndex = state.slots.length;
         // One move standing well clear of the next (or a forced mate) makes this a key moment.
+        // Kept occasional: not an obvious recapture, not in a game already decided, and not twice in a row.
+        const top = candidates[0];
         const isKey =
-          classic && candidates.length > 1 && candidates[0].score - candidates[1].score >= KEY_GAP;
+          classic &&
+          candidates.length > 1 &&
+          top.score - candidates[1].score >= KEY_GAP &&
+          (Math.abs(top.score) < KEY_DECIDED || top.score > 50000) &&
+          sinceKeyRef.current >= KEY_COOLDOWN &&
+          !(top.capture && top.to === lastMoveRef.current?.to);
+        sinceKeyRef.current = isKey ? 0 : sinceKeyRef.current + 1;
         setKey(isKey);
         setLabels(
           assignLabels(
@@ -338,10 +370,28 @@ export function useGame(
       try {
         const d = devRef.current;
         const { skill, depth } = d.botOverride ? { skill: d.botSkill, depth: d.botDepth } : BOT[strength];
-        const [uci] = await Promise.all([
-          getEngine().botMove(chess.fen(), skill, depth),
-          new Promise((r) => setTimeout(r, 450)),
-        ]);
+        const mode = botNextRef.current;
+        setBotNext(null);
+        const pick =
+          mode === 'soft'
+            ? // A deliberately weaker reply: about two pawns worse than the bot's best, when there is one.
+              getEngine()
+                .analyse(chess.fen(), ALL_MOVES, 6)
+                .then((lines) => {
+                  const cands = lines.map((l) => toCandidate(chess, l)).filter((c): c is Candidate => c !== null);
+                  if (cands.length === 0) return null;
+                  const loss = (c: Candidate) => cands[0].score - c.score;
+                  const weak = cands.filter((c) => loss(c) >= 80 && loss(c) <= 400);
+                  const chosen =
+                    weak.sort((a, b) => Math.abs(loss(a) - 200) - Math.abs(loss(b) - 200))[0] ??
+                    cands.find((c) => loss(c) >= 80) ??
+                    cands[cands.length - 1];
+                  return `${chosen.from}${chosen.to}${chosen.promotion ?? ''}`;
+                })
+            : mode === 'hard'
+              ? getEngine().botMove(chess.fen(), 20, 12)
+              : getEngine().botMove(chess.fen(), skill, depth);
+        const [uci] = await Promise.all([pick, new Promise((r) => setTimeout(r, 450))]);
         if (token !== tokenRef.current) return;
         if (uci) {
           const mv = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
@@ -423,7 +473,10 @@ export function useGame(
           playedCand !== undefined &&
           STRONG.includes(moveLevel(cost!, { best: key === moveKey(best), book: playedCand.book, brilliant: playedCand.brilliant }));
         if (quiet) outcome = strong ? 'correct' : 'close';
-        const counts = !quiet || strong;
+        // In classic play nothing is given: a move that deserves the word only offers it,
+        // and the player claims it by answering a question.
+        const earns = classic && (quiet ? strong : outcome !== 'missed');
+        const counts = !classic;
         const wasPhrase = currentPhrase(lessonRef.current!);
         const wasIndex = lessonRef.current!.slots.length;
         const before = lessonRef.current!.slots.map((s) => (s.chosen ?? s.word).it);
@@ -461,7 +514,7 @@ export function useGame(
           played: { san: mv.san, piece: mv.piece, to: mv.to },
           playedLabel: quiet ? null : chosen,
           sameSquare: quiet || chosen ? null : (current.find((l) => l.to === mv.to) ?? null),
-          classic: classic ? { key: !quiet, earned: quiet ? strong : outcome !== 'missed' } : undefined,
+          classic: classic ? { key: !quiet, earned: false, claim: earns ? 'pending' : 'none' } : undefined,
           loss: lossRef.current.get(key) ?? null,
           targetInfo: wordInfo(wasPhrase.id, best.word.it),
           // A word that fills the same open slot is the same kind of word as the default one.
@@ -494,6 +547,15 @@ export function useGame(
           },
         });
         if (finished?.perfect) markMastered(category.id, wasPhrase.id);
+        if (earns) {
+          // The bot waits until the word is claimed or lost.
+          setLastMove({ from: mv.from, to: mv.to });
+          setFen(chess.fen());
+          setLabels([]);
+          setClaim({ word: best.word, phraseId: wasPhrase.id });
+          setPhase('claim');
+          return true;
+        }
       }
 
       setLastMove({ from: mv.from, to: mv.to });
@@ -506,6 +568,36 @@ export function useGame(
     [botTurn, category.id, finish],
   );
 
+  /**
+   * Classic play: settle the offered word. Claimed, it joins the sentence; lost, it stays open for
+   * the next strong move. Returns the id of the phrase this completed, if any. The game then goes on.
+   */
+  const resolveClaim = useCallback(
+    (ok: boolean): string | null => {
+      const c = claimRef.current;
+      if (!c) return null;
+      setClaim(null);
+      let done: string | null = null;
+      if (ok) {
+        const result = recordChoice(lessonRef.current!, 'correct', undefined, Math.random, undefined);
+        lessonRef.current = result.state;
+        setLessonState(result.state);
+        if (result.finished) {
+          done = c.phraseId;
+          if (result.finished.perfect) markMastered(category.id, c.phraseId);
+        }
+      }
+      recordWord(wordKey(language.id, c.word.it), ok);
+      setFeedback((f) =>
+        f?.classic ? { ...f, classic: { ...f.classic, earned: ok, claim: ok ? 'won' : 'lost' } } : f,
+      );
+      if (chessRef.current.isGameOver()) finish();
+      else void botTurn(tokenRef.current);
+      return done;
+    },
+    [botTurn, category.id, finish, language.id],
+  );
+
   const restore = useCallback(
     (s: Snapshot) => {
       const chess = new Chess(s.fen);
@@ -515,6 +607,7 @@ export function useGame(
       lossRef.current = s.loss;
       setMoves(s.moves);
       setKey(s.key);
+      setClaim(null);
       setLessonState(s.lesson);
       setFeedback(s.feedback);
       setLastMove(s.lastMove);
@@ -622,6 +715,12 @@ export function useGame(
     /** Dev: a rough rating from the moves played so far this game. */
     elo: estimateElo(moveRecords),
     playerMove,
+    /** Classic play: the word waiting to be claimed, and how to settle it. */
+    claim,
+    resolveClaim,
+    /** A one-off change to the bot's next reply. */
+    botNext,
+    setBotNext,
     undo,
     redo,
     canUndo: historySize.past > 0,

@@ -1,33 +1,107 @@
-import type { Word } from '../data/types';
+import type { Phrase, Word } from '../data/types';
 import { shuffle, type Rng } from './lesson';
 
-/** A quick word question, asked in a classic game in exchange for a hint or a take-back. */
+/**
+ * How a word is asked, easiest first. A word climbs the ladder as it is answered correctly:
+ * - meaning: the word is shown, pick what it means (recognition)
+ * - pick: the meaning is shown, pick the word from close alternatives
+ * - type: the meaning is shown, type the word
+ * - cloze: type the word into a blank in a different sentence
+ */
+export type Rung = 'meaning' | 'pick' | 'type' | 'cloze';
+export const RUNGS: Rung[] = ['meaning', 'pick', 'type', 'cloze'];
+
 export interface Question {
+  rung: Rung;
   word: Word;
-  /** English meanings to choose from. */
-  options: string[];
-  /** Index of the right one. */
-  answer: number;
-  /** True when the word is one the player has already earned this game. */
-  seen: boolean;
+  /** Choices, for the two picking rungs. */
+  options?: string[];
+  /** Index of the right choice. */
+  answer?: number;
+  /** For "cloze": the other sentence, in English and with the word blanked out. */
+  cloze?: { en: string; before: string; after: string };
+}
+
+/** The rung for a word, from how many times it has been answered correctly before. */
+export function rungFor(correct: number): Rung {
+  return correct <= 0 ? 'meaning' : correct === 1 ? 'pick' : correct <= 3 ? 'type' : 'cloze';
+}
+
+/** Lower-case, accents and punctuation removed: "È  così!" → "e cosi". */
+export function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/ß/g, 'ss')
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/[^a-z0-9' ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Is a typed answer right? Accents are forgiven. */
+export function typedRight(q: Question, input: string): boolean {
+  return normalize(input) === normalize(q.word.it);
+}
+
+export interface QuestionInput {
+  word: Word;
+  rung: Rung;
+  /** Words to draw wrong answers from (the subject's words). */
+  pool: readonly Word[];
+  /** Near-misses for this word (wrong forms, opposites): the best wrong answers for "pick". */
+  close?: readonly Word[];
+  /** Every phrase that could supply a second sentence for "cloze", and the phrase the word came from. */
+  phrases?: readonly Phrase[];
+  fromPhraseId?: string;
 }
 
 /**
- * Ask what a word means. Words already earned this game come first (recall beats recognition);
- * with none yet, a word from the subject is used, so the question teaches it instead.
+ * Build a question at the asked rung, stepping down a rung whenever there is not enough
+ * material (no second sentence for "cloze", no wrong answers for a picking rung).
  */
-export function makeQuestion(known: readonly Word[], pool: readonly Word[], rng: Rng = Math.random): Question | null {
-  const unique = (words: readonly Word[]) => [...new Map(words.map((w) => [w.it, w])).values()];
-  const earned = unique(known);
-  const all = unique([...known, ...pool]);
-  const source = earned.length > 0 ? earned : all;
-  if (source.length === 0) return null;
-  const word = source[Math.floor(rng() * source.length)];
-  const wrong = shuffle(
-    [...new Set(all.filter((w) => w.en !== word.en).map((w) => w.en))],
-    rng,
-  ).slice(0, 3);
-  if (wrong.length === 0) return null;
+export function makeQuestion(input: QuestionInput, rng: Rng = Math.random): Question {
+  const { word, pool } = input;
+  const others = [...new Map(pool.filter((w) => w.it !== word.it).map((w) => [w.it, w])).values()];
+
+  if (input.rung === 'cloze') {
+    const hosts = (input.phrases ?? []).filter(
+      (p) => p.id !== input.fromPhraseId && p.words.length > 1 && p.words.some((w) => w.it === word.it),
+    );
+    if (hosts.length > 0) {
+      const host = hosts[Math.floor(rng() * hosts.length)];
+      const at = host.words.findIndex((w) => w.it === word.it);
+      return {
+        rung: 'cloze',
+        word,
+        cloze: {
+          en: host.en,
+          before: host.words.slice(0, at).map((w) => w.it).join(' '),
+          after: host.words.slice(at + 1).map((w) => w.it).join(' '),
+        },
+      };
+    }
+    return { rung: 'type', word };
+  }
+  if (input.rung === 'type') return { rung: 'type', word };
+
+  if (input.rung === 'pick') {
+    // Wrong answers must be different words with a different meaning, closest ones first.
+    const wrong = [...new Map(
+      [...shuffle([...(input.close ?? [])], rng), ...shuffle(others, rng)]
+        .filter((w) => w.it !== word.it && w.en !== word.en)
+        .map((w) => [w.it, w]),
+    ).keys()].slice(0, 3);
+    if (wrong.length > 0) {
+      const options = shuffle([word.it, ...wrong], rng);
+      return { rung: 'pick', word, options, answer: options.indexOf(word.it) };
+    }
+    return { rung: 'type', word };
+  }
+
+  const wrong = shuffle([...new Set(others.filter((w) => w.en !== word.en).map((w) => w.en))], rng).slice(0, 3);
+  if (wrong.length === 0) return { rung: 'type', word };
   const options = shuffle([word.en, ...wrong], rng);
-  return { word, options, answer: options.indexOf(word.en), seen: earned.length > 0 };
+  return { rung: 'meaning', word, options, answer: options.indexOf(word.en) };
 }

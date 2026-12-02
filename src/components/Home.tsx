@@ -8,6 +8,7 @@ import { dueCount } from '../game/review';
 import {
   ARROW_OPTIONS,
   MOTION_OPTIONS,
+  PENALTY_OPTIONS,
   PLAY_STYLES,
   STUDY_OPTIONS,
   THEMES,
@@ -16,6 +17,7 @@ import {
   resetProgress,
   type Motion,
   type PlayStyle,
+  type QuizPenalty,
   type Settings,
   type Strength,
   type Study,
@@ -327,6 +329,17 @@ export function Home({
               onChange={(mode) => onSettings({ study: mode })}
             />
             <span className="muted">{study.blurb} Applies to “Learn phrases”.</span>
+          </div>
+          <div className="setting">
+            <Segmented<QuizPenalty>
+              label="Wrong answer in Classic chess"
+              value={settings.quizPenalty}
+              options={PENALTY_OPTIONS}
+              onChange={(quizPenalty) => onSettings({ quizPenalty })}
+            />
+            <span className="muted">
+              What it costs to get a word question wrong. With "Nothing", the word simply stays unclaimed.
+            </span>
           </div>
           <div className="setting">
             <Segmented<Motion>

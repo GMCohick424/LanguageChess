@@ -1,42 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import type { Word } from '../data/types';
+import { phrase, type Word } from '../data/types';
 import { seededRng } from './daily';
-import { makeQuestion } from './quiz';
+import { makeQuestion, normalize, rungFor, typedRight } from './quiz';
 
 const w = (it: string, en: string): Word => ({ it, en });
 const pool = [w('ciao', 'hello'), w('grazie', 'thanks'), w('treno', 'train'), w('acqua', 'water'), w('pane', 'bread')];
+const rng = (n: number) => seededRng(String(n));
+
+describe('rungFor', () => {
+  it('climbs with correct answers', () => {
+    expect([0, 1, 2, 3, 4, 9].map(rungFor)).toEqual(['meaning', 'pick', 'type', 'type', 'cloze', 'cloze']);
+  });
+});
+
+describe('normalize and typed answers', () => {
+  it('forgives accents, case, punctuation and spacing', () => {
+    expect(normalize('  È  così! ')).toBe('e cosi');
+    expect(typedRight({ rung: 'type', word: w('perché', 'why') }, 'Perche')).toBe(true);
+    expect(typedRight({ rung: 'type', word: w('perché', 'why') }, 'perche no')).toBe(false);
+    expect(typedRight({ rung: 'type', word: w('Straße', 'street') }, 'strasse')).toBe(true);
+  });
+});
 
 describe('makeQuestion', () => {
-  it('asks about a word already earned when there is one', () => {
-    for (let seed = 1; seed < 30; seed++) {
-      const q = makeQuestion([pool[2]], pool, seededRng(String(seed)))!;
-      expect(q.word.it).toBe('treno');
-      expect(q.seen).toBe(true);
-    }
-  });
-
-  it('falls back to the subject when nothing is earned yet', () => {
-    const q = makeQuestion([], pool, seededRng(String(3)))!;
-    expect(pool).toContain(q.word);
-    expect(q.seen).toBe(false);
-  });
-
-  it('offers four different meanings with the right one at the answer index', () => {
-    for (let seed = 1; seed < 30; seed++) {
-      const q = makeQuestion([], pool, seededRng(String(seed)))!;
-      expect(q.options).toHaveLength(4);
+  it('meaning: four different English choices with the right one at the answer index', () => {
+    for (let s = 1; s < 30; s++) {
+      const q = makeQuestion({ word: pool[2], rung: 'meaning', pool }, rng(s));
+      expect(q.rung).toBe('meaning');
       expect(new Set(q.options).size).toBe(4);
-      expect(q.options[q.answer]).toBe(q.word.en);
+      expect(q.options![q.answer!]).toBe('train');
     }
   });
 
-  it('never offers a second word with the same meaning as a wrong answer', () => {
-    const q = makeQuestion([w('salve', 'hello')], pool, seededRng(String(5)))!;
-    expect(q.options.filter((o) => o === 'hello')).toHaveLength(1);
+  it('pick: choices are words in the language, near-misses first, never a same-meaning word', () => {
+    const close = [w('treni', 'trains'), w('ferrovia', 'train')];
+    for (let s = 1; s < 30; s++) {
+      const q = makeQuestion({ word: pool[2], rung: 'pick', pool, close }, rng(s));
+      expect(q.options![q.answer!]).toBe('treno');
+      expect(q.options).toContain('treni');
+      expect(q.options).not.toContain('ferrovia');
+    }
   });
 
-  it('gives up when there is nothing to ask or nothing wrong to offer', () => {
-    expect(makeQuestion([], [])).toBeNull();
-    expect(makeQuestion([w('ciao', 'hello')], [])).toBeNull();
+  it('cloze: blanks the word in a different sentence', () => {
+    const phrases = [
+      phrase('a', 'The train is here.', 'Il treno è qui.', ['the', 'train', 'is', 'here']),
+      phrase('b', 'I take the train.', 'Prendo il treno.', ['I take', 'the', 'train']),
+    ];
+    const q = makeQuestion({ word: pool[2], rung: 'cloze', pool, phrases, fromPhraseId: 'a' }, rng(1));
+    expect(q.cloze).toEqual({ en: 'I take the train.', before: 'prendo il', after: '' });
+  });
+
+  it('steps down when there is not enough material', () => {
+    expect(makeQuestion({ word: pool[2], rung: 'cloze', pool, phrases: [] }).rung).toBe('type');
+    expect(makeQuestion({ word: pool[2], rung: 'pick', pool: [] }).rung).toBe('type');
+    expect(makeQuestion({ word: pool[2], rung: 'meaning', pool: [] }).rung).toBe('type');
   });
 });

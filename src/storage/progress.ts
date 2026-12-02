@@ -34,6 +34,8 @@ export interface Settings {
    * "classic": an ordinary game of chess where strong moves earn words and key moments test them.
    */
   playStyle: PlayStyle;
+  /** Classic play: what a wrong answer to a word question costs. */
+  quizPenalty: QuizPenalty;
   /** How much the interface moves: none, gentle fades, or livelier pops and slides. */
   motion: Motion;
   /** Seconds the green best-move arrow stays after a move: 0 = never shown, -1 = until the next move. */
@@ -54,8 +56,16 @@ export const PLAY_STYLES: { value: PlayStyle; label: string; blurb: string }[] =
     value: 'classic',
     label: 'Classic chess',
     blurb:
-      'Play a normal game. Each strong move earns the next word of your sentence. At key moments the words appear on the board, and hints and take-backs cost a quick word question.',
+      'Play a normal game. A strong move offers the next word of your sentence; answer a quick question to claim it. Claimed words earn tokens, and tokens buy hints, take-backs, a peek at the evaluation and softer bot replies.',
   },
+];
+
+export type QuizPenalty = 'off' | 'token' | 'bot';
+
+export const PENALTY_OPTIONS: { value: QuizPenalty; label: string }[] = [
+  { value: 'off', label: 'Nothing' },
+  { value: 'token', label: 'Lose a token' },
+  { value: 'bot', label: 'Bot plays its best' },
 ];
 
 export type Motion = 'off' | 'subtle' | 'full';
@@ -128,6 +138,7 @@ export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMo
   welcomed: false,
   motion: 'subtle',
   playStyle: 'hunt',
+  quizPenalty: 'off',
   arrowSeconds: 4,
   lightTheme: 'slate',
   darkTheme: 'graphite',

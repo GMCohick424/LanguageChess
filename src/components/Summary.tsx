@@ -1,4 +1,9 @@
-import type { Language } from '../data/languages';
+import { useMemo, useState } from 'react';
+import { LANGUAGES, wordKey, type Language } from '../data/languages';
+import { lookup } from '../game/lesson';
+import { makeQuestion, rungFor } from '../game/quiz';
+import { loadProgress, recordWord } from '../storage/progress';
+import { QuizCard } from './Quiz';
 import type { Word } from '../data/types';
 import type { GameSummaryData } from './Game';
 import { PhraseCard } from './PhrasePanel';
@@ -10,7 +15,73 @@ interface Props {
   language?: Language;
 }
 
-export function Summary({ data, onAgain, onHome, language }: Props) {
+/** How many of the game's claimed words the recall check asks about. */
+const MAX_RECALL = 8;
+
+/** Classic play: one more pass over the words claimed this game. Only recalled words stay on their review schedule. */
+function Recall({ data, language }: { data: GameSummaryData; language: Language }) {
+  const questions = useMemo(() => {
+    const progress = loadProgress();
+    const unique = [...new Map((data.recall ?? []).map((r) => [r.word.it, r])).values()].slice(-MAX_RECALL);
+    return unique.map(({ word, phraseId }) => {
+      const entry = lookup(language.lexicon, phraseId, word.it);
+      // Never the easiest rung here: the word was seen minutes ago, so recognising it proves little.
+      const rung = rungFor(Math.max(1, progress.words[wordKey(language.id, word.it)]?.correct ?? 0));
+      return makeQuestion({
+        word,
+        rung,
+        pool: data.category.phrases.flatMap((p) => p.words),
+        close: [...(entry.forms ?? []), ...(entry.ant ?? [])],
+        phrases: language.categories.flatMap((c) => c.phrases),
+        fromPhraseId: phraseId,
+      });
+    });
+    // Built once per summary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [at, setAt] = useState(0);
+  const [right, setRight] = useState(0);
+  const [started, setStarted] = useState(false);
+  if (questions.length === 0) return null;
+  return (
+    <section className="card recall">
+      <div className="eyebrow">Recall check</div>
+      {!started ? (
+        <>
+          <p>
+            You claimed {questions.length} {questions.length === 1 ? 'word' : 'words'} this game. Can you still
+            produce {questions.length === 1 ? 'it' : 'them'}? Words you recall move further out on your review
+            schedule; ones you miss come back tomorrow.
+          </p>
+          <button className="primary" onClick={() => setStarted(true)}>
+            Start recall check
+          </button>
+        </>
+      ) : at < questions.length ? (
+        <QuizCard
+          key={at}
+          q={questions[at]}
+          language={language}
+          eyebrow={`Word ${at + 1} of ${questions.length}`}
+          onDone={(ok) => {
+            recordWord(wordKey(language.id, questions[at].word.it), ok);
+            if (ok) setRight(right + 1);
+            setAt(at + 1);
+          }}
+        />
+      ) : (
+        <p>
+          <strong>
+            {right} of {questions.length} recalled.
+          </strong>{' '}
+          {right === questions.length ? 'Every word stuck.' : 'The ones you missed will come up for review first.'}
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function Summary({ data, onAgain, onHome, language = LANGUAGES[0] }: Props) {
   const slots = [...data.completed.flatMap((c) => c.slots), ...data.inProgress];
   const correct = slots.filter((s) => s.status === 'correct').length;
   const close = slots.filter((s) => s.status === 'close').length;
@@ -49,6 +120,8 @@ export function Summary({ data, onAgain, onHome, language }: Props) {
           <span className="stat-label">words to review</span>
         </div>
       </div>
+
+      {data.recall && data.recall.length > 0 && <Recall data={data} language={language} />}
 
       {phrases.length > 0 && (
         <section className="finished-list">

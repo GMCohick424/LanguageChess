@@ -95,6 +95,7 @@ function WordLine({ word, info, language }: { word: Word; info?: WordInfo; langu
 /** Classic play, an ordinary move: how good it was as chess, and the word it earned, if any. */
 function ClassicCard({ f, language }: { f: Feedback; language: Language }) {
   const earned = f.classic!.earned;
+  const state = f.classic!.claim;
   const level = f.playedLevel;
   const weak = level === 'mistake' || level === 'blunder';
   const wasBest = f.played.san === f.best.san;
@@ -103,7 +104,11 @@ function ClassicCard({ f, language }: { f: Feedback; language: Language }) {
       <div className="feedback-title">
         {earned
           ? `✓ ${level ? LEVELS[level].name : 'Strong'} move — you earned “${f.target.it}”`
-          : `${weak ? '✗' : '≈'} ${level ? LEVELS[level].name : 'Unrated move'} — no word this turn`}
+          : state === 'pending'
+            ? `✓ ${level ? LEVELS[level].name : 'Strong'} move — answer the question to claim your word`
+            : state === 'lost'
+              ? `≈ ${level ? LEVELS[level].name : 'Strong'} move — the word was not claimed`
+              : `${weak ? '✗' : '≈'} ${level ? LEVELS[level].name : 'Unrated move'} — no word this turn`}
       </div>
       <dl className="rows">
         <dt>You played</dt>
@@ -128,7 +133,11 @@ function ClassicCard({ f, language }: { f: Feedback; language: Language }) {
           <>
             <dt>Result</dt>
             <dd>
-              Only strong moves earn a word, so the next one is still waiting: “{f.target.en}”. Nothing is lost.
+              {state === 'pending'
+                ? `This move offers the word for “${f.target.en}”.`
+                : state === 'lost'
+                  ? `The word for “${f.target.en}” is ${f.target.it}. It stays open: your next strong move offers it again.`
+                  : `Only strong moves offer a word, so the next one is still waiting: “${f.target.en}”. Nothing is lost.`}
             </dd>
           </>
         )}
@@ -523,7 +532,7 @@ export function PhrasePanel({ lesson, feedback, study = 'balanced', language = L
         <div className="now-task">
           {classic && !classic.key ? (
             <>
-              Play your move. A strong one earns <strong>“{word?.en}”</strong>.
+              Play your move. A strong one offers <strong>“{word?.en}”</strong>.
             </>
           ) : classic ? (
             <>
@@ -539,7 +548,7 @@ export function PhrasePanel({ lesson, feedback, study = 'balanced', language = L
         </div>
         <p className="now-hint">
           {classic && !classic.key
-            ? 'No words on the board this turn: just play chess. Stuck? A hint costs one quick word question.'
+            ? 'No words on the board this turn: just play chess. Claim the word with a quick question to earn a token; tokens buy hints and take-backs.'
             : classic
               ? 'One move is clearly better than the rest here, so the words are on the board.'
               : study === 'italian'

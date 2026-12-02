@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import { LANGUAGES, type Language } from '../data/languages';
-import type { Category } from '../data/types';
-import { builtSentence, type CompletedPhrase, type Slot } from '../game/lesson';
-import { makeQuestion, type Question } from '../game/quiz';
+import { LANGUAGES, wordKey, type Language } from '../data/languages';
+import type { Category, Phrase, Word } from '../data/types';
+import { getEngine } from '../engine/stockfish';
+import { evalMeaning, evalText } from '../game/chessNotes';
+import { builtSentence, lookup, type CompletedPhrase, type Slot } from '../game/lesson';
+import { makeQuestion, rungFor, type Question } from '../game/quiz';
 import { useGame, type StartFrom } from '../game/useGame';
 import {
   ARROW_OPTIONS,
@@ -11,6 +14,7 @@ import {
   PIECE_MS,
   STUDY_OPTIONS,
   loadDev,
+  loadProgress,
   saveDev,
   type DevConfig,
   type Motion,
@@ -22,14 +26,22 @@ import { useNarrow } from './useNarrow';
 import { Segmented } from './Home';
 import { LevelTag, PhrasePanel, lessonBanner, speak } from './PhrasePanel';
 import { SentenceBanner } from './SentenceBanner';
-import { PIECE_GLYPH, PIECE_NAME, WordOverlay } from './WordOverlay';
+import { QuizCard, RebuildCard } from './Quiz';
+import { PIECE_GLYPH, WordOverlay } from './WordOverlay';
 
 export interface GameSummaryData {
   category: Category;
   result: string | null;
   completed: CompletedPhrase[];
   inProgress: Slot[];
+  /** Classic play: the words claimed this game, for the recall check on the summary. */
+  recall?: { word: Word; phraseId: string }[];
 }
+
+/** Classic play: tokens you start with, and what each kind of help costs. */
+const START_TOKENS = 2;
+const COST = { hint: 1, undo: 1, peek: 1, soft: 2 };
+const REBUILD_REWARD = 2;
 
 interface Props {
   category: Category;
@@ -74,26 +86,82 @@ export function Game({
   const g = useGame(category, color, strength, dev, language, start, classic);
   // Classic play: words are on the board only at key moments.
   const showWords = !classic || g.keyMoment;
-  // Classic play: a hint or a take-back is paid for with a quick word question.
-  const [quiz, setQuiz] = useState<{ purpose: 'hint' | 'undo'; q: Question; picked: number | null } | null>(null);
-  const [hint, setHint] = useState<'arrow' | 'piece' | null>(null);
-  useEffect(() => setHint(null), [g.fen]);
-  const ask = (purpose: 'hint' | 'undo') => {
-    const known = [...g.lesson.completed.flatMap((c) => c.slots), ...g.lesson.slots].map((x) => x.word);
-    const q = makeQuestion(known, category.phrases.flatMap((p) => p.words));
-    if (q) setQuiz({ purpose, q, picked: null });
-    else if (purpose === 'undo') g.undo();
-    else setHint('arrow');
+  // Classic play: a strong move offers a word; claiming it (by answering) earns a token,
+  // and tokens buy help with the chess.
+  const [tokens, setTokens] = useState(START_TOKENS);
+  const [hint, setHint] = useState(false);
+  const [peek, setPeek] = useState<string | null>(null);
+  const [modal, setModal] = useState<{ kind: 'claim'; q: Question } | { kind: 'rebuild'; phrase: Phrase } | null>(
+    null,
+  );
+  const claimed = useRef<{ word: Word; phraseId: string }[]>([]);
+  useEffect(() => {
+    setHint(false);
+    setPeek(null);
+  }, [g.fen]);
+  useEffect(() => {
+    if (!g.claim) return;
+    const { word, phraseId } = g.claim;
+    const stat = loadProgress().words[wordKey(language.id, word.it)];
+    const entry = lookup(language.lexicon, phraseId, word.it);
+    setModal({
+      kind: 'claim',
+      q: makeQuestion({
+        word,
+        rung: rungFor(stat?.correct ?? 0),
+        pool: category.phrases.flatMap((p) => p.words),
+        close: [...(entry.forms ?? []), ...(entry.ant ?? [])],
+        phrases: language.categories.flatMap((c) => c.phrases),
+        fromPhraseId: phraseId,
+      }),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.claim]);
+  const settleClaim = (right: boolean) => {
+    const offered = g.claim;
+    if (right) {
+      setTokens((t) => t + 1);
+      if (offered) claimed.current.push(offered);
+    } else if (settings.quizPenalty === 'token') setTokens((t) => Math.max(0, t - 1));
+    // Set before the game goes on, so it applies to the reply the bot is about to make.
+    else if (settings.quizPenalty === 'bot') g.setBotNext('hard');
+    const done = g.resolveClaim(right);
+    const phrase = done ? category.phrases.find((p) => p.id === done) : undefined;
+    setModal(phrase && phrase.words.length > 1 ? { kind: 'rebuild', phrase } : null);
   };
-  const settleQuiz = () => {
-    if (!quiz || quiz.picked === null) return;
-    const right = quiz.picked === quiz.q.answer;
-    if (quiz.purpose === 'undo') g.undo();
-    // A right answer shows the move; a wrong one still says which piece to look at.
-    else setHint(right ? 'arrow' : 'piece');
-    setQuiz(null);
+  const spend = (cost: number, then: () => void) => {
+    if (tokens < cost) return;
+    setTokens(tokens - cost);
+    then();
   };
-  const takeBack = () => (classic ? ask('undo') : g.undo());
+  const takeBack = () => (classic ? spend(COST.undo, g.undo) : g.undo());
+  const peekNow = async () => {
+    const best = g.bestNow;
+    if (!best) return;
+    let threat = g.inCheck ? 'You are in check.' : '';
+    if (!g.inCheck) {
+      try {
+        // Give the bot a free move from here: what it would do is what it is threatening.
+        const parts = g.fen.split(' ');
+        parts[1] = parts[1] === 'w' ? 'b' : 'w';
+        parts[3] = '-';
+        const flipped = parts.join(' ');
+        const [line] = await getEngine().analyse(flipped, 1, 8);
+        const mv = new Chess(flipped).move({
+          from: line.uci.slice(0, 2),
+          to: line.uci.slice(2, 4),
+          promotion: line.uci[4],
+        });
+        threat =
+          mv.isCapture() || /[+#]/.test(mv.san)
+            ? `Threat: if you ignore it, the bot plays ${mv.san}.`
+            : `No direct threat. Left alone, the bot would play ${mv.san}.`;
+      } catch {
+        threat = 'No threat could be worked out here.';
+      }
+    }
+    setPeek(`Evaluation ${evalText(best.score)}: ${evalMeaning(best.score)}. ${threat}`);
+  };
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
   const [tab, setTab] = useState<'move' | 'phrases' | 'options'>('move');
@@ -130,7 +198,7 @@ export function Game({
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         setSelected(null);
-        if (g.canUndo) takeBack();
+        if (g.canUndo && !modal) takeBack();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         setSelected(null);
@@ -140,7 +208,7 @@ export function Game({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [g.undo, g.redo, g.canUndo, classic, g.lesson]);
+  }, [g.undo, g.redo, g.canUndo, classic, tokens, modal]);
 
   const targets = useMemo(() => (selected ? g.targetsFrom(selected) : []), [selected, g]);
 
@@ -193,9 +261,9 @@ export function Game({
           ? classic
             ? 'Reading the position…'
             : 'Placing words on the board…'
-          : hint === 'piece' && g.bestNow
-            ? `Hint: look at your ${PIECE_NAME[g.bestNow.piece]}.`
-            : hint === 'arrow'
+          : g.phase === 'claim'
+            ? 'Strong move. Claim your word…'
+            : hint
               ? 'Hint: follow the blue arrow.'
               : g.inCheck
                 ? 'You are in check — your move.'
@@ -212,6 +280,7 @@ export function Game({
       category,
       result: g.result ? `${g.result.title} ${g.result.detail}` : null,
       completed: g.lesson.completed, inProgress: g.lesson.slots,
+      recall: classic ? claimed.current : undefined,
     });
 
   return (
@@ -224,7 +293,7 @@ export function Game({
               ? `Say this in ${language.name}`
               : g.keyMoment
                 ? '★ Key moment — the best move carries the next word'
-                : `Your sentence in ${language.name} — every strong move earns a word`
+                : `Your sentence in ${language.name} — a strong move offers the next word`
         }
         reason={classic ? null : g.lesson.reason}
         {...lessonBanner(g.lesson)}
@@ -247,7 +316,7 @@ export function Game({
                 ...(arrowOn && g.feedback && (!g.feedback.playedLabel?.best || settings.study === 'chess') && !sameAsPlayed
                   ? [{ startSquare: g.feedback.best.from, endSquare: g.feedback.best.to, color: '#2f9e5b' }]
                   : []),
-                ...(hint === 'arrow' && g.bestNow
+                ...(hint && g.bestNow
                   ? [{ startSquare: g.bestNow.from, endSquare: g.bestNow.to, color: '#2f6fd0' }]
                   : []),
               ],
@@ -296,49 +365,38 @@ export function Game({
               </div>
             </div>
           )}
-          {quiz && (
+          {modal && (
             <div className="promotion" role="dialog" aria-label="Word question">
-              <div className="promotion-box quiz-box">
-                <div className="eyebrow">
-                  {quiz.purpose === 'hint' ? 'For a hint' : 'To take the move back'} · one quick question
-                </div>
-                <div className="quiz-word">
-                  What does <em className="it">{quiz.q.word.it}</em> mean?
-                </div>
-                <div className="quiz-options">
-                  {quiz.q.options.map((o, i) => (
-                    <button
-                      key={o}
-                      disabled={quiz.picked !== null}
-                      className={
-                        quiz.picked === null ? '' : i === quiz.q.answer ? 'good' : i === quiz.picked ? 'bad' : ''
-                      }
-                      onClick={() => setQuiz({ ...quiz, picked: i })}
-                    >
-                      {o}
-                    </button>
-                  ))}
-                </div>
-                {quiz.picked !== null && (
-                  <>
-                    <p className="quiz-result" role="status">
-                      {quiz.picked === quiz.q.answer
-                        ? quiz.purpose === 'hint'
-                          ? '✓ Right. Here is your hint.'
-                          : '✓ Right. Taking the move back.'
-                        : `✗ It means “${quiz.q.word.en}”. ${quiz.purpose === 'hint' ? 'You still get a smaller hint: which piece to look at.' : 'The move is taken back anyway.'}`}
-                    </p>
-                    <button className="primary" onClick={settleQuiz}>
-                      Continue
-                    </button>
-                  </>
-                )}
-                {quiz.picked === null && (
-                  <button className="link" onClick={() => setQuiz(null)}>
-                    Cancel
-                  </button>
-                )}
-              </div>
+              {modal.kind === 'claim' ? (
+                <QuizCard
+                  key={modal.q.word.it + g.fen}
+                  q={modal.q}
+                  language={language}
+                  eyebrow="Strong move · claim your word"
+                  onDone={settleClaim}
+                  after={(right) =>
+                    right
+                      ? 'It joins your sentence, and you gain a token.'
+                      : `The word stays open for your next strong move.${
+                          settings.quizPenalty === 'token'
+                            ? ' You lose a token.'
+                            : settings.quizPenalty === 'bot'
+                              ? ' The bot plays its strongest reply.'
+                              : ''
+                        }`
+                  }
+                />
+              ) : (
+                <RebuildCard
+                  key={modal.phrase.id}
+                  phrase={modal.phrase}
+                  eyebrow={`Sentence complete · rebuild it from memory for ${REBUILD_REWARD} tokens`}
+                  onDone={(right) => {
+                    if (right) setTokens((t) => t + REBUILD_REWARD);
+                    setModal(null);
+                  }}
+                />
+              )}
             </div>
           )}
           {promotion && (
@@ -370,17 +428,8 @@ export function Game({
             {status}
           </div>
           <div className="history-buttons">
-            {classic && (
-              <button
-                className="secondary small"
-                disabled={g.phase !== 'player' || hint === 'arrow'}
-                onClick={() => ask('hint')}
-              >
-                💡 Hint
-              </button>
-            )}
-            <button className="secondary small" disabled={!g.canUndo} onClick={takeBack} title="Left arrow key">
-              ← Take back
+            <button className="secondary small" disabled={!g.canUndo || modal !== null || (classic && tokens < COST.undo)} onClick={takeBack} title="Left arrow key">
+              ← Take back{classic ? ` (${COST.undo})` : ''}
             </button>
             <button className="secondary small" disabled={!g.canRedo} onClick={g.redo} title="Right arrow key">
               Redo →
@@ -390,6 +439,40 @@ export function Game({
             </button>
           </div>
         </div>
+        {classic && (
+          <div className="token-bar">
+            <span className="token-count" title="Claim words to earn tokens. Rebuilding a finished sentence earns two.">
+              🪙 {tokens} {tokens === 1 ? 'token' : 'tokens'}
+            </span>
+            <button
+              className="secondary small"
+              disabled={g.phase !== 'player' || hint || tokens < COST.hint}
+              onClick={() => spend(COST.hint, () => setHint(true))}
+              title="Show a strong move"
+            >
+              💡 Hint ({COST.hint})
+            </button>
+            <button
+              className="secondary small"
+              disabled={g.phase !== 'player' || peek !== null || tokens < COST.peek}
+              onClick={() => spend(COST.peek, () => void peekNow())}
+              title="See who is ahead and what the bot is threatening"
+            >
+              👁 Peek ({COST.peek})
+            </button>
+            <button
+              className="secondary small"
+              disabled={g.phase !== 'player' || g.botNext !== null || tokens < COST.soft}
+              onClick={() => spend(COST.soft, () => g.setBotNext('soft'))}
+              title="The bot's next reply will be a weaker move"
+            >
+              🎯 Soft reply ({COST.soft})
+            </button>
+            {peek && <p className="peek">{peek}</p>}
+            {g.botNext === 'soft' && <p className="peek">The bot's next reply will be a weaker move.</p>}
+            {g.botNext === 'hard' && <p className="peek">The bot's next reply will be its strongest.</p>}
+          </div>
+        )}
       </div>
 
       <aside className="side-column">

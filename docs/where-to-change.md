@@ -65,9 +65,15 @@ After any content change run `npm test`: the tests check that glosses line up, e
 
 | I want to… | File | Look for |
 |---|---|---|
-| Change what counts as a key moment | `game/useGame.ts` | `KEY_GAP` (centipawns between the best and second-best move) |
-| Change which moves earn a word | `game/useGame.ts` | `STRONG`, and the `quiet` / `strong` / `counts` lines in `playerMove` |
-| Change the hint or take-back question | `game/quiz.ts` (`makeQuestion`), `components/Game.tsx` (`ask`, `settleQuiz`, the `quiz` dialog) | |
+| Change what counts as a key moment, or how often they come | `game/useGame.ts` | `KEY_GAP`, `KEY_COOLDOWN`, `KEY_DECIDED`, and `isKey` in `prepareTurn` |
+| Change which moves offer a word | `game/useGame.ts` | `STRONG`, and the `quiet` / `strong` / `earns` lines in `playerMove` |
+| Change what happens when a word is claimed or lost | `game/useGame.ts` (`resolveClaim`), `components/Game.tsx` (`settleClaim`) | |
+| Change the question ladder (which rung when, how each is built) | `game/quiz.ts` | `rungFor`, `makeQuestion`, `normalize` (what a typed answer forgives) |
+| Change how questions look, or the accent buttons | `components/Quiz.tsx` | `QuizCard`, `RebuildCard`, `ACCENTS` |
+| Change token prices, starting tokens or rewards | `components/Game.tsx` | `START_TOKENS`, `COST`, `REBUILD_REWARD`, and the `token-bar` block |
+| Change the peek text or the soft / strongest bot reply | `components/Game.tsx` (`peekNow`), `game/useGame.ts` (`botNextRef` in `botTurn`) | |
+| Change the wrong-answer penalty options | `storage/progress.ts` | `PENALTY_OPTIONS`, `defaultSettings.quizPenalty`; applied in `settleClaim` |
+| Change the end-of-game recall check | `components/Summary.tsx` | `Recall`, `MAX_RECALL` |
 | Change the classic explanation card | `components/PhrasePanel.tsx` | `ClassicCard` |
 | Change the play-style names or default | `storage/progress.ts` | `PLAY_STYLES`, `defaultSettings.playStyle`; the picker is in section 1 of `components/Home.tsx` |
 | Move or remove the Elo readout at the top of the game panel | `components/Game.tsx` | `elo-chip` |
