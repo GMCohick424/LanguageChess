@@ -3,6 +3,12 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.21.0
+- The green best-move arrow now clears after a few seconds. Setting: off, 4 seconds, 8 seconds, or until the next move.
+- Animations with a setting: Off, Subtle (short fades) or Full (pops, slides, a shake on a miss, staggered lists). Pieces slide at a matching speed, and devices that ask for reduced motion get none.
+- Word chips on the board restyled so they are hard to miss without being bigger: a light chip with a coloured edge and a brief pulse when new words are dealt.
+- Dev panel: an experimental Elo estimate for the current game, with accuracy, average loss per move and a count of each move level. It follows take-backs and restarts with a new game.
+
 ## 0.20.0
 - Welcome screen for first-time visitors ("Have you been here before?") leading to an optional tutorial in three parts: how chess works, how the language fits in, and a tour of the site.
 - Home page rebuilt for readability: a hero with one suggested next step, three numbered sections, row-style tiles, and settings folded into one panel with a summary line.

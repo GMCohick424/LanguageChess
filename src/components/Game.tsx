@@ -4,7 +4,18 @@ import { LANGUAGES, type Language } from '../data/languages';
 import type { Category } from '../data/types';
 import { builtSentence, type CompletedPhrase, type Slot } from '../game/lesson';
 import { useGame, type StartFrom } from '../game/useGame';
-import { STUDY_OPTIONS, loadDev, saveDev, type DevConfig, type Settings, type Study } from '../storage/progress';
+import {
+  ARROW_OPTIONS,
+  MOTION_OPTIONS,
+  PIECE_MS,
+  STUDY_OPTIONS,
+  loadDev,
+  saveDev,
+  type DevConfig,
+  type Motion,
+  type Settings,
+  type Study,
+} from '../storage/progress';
 import { DevPanel } from './DevPanel';
 import { useNarrow } from './useNarrow';
 import { Segmented } from './Home';
@@ -52,6 +63,15 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
   const [tab, setTab] = useState<'move' | 'phrases' | 'options'>('move');
+  // The best-move arrow appears with each explanation and clears itself after a few seconds.
+  const [arrowOn, setArrowOn] = useState(false);
+  useEffect(() => {
+    if (!g.feedback || settings.arrowSeconds === 0) return setArrowOn(false);
+    setArrowOn(true);
+    if (settings.arrowSeconds < 0) return;
+    const t = setTimeout(() => setArrowOn(false), settings.arrowSeconds * 1000);
+    return () => clearTimeout(t);
+  }, [g.feedback, settings.arrowSeconds]);
   // On a phone the squares are too small to read words, so they are listed under the board instead.
   const narrow = useNarrow();
   // A new explanation is the thing to look at, so bring its tab forward.
@@ -161,14 +181,15 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
               position: g.fen,
               boardOrientation: color === 'w' ? 'white' : 'black',
               allowDragging: g.phase === 'player',
-              animationDurationInMs: 200,
+              animationDurationInMs: PIECE_MS[settings.motion],
+              showAnimations: settings.motion !== 'off',
               darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
               lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
               squareStyles,
               allowDrawingArrows: false,
               // After a miss or a near-miss, point at the move that was best.
               arrows:
-                g.feedback && (!g.feedback.playedLabel?.best || settings.study === 'chess')
+                arrowOn && g.feedback && (!g.feedback.playedLabel?.best || settings.study === 'chess')
                   ? [{ startSquare: g.feedback.best.from, endSquare: g.feedback.best.to, color: '#2f9e5b' }]
                   : [],
               onPieceDrop: ({ sourceSquare, targetSquare }) => {
@@ -363,6 +384,18 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
             ]}
             onChange={(labelMode) => onSettings({ labelMode })}
           />
+          <Segmented<string>
+            label="Best-move arrow"
+            value={String(settings.arrowSeconds)}
+            options={ARROW_OPTIONS}
+            onChange={(v) => onSettings({ arrowSeconds: Number(v) })}
+          />
+          <Segmented<Motion>
+            label="Animations"
+            value={settings.motion}
+            options={MOTION_OPTIONS}
+            onChange={(motion) => onSettings({ motion })}
+          />
           <label className="check">
             <input type="checkbox" checked={settings.audio} onChange={(e) => onSettings({ audio: e.target.checked })} />
             Speak finished phrases
@@ -379,6 +412,7 @@ export function Game({ category, settings, onSettings, onFinish, onHome, languag
           fen={g.fen}
           showLevels={settings.showLevels}
           onShowLevels={(showLevels) => onSettings({ showLevels })}
+          elo={g.elo}
         />
           </>
         )}

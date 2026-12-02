@@ -6,11 +6,14 @@ import type { Category } from '../data/types';
 import { dailyStreak, dateKey, loadDaily, loadTrialBest } from '../game/daily';
 import { dueCount } from '../game/review';
 import {
+  ARROW_OPTIONS,
+  MOTION_OPTIONS,
   STUDY_OPTIONS,
   THEMES,
   loadProgress,
   loadMistakes,
   resetProgress,
+  type Motion,
   type Settings,
   type Strength,
   type Study,
@@ -313,6 +316,26 @@ export function Home({
               onChange={(mode) => onSettings({ study: mode })}
             />
             <span className="muted">{study.blurb} Applies to “Learn phrases”.</span>
+          </div>
+          <div className="setting">
+            <Segmented<Motion>
+              label="Animations"
+              value={settings.motion}
+              options={MOTION_OPTIONS}
+              onChange={(motion) => onSettings({ motion })}
+            />
+            <span className="muted">
+              Subtle keeps short fades. Full adds pops and slides. Off stops all movement, including the pieces sliding.
+            </span>
+          </div>
+          <div className="setting">
+            <Segmented<string>
+              label="Best-move arrow"
+              value={String(settings.arrowSeconds)}
+              options={ARROW_OPTIONS}
+              onChange={(v) => onSettings({ arrowSeconds: Number(v) })}
+            />
+            <span className="muted">How long the green arrow for the best move stays on the board after you move.</span>
           </div>
           <div className="setting">
             <span className="segmented-label">Colour scheme</span>

@@ -106,8 +106,11 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change the phone layout | `styles.css` (the "Phone layout" block, `max-width: 600px`) and `components/useNarrow.ts` | On phones words are listed under the board: `OptionList` in `components/QuickModes.tsx`, and the candidate list in `components/Game.tsx` |
 | Change board colours | `styles.css` | `--sq-light`, `--sq-dark`, `--sq-last`, `--sq-selected` per scheme |
 | Change level colours | `styles.css` | `--lvl-…` variables |
+| Change the animations | `styles.css` (the "Animations" block, keyed on `data-motion`) and `storage/progress.ts` (`MOTION_OPTIONS`, `PIECE_MS`) | |
+| Change how long the best-move arrow stays | `storage/progress.ts` (`ARROW_OPTIONS`, default `arrowSeconds`) and the `arrowOn` effect in `components/Game.tsx` | |
 | Change desktop vs phone layout | `styles.css` | The `@media` blocks; `--board` sets the board size |
 | Add something to the sandbox, or a preset position | `components/Sandbox.tsx` | `POSITIONS` and the three sections |
+| Change the Elo estimate | `game/elo.ts` | `eloFromAcpl` (the curve), `LOSS_CAP`, `MIN_MOVES`, `moveAccuracy`; moves are recorded in `game/useGame.ts` (`movesRef`) and shown in `components/DevPanel.tsx` |
 | Add a dev-panel control | `components/DevPanel.tsx` and `DevConfig` in `storage/progress.ts` | |
 | Change spoken audio | `components/PhrasePanel.tsx` | `speak` |
 

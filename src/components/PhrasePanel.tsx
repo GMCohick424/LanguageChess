@@ -204,7 +204,7 @@ export function FeedbackCard({
             <dt>Best move</dt>
             <dd>
               {bestMove}
-              {f.outcome === 'missed' && ' The green arrow shows it.'}
+              {f.outcome === 'missed' && ' The green arrow points to it for a moment.'}
             </dd>
           </>
         )}

@@ -29,9 +29,31 @@ export interface Settings {
   /** The schemes the light / dark switch flips between. They start neutral and follow what you pick. */
   lightTheme: Theme;
   darkTheme: Theme;
+  /** How much the interface moves: none, gentle fades, or livelier pops and slides. */
+  motion: Motion;
+  /** Seconds the green best-move arrow stays after a move: 0 = never shown, -1 = until the next move. */
+  arrowSeconds: number;
   /** The visitor has answered the "have you been here before?" question. */
   welcomed: boolean;
 }
+
+export type Motion = 'off' | 'subtle' | 'full';
+
+export const MOTION_OPTIONS: { value: Motion; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'subtle', label: 'Subtle' },
+  { value: 'full', label: 'Full' },
+];
+
+export const ARROW_OPTIONS: { value: string; label: string }[] = [
+  { value: '0', label: 'Off' },
+  { value: '4', label: '4 seconds' },
+  { value: '8', label: '8 seconds' },
+  { value: '-1', label: 'Until next move' },
+];
+
+/** Board piece slide time in milliseconds for each motion setting. */
+export const PIECE_MS: Record<Motion, number> = { off: 0, subtle: 180, full: 320 };
 
 /**
  * What the game leans on and what it teaches.
@@ -83,6 +105,8 @@ const SETTINGS_KEY = 'languagechess.settings.v1';
 
 export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMode: 'board', audio: true, theme: 'classic', study: 'balanced', showLevels: false, language: 'it',
   welcomed: false,
+  motion: 'subtle',
+  arrowSeconds: 4,
   lightTheme: 'slate',
   darkTheme: 'graphite',
 };

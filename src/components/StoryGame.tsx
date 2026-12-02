@@ -3,7 +3,7 @@ import { Chessboard } from 'react-chessboard';
 import { countSentences, joinPieces, storyTrees } from '../data/italian/story';
 import { moveLevel, type Label } from '../game/lesson';
 import { useStory, type BuiltSentence, type StoryFeedback, type StoryOption } from '../game/useStory';
-import type { Settings } from '../storage/progress';
+import { PIECE_MS, type Settings } from '../storage/progress';
 import { speak } from './PhrasePanel';
 import { OptionList } from './QuickModes';
 import { useNarrow } from './useNarrow';
@@ -265,7 +265,8 @@ export function StoryGame({ settings, onSettings, onHome }: Props) {
               boardOrientation: color === 'w' ? 'white' : 'black',
               allowDragging: g.phase === 'player',
               allowDrawingArrows: false,
-              animationDurationInMs: 200,
+              animationDurationInMs: PIECE_MS[settings.motion],
+              showAnimations: settings.motion !== 'off',
               darkSquareStyle: { backgroundColor: 'var(--sq-dark)' },
               lightSquareStyle: { backgroundColor: 'var(--sq-light)' },
               squareStyles,

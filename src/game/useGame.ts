@@ -4,6 +4,7 @@ import { LANGUAGES, wordKey, type Language } from '../data/languages';
 import type { Category, Word, WordInfo } from '../data/types';
 import { getEngine, type EngineLine } from '../engine/stockfish';
 import { isBookMove } from './book';
+import { estimateElo, type MoveRecord } from './elo';
 import { clarity, explainMove, isBrilliant, lineToSan } from './chessNotes';
 import {
   addMistake,
@@ -87,6 +88,7 @@ interface Snapshot {
   loss: Map<string, number>;
   feedback: Feedback | null;
   lastMove: { from: string; to: string } | null;
+  moves: MoveRecord[];
 }
 
 export interface GameResult {
@@ -201,6 +203,13 @@ export function useGame(
   feedbackRef.current = feedback;
   const lastMoveRef = useRef(lastMove);
   lastMoveRef.current = lastMove;
+  // Every move the player has made, as the engine judged it: the raw material for the rating estimate.
+  const movesRef = useRef<MoveRecord[]>([]);
+  const [moveRecords, setMoveRecords] = useState<MoveRecord[]>([]);
+  const setMoves = (m: MoveRecord[]) => {
+    movesRef.current = m;
+    setMoveRecords(m);
+  };
   const snapshot = (): Snapshot => ({
     fen: chessRef.current.fen(),
     lesson: lessonRef.current!,
@@ -208,6 +217,7 @@ export function useGame(
     loss: lossRef.current,
     feedback: feedbackRef.current,
     lastMove: lastMoveRef.current,
+    moves: movesRef.current,
   });
 
   const setPhase = (p: Phase) => {
@@ -366,6 +376,17 @@ export function useGame(
           pvRef.current.get(key),
         );
         const playedCand = candRef.current.get(key);
+        if (playedCand) {
+          const cost = lossRef.current.get(key)!;
+          setMoves([
+            ...movesRef.current,
+            {
+              bestScore: best.score,
+              playedScore: best.score - cost,
+              level: moveLevel(cost, { best: key === moveKey(best), book: playedCand.book, brilliant: playedCand.brilliant }),
+            },
+          ]);
+        }
         const wasPhrase = currentPhrase(lessonRef.current!);
         const wasIndex = lessonRef.current!.slots.length;
         const before = lessonRef.current!.slots.map((s) => (s.chosen ?? s.word).it);
@@ -450,6 +471,7 @@ export function useGame(
       const token = ++tokenRef.current; // cancels any search still running
       lessonRef.current = s.lesson;
       lossRef.current = s.loss;
+      setMoves(s.moves);
       setLessonState(s.lesson);
       setFeedback(s.feedback);
       setLastMove(s.lastMove);
@@ -504,6 +526,7 @@ export function useGame(
       pastRef.current = [];
       futureRef.current = [];
       syncHistory();
+      setMoves([]);
       const token = ++tokenRef.current;
       setFen(next.fen());
       setLastMove(null);
@@ -549,6 +572,8 @@ export function useGame(
     result,
     error,
     inCheck: chessRef.current.inCheck(),
+    /** Dev: a rough rating from the moves played so far this game. */
+    elo: estimateElo(moveRecords),
     playerMove,
     undo,
     redo,

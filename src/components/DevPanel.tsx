@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { Label } from '../game/lesson';
+import type { EloEstimate } from '../game/elo';
+import { LEVELS, type Label, type Level } from '../game/lesson';
 import { defaultDev, type DevConfig } from '../storage/progress';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   fen: string;
   showLevels: boolean;
   onShowLevels: (on: boolean) => void;
+  /** Rating estimate from this game's moves; null before the first move. */
+  elo: EloEstimate | null;
 }
 
 function Slider(props: {
@@ -69,6 +72,7 @@ export function DevPanel({
   fen,
   showLevels,
   onShowLevels,
+  elo,
 }: Props) {
   const [fenText, setFenText] = useState('');
   const [fenError, setFenError] = useState(false);
@@ -77,6 +81,41 @@ export function DevPanel({
   return (
     <details className="card dev-panel">
       <summary>Dev panel</summary>
+
+      <div className="dev-group">
+        <div className="eyebrow">Elo estimate (experimental)</div>
+        {elo ? (
+          <>
+            <div className="elo-line">
+              <span className="elo-value">{elo.elo}</span>
+              <span className="muted">
+                likely {elo.low}–{elo.high} · {elo.moves} {elo.moves === 1 ? 'move' : 'moves'}
+                {elo.provisional ? ' · provisional' : ''}
+              </span>
+            </div>
+            <dl className="rows">
+              <dt>Accuracy</dt>
+              <dd>{elo.accuracy.toFixed(1)}%</dd>
+              <dt>Average loss</dt>
+              <dd>{(elo.acpl / 100).toFixed(2)} pawns per move</dd>
+              <dt>Moves</dt>
+              <dd>
+                {(Object.keys(LEVELS) as Level[])
+                  .filter((l) => elo.levels[l])
+                  .map((l) => `${elo.levels[l]} ${LEVELS[l].name.toLowerCase()}`)
+                  .join(', ')}
+              </dd>
+            </dl>
+          </>
+        ) : (
+          <span className="muted">Play a move to start the estimate.</span>
+        )}
+        <span className="dev-help">
+          A rough guide only. It comes from how far each of your moves fell behind the engine's best, with one move
+          capped at five pawns. The words on the board help you find good moves, so it will read higher than your
+          real rating, and it means little before about eight moves.
+        </span>
+      </div>
 
       <div className="dev-group">
         <div className="eyebrow">Words on the board</div>

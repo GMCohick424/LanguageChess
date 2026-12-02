@@ -50,6 +50,10 @@ export function App() {
     document.documentElement.dataset.theme = settings.theme;
   }, [settings.theme]);
 
+  useEffect(() => {
+    document.documentElement.dataset.motion = settings.motion;
+  }, [settings.motion]);
+
   const updateSettings = (patch: Partial<Settings>) => {
     const next = { ...settings, ...patch };
     // Picking a scheme also makes it the one the light / dark switch returns to.
