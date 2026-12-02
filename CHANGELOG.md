@@ -3,6 +3,9 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.23.1
+- The accent buttons in typed questions follow the keyboard: they show and insert capital letters while Shift is held or Caps Lock is on.
+
 ## 0.23.0
 Classic chess now gives a reason to learn the words and makes you produce them.
 - **Claim the word.** A strong move no longer hands you the next word: it offers it, and you claim it by answering a question. Miss and the word stays open for your next strong move.

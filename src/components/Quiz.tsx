@@ -12,6 +12,9 @@ const ACCENTS: Record<string, string[]> = {
   de: ['ä', 'ö', 'ü', 'ß'],
 };
 
+/** Capital form of an accent button's letter. ß has no everyday capital, so it stays as it is. */
+const capital = (letter: string) => (letter === 'ß' ? letter : letter.toLocaleUpperCase());
+
 interface Props {
   q: Question;
   language: Language;
@@ -30,6 +33,24 @@ export function QuizCard({ q, language, eyebrow, onDone, after }: Props) {
   const [result, setResult] = useState<boolean | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const typing = q.rung === 'type' || q.rung === 'cloze';
+  // The accent buttons follow the keyboard: capitals while Shift is held or Caps Lock is on
+  // (and, as on a keyboard, Shift with Caps Lock gives lower case again).
+  const [upper, setUpper] = useState(false);
+  useEffect(() => {
+    if (!typing) return;
+    const sync = (e: KeyboardEvent | MouseEvent) => setUpper(e.shiftKey !== e.getModifierState('CapsLock'));
+    const clear = () => setUpper(false);
+    window.addEventListener('keydown', sync);
+    window.addEventListener('keyup', sync);
+    window.addEventListener('mousedown', sync);
+    window.addEventListener('blur', clear);
+    return () => {
+      window.removeEventListener('keydown', sync);
+      window.removeEventListener('keyup', sync);
+      window.removeEventListener('mousedown', sync);
+      window.removeEventListener('blur', clear);
+    };
+  }, [typing]);
   useEffect(() => {
     if (typing) input.current?.focus();
   }, [typing]);
@@ -108,12 +129,14 @@ export function QuizCard({ q, language, eyebrow, onDone, after }: Props) {
                   <button
                     type="button"
                     key={a}
-                    onClick={() => {
-                      setTyped((t) => t + a);
+                    onClick={(e) => {
+                      // Read the keys at the moment of the click, in case no key event came first.
+                      const caps = e.shiftKey !== e.getModifierState('CapsLock');
+                      setTyped((t) => t + (caps ? capital(a) : a));
                       input.current?.focus();
                     }}
                   >
-                    {a}
+                    {upper ? capital(a) : a}
                   </button>
                 ))}
               </div>
