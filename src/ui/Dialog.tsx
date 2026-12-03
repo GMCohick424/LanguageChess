@@ -106,7 +106,7 @@ export function Sheet({ open, onClose, label, tone = 'neutral', within = 'page',
         <motion.div
           className={cn(
             'lc z-[150] flex items-end justify-center !bg-scrim',
-            within === 'page' ? 'fixed inset-0' : 'absolute inset-0 rounded-[inherit] overflow-hidden',
+            within === 'page' ? 'fixed inset-0' : 'absolute inset-0 rounded-[inherit] overflow-hidden p-2 sm:p-3',
           )}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -121,12 +121,17 @@ export function Sheet({ open, onClose, label, tone = 'neutral', within = 'page',
             aria-modal="true"
             aria-label={label}
             className={cn(
-              'w-full max-w-xl max-h-full overflow-y-auto rounded-t-sheet border border-b-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2 outline-none',
+              'w-full max-w-xl max-h-full overflow-y-auto border p-5 shadow-2 outline-none',
+              // On the page it is a sheet joined to the bottom edge; over the board it is a
+              // card that floats clear of the board's edges, so nothing looks cut off.
+              within === 'page'
+                ? 'rounded-t-sheet border-b-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]'
+                : 'rounded-sheet',
               sheetTones[tone],
             )}
-            initial={{ y: '100%' }}
+            initial={{ y: within === 'page' ? '100%' : '115%' }}
             animate={{ y: 0 }}
-            exit={{ y: '100%' }}
+            exit={{ y: within === 'page' ? '100%' : '115%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 36 }}
           >
             {children}

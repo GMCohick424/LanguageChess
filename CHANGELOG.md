@@ -3,6 +3,9 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.5-alpha
+- **Result cards over the board no longer look cut off.** On a wide screen the card that opens over the board (puzzle solved, time trial result, game over, promotion, word questions and the sentence rebuild) used to be joined to the board's bottom edge with no bottom border, so it looked sliced off. It is now a card with all four corners rounded and a full border, sitting a little inside the board. On a phone it is still a sheet that rises from the bottom of the screen.
+
 ## 1.0.4-alpha
 Version numbers change shape here: the count that used to follow "alpha" is now the patch number, so 1.0.0-alpha.3 is followed by 1.0.4-alpha.
 - **Wrong order explained.** When a rebuilt sentence comes out in the wrong order, the words that are out of place turn red, the right order is shown, and any note about word order opens again, even if you have seen it before.
