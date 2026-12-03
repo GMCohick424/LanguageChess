@@ -16,6 +16,8 @@ Asked for by the owner during the revamp and deliberately postponed. Nothing bel
 4. **Teach the best sentences possible.** Prefer sentences that are natural and not confusing.
 5. **Explain the confusing ones, briefly.** Where a word means something different from its usual sense, is used slightly differently, or the word order differs from English, add a short note that is minimal but obvious.
 
+6. **Grammar notes** (started in 1.0.0-alpha.3): `src/content/italian/points.ts` has twelve notes on how Italian differs from English, shown once in the rebuild popup and then folded. They were written from general knowledge and still need checking against a grammar reference. Spanish, French and German need their own (`points` on the language in `src/content/languages.ts`). New sentences should get a note wherever a word, usage or word order would surprise an English speaker.
+
 Where it goes: `src/content/<language>/`. How to add content: `docs/content-guide.md`.
 
 ## Left over from the revamp
@@ -27,7 +29,7 @@ Where it goes: `src/content/<language>/`. How to add content: `docs/content-guid
 
 ## Ideas
 
-_(nothing yet)_
+- **Conversation mode** (owner, 2 December 2026). The player has a conversation with an AI in the language they are learning. How well they speak decides how good their chess moves are, and the moves are made for them. Not serious chess: a fun and, hopefully, useful way to practise speaking, with feedback that is easy to understand (a good reply plays a strong move, a weak one a blunder). Not started. Things to settle first: it needs an AI service, and so a backend or a key the player supplies, which the app does not have today (it is a static site with no server); typed, spoken, or both; how a reply is scored (grammar, vocabulary, staying on topic) and how that maps to move quality; what it costs per conversation.
 
 ## Decisions
 

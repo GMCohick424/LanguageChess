@@ -85,3 +85,16 @@ export function phrase(
   }
   return result;
 }
+
+/** Something about the language that surprises an English speaker, tied to the sentences that show it. */
+export interface GrammarPoint {
+  id: string;
+  /** A few words, shown as the heading and on the folded chip. */
+  title: string;
+  /** The words in the language that show it. */
+  example: string;
+  /** One or two short sentences, with the literal English in quotes. */
+  body: string;
+  /** Whether a sentence shows this point. Gets the sentence's words in lower case. */
+  test: (words: string[]) => boolean;
+}

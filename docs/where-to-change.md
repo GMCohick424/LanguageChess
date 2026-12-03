@@ -10,6 +10,7 @@ Find the feature in the left column; the right columns say which file to open an
 | Add a whole new subject | `content/italian/more.ts` | Copy a `Category` block and add it to `moreCategories` |
 | Add or edit a grammar/tense subject or its memory tip | `content/italian/grammar.ts` | The `tip` field and the `phrases` list of each category |
 | Make a slot open-ended (several right words) | `content/italian/more.ts` | The last argument of `phrase(...)`: `{ slotIndex: [[italian, english], …] }`, or `openPatches` for phrases defined in `index.ts`. The English must contain `___` |
+| Add or edit a note on how Italian differs from English | `content/italian/points.ts` | `italianPoints`: `title`, `example`, `body`, and `test` (which sentences show it). Shown by `features/game/GrammarNotes.tsx`; what has been seen is in `storage/points.ts` |
 | Change close words or opposites | `content/italian/lexicon.ts` | `syn` and `ant` per word. A close word counts as a right answer, so it must fit the sentence |
 | Change wrong verb forms used as near-misses | `content/italian/grammar.ts` | `grammarLexicon`; keys like `"pp-1:ho"` apply to one phrase |
 | Change a word's part of speech or features | `content/italian/wordinfo.ts` | The `raw` map; every phrase word must have an entry (a test enforces it) |

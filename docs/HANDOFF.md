@@ -1,13 +1,13 @@
 # Handoff — where things stand
 
-Updated 2 December 2026, at version **1.0.0-alpha.2** (on disk only). Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
+Updated 2 December 2026, at version **1.0.0-alpha.3**. Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
 
 ## State
 
-- **Live site:** https://gmcohick424.github.io/LanguageChess/ — still serving **0.25.2** (commit `752d472`).
-- **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess` holds the **1.0 revamp, uncommitted**, on top of 0.25.2. The owner asked for no git actions at all during the revamp: nothing is staged, committed or pushed. Committing and releasing is their call.
-- **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml` — so the first push of the revamp publishes it.
-- Run with `npm start`. Tests: `npm test` (111 passing). Build: `npm run build`.
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.0-alpha.2** (commit `3816827`, pushed 2 December 2026 at the owner's request).
+- **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. 1.0.0-alpha.3 (word-for-word line and grammar notes) is on disk and not yet committed.
+- **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
+- Run with `npm start`. Tests: `npm test` (117 passing). Build: `npm run build`.
 
 ## The 1.0 revamp (alpha.1 and alpha.2)
 

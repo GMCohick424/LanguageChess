@@ -2,7 +2,8 @@ import { categories as italianCategories, lexicon as italianLexicon, wordInfo as
 import { frenchCategories, frenchLexicon } from './french';
 import { germanCategories, germanLexicon } from './german';
 import { spanishCategories, spanishLexicon } from './spanish';
-import type { Category, Lexicon, WordInfo } from './types';
+import { italianPoints } from './italian/points';
+import type { Category, GrammarPoint, Lexicon, Phrase, WordInfo } from './types';
 
 export type LanguageId = 'it' | 'es' | 'fr' | 'de';
 
@@ -23,6 +24,8 @@ export interface Language {
   lexicon: Lexicon;
   /** Part of speech and features, where they have been written. */
   wordInfo: (phraseId: string, word: string) => WordInfo | undefined;
+  /** Notes on what differs from English, where they have been written. */
+  points?: GrammarPoint[];
   /** Dictionary page for a word. */
   lookupUrl: (word: string) => string;
   /** Free build, time trial and daily puzzle exist for this language. */
@@ -43,6 +46,7 @@ export const LANGUAGES: Language[] = [
     categories: italianCategories,
     lexicon: italianLexicon,
     wordInfo: italianWordInfo,
+    points: italianPoints,
     lookupUrl: (w) => `https://www.wordreference.com/iten/${head(w)}`,
     sentenceModes: true,
   },
@@ -102,3 +106,12 @@ export function languageOf(categoryId: string): Language {
  * progress still counts; other languages are prefixed so "la" in Spanish and "la" in French differ.
  */
 export const wordKey = (language: LanguageId, word: string) => (language === 'it' ? word : `${language}:${word}`);
+
+/** The notes a sentence shows, most specific first. */
+export function pointsFor(language: Language, phrase: Phrase): GrammarPoint[] {
+  const words = phrase.words.map((w) => w.it.toLowerCase().replace(/[.,!?;:]/g, ''));
+  return (language.points ?? []).filter((p) => p.test(words));
+}
+
+/** The sentence one word at a time, in English: "I have · lost · the · my · passport". */
+export const wordForWord = (phrase: Phrase) => phrase.words.map((w) => w.en);

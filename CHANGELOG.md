@@ -3,6 +3,14 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.0-alpha.3
+- **Word for word.** After you check a rebuilt sentence, the popup shows it one word at a time in English ("I have · lost · the · my · passport"). It appears with the answer, not before, because it would give the order away.
+- **Grammar notes.** Under that line, a short note on anything in the sentence that works differently from English: "the my" (il mio), the two-word past (ho perso), having hunger or years, "it pleases me" (mi piace), the polite "you", and more — twelve for Italian so far. A note opens by itself the first time you meet it (two at most per sentence), marked New; after that it stays folded until you tap it.
+- The same line and notes are on each finished phrase in the Phrases tab and the summary.
+- **Progress** has a new section, "How Italian differs from English", listing the notes you have met.
+- Dev: the sandbox has a sample of the rebuild popup, with a link to forget which notes were seen.
+- The notes are written from general knowledge of Italian grammar and are not yet checked against a grammar reference. Spanish, French and German have none yet.
+
 ## 1.0.0-alpha.2
 The rest of the 1.0 revamp: every screen is now in the new design and the old stylesheet is gone. Not released; the live site stays on 0.25.2.
 - **Summary rebuilt.** Result headline, three tiles that count up, the recall check as a card with a progress bar, the phrases you built, and words to review.

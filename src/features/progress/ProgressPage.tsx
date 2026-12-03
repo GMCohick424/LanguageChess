@@ -3,6 +3,7 @@ import type { Language } from '../../content/languages';
 import { dailyStreak, loadDaily, loadTrialBest } from '../modes/daily';
 import { dueCount } from '../review/review';
 import { loadMistakes } from '../../storage/mistakes';
+import { loadSeenPoints } from '../../storage/points';
 import { loadProgress } from '../../storage/progress';
 import { Card, Eyebrow, ProgressBar, ProgressRing, Stat } from '../../ui';
 
@@ -15,6 +16,9 @@ export function ProgressPage({ language, onPlay }: { language: Language; onPlay:
   const total = new Set(language.categories.flatMap((c) => c.phrases.flatMap((p) => p.words.map((w) => w.it)))).size;
   const mistakes = loadMistakes().filter((m) => m.language === language.id).length;
   const best = Object.entries(loadTrialBest());
+  const points = language.points ?? [];
+  const seen = loadSeenPoints();
+  const met = points.filter((p) => seen.includes(p.id));
 
   return (
     <div className="mx-auto max-w-5xl px-4 md:px-8 py-6 md:py-10 flex flex-col gap-6">
@@ -63,6 +67,34 @@ export function ProgressPage({ language, onPlay }: { language: Language; onPlay:
           })}
         </div>
       </section>
+
+      {points.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-bold">How {language.name} differs from English</h2>
+            <span className="text-sm text-muted">
+              {met.length} of {points.length} met
+            </span>
+          </div>
+          {met.length === 0 ? (
+            <Card className="text-sm text-muted border-dashed">
+              Notes appear here as you meet them: finish a sentence in Classic chess and the popup explains anything in
+              it that works differently from English.
+            </Card>
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {met.map((p) => (
+                <Card key={p.id} className="!p-4 text-sm">
+                  <div>
+                    <em className="font-semibold">{p.example}</em> <span className="text-muted">— {p.title}</span>
+                  </div>
+                  <p className="text-ink-2 mt-1">{p.body}</p>
+                </Card>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {best.length > 0 && (
         <section className="flex flex-col gap-3">

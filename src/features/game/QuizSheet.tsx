@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import type { Language } from '../../content/languages';
 import type { Phrase } from '../../content/types';
 import { Button, Eyebrow, Sheet, cn } from '../../ui';
+import { GrammarNotes } from './GrammarNotes';
 import { shuffle } from './lesson';
 import { normalize, typedRight, type Question } from './quiz';
 
@@ -227,6 +228,7 @@ export function QuizBody({ q, language, eyebrow, reward, after, onResult, onDone
 
 interface RebuildProps {
   phrase: Phrase;
+  language: Language;
   eyebrow: string;
   reward?: number;
   onResult?: (right: boolean) => void;
@@ -237,7 +239,7 @@ const tile =
   'h-10 px-3 rounded-control border border-line-strong bg-raised font-semibold cursor-pointer hover:bg-hover active:scale-95 transition-[background-color,transform] duration-(--t-fast) disabled:cursor-default';
 
 /** Put a finished sentence back together from its shuffled words. */
-export function RebuildBody({ phrase, eyebrow, reward, onResult, onDone }: RebuildProps) {
+export function RebuildBody({ phrase, language, eyebrow, reward, onResult, onDone }: RebuildProps) {
   const [tiles] = useState(() => {
     const ids = phrase.words.map((_, i) => i);
     let order = shuffle(ids);
@@ -304,9 +306,13 @@ export function RebuildBody({ phrase, eyebrow, reward, onResult, onDone }: Rebui
           Check
         </Button>
       ) : (
-        <Result right={result} reward={reward} onContinue={() => onDone(result)}>
-          <Foreign>{phrase.it}</Foreign>
-        </Result>
+        <>
+          {/* Shown with the answer, not before: the word-for-word line would give the order away. */}
+          <GrammarNotes phrase={phrase} language={language} reveal />
+          <Result right={result} reward={reward} onContinue={() => onDone(result)}>
+            <Foreign>{phrase.it}</Foreign>
+          </Result>
+        </>
       )}
     </div>
   );

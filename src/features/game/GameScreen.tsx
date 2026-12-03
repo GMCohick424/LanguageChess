@@ -134,6 +134,7 @@ export function GameScreen({
       return {
         kind: 'rebuild',
         phrase: pending.phrase,
+        language,
         eyebrow: `Sentence complete · rebuild it from memory for ${REBUILD_REWARD} tokens`,
         reward: REBUILD_REWARD,
         onDone: (right) => {

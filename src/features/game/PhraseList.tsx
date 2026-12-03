@@ -2,6 +2,7 @@ import { ChevronDown, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Language } from '../../content/languages';
 import { Button, Chip, cn } from '../../ui';
+import { GrammarNotes } from './GrammarNotes';
 import { builtSentence, type CompletedPhrase } from './lesson';
 import { DictionaryLink } from './MoveCard';
 import { speak } from './speech';
@@ -43,6 +44,7 @@ export function PhraseItem({ done, startOpen, language }: { done: CompletedPhras
             })}
           </div>
           {done.phrase.note && <p className="text-sm text-ink-2 border-l-2 border-accent pl-3">{done.phrase.note}</p>}
+          <GrammarNotes phrase={done.phrase} language={language} />
           <div className="flex items-center justify-between gap-2">
             <Button size="sm" variant="ghost" icon={<Volume2 size={15} />} onClick={() => speak(built.it, language.speech)}>
               Hear it

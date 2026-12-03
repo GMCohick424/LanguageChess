@@ -9,6 +9,8 @@ import { moveKey, toCandidate, type Candidate } from '../../chess/session';
 import { ALL_MOVES } from '../game/useGame';
 import { Button, Card, Chip, Eyebrow, cn } from '../../ui';
 import { LevelChip } from '../game/MoveCard';
+import { RebuildBody } from '../game/QuizSheet';
+import { resetSeenPoints } from '../../storage/points';
 import { SentenceStrip } from '../game/SentenceStrip';
 import { DevSlider, KIND_NAME, KIND_TEXT, devInput, devTable } from './bits';
 
@@ -50,6 +52,7 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rebuildRun, setRebuildRun] = useState(0);
 
   const phrases = language.categories.flatMap((c) => c.phrases);
   const phrase = phrases[phraseIndex % phrases.length];
@@ -240,6 +243,34 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
           <Button variant="primary" onClick={() => onPlayPosition(POSITIONS[5].fen)}>
             Open the promotion position
           </Button>
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <Eyebrow>Rebuild popup and grammar notes</Eyebrow>
+        <p className="text-sm text-muted">
+          The sentence rebuild as it appears in Classic chess, for the phrase picked above. Check an answer to see the
+          word-for-word line and the notes. Notes open by themselves only the first time;{' '}
+          <button
+            type="button"
+            className="underline cursor-pointer"
+            onClick={() => {
+              resetSeenPoints();
+              setRebuildRun(rebuildRun + 1);
+            }}
+          >
+            forget which were seen
+          </button>
+          .
+        </p>
+        <div className="max-w-xl rounded-card border border-line bg-bg p-4">
+          <RebuildBody
+            key={`${phrase.id}-${rebuildRun}`}
+            phrase={phrase}
+            language={language}
+            eyebrow="Sample"
+            onDone={() => setRebuildRun(rebuildRun + 1)}
+          />
         </div>
       </Card>
 
