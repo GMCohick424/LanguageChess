@@ -3,6 +3,9 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.6-alpha
+- **Send feedback.** A "Send feedback" button in the sidebar (and at the top on a phone) is there for everyone, not only in dev mode. Write a note and it opens a new issue on the project's GitHub page with the text, the version and the screen filled in. It needs a GitHub account and what is sent is public; the pop-up says so. Feedback issues are titled `[feedback]…`, apart from the owner's `[suggestion]` dev notes.
+
 ## 1.0.5-alpha
 - **Result cards over the board no longer look cut off.** On a wide screen the card that opens over the board (puzzle solved, time trial result, game over, promotion, word questions and the sentence rebuild) used to be joined to the board's bottom edge with no bottom border, so it looked sliced off. It is now a card with all four corners rounded and a full border, sitting a little inside the board. On a phone it is still a sheet that rises from the bottom of the screen.
 

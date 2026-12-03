@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Shell } from './Shell';
 import { formatRoute, parseRoute, type Route, type RouteName } from './routes';
 import { DevNotes } from '../features/dev/DevNotes';
+import { Feedback } from '../features/dev/Feedback';
 import { GameScreen, type GameSummaryData } from '../features/game/GameScreen';
 import { HomePage } from '../features/home/HomePage';
 import { DailyPuzzle } from '../features/modes/DailyPuzzle';
@@ -63,6 +64,7 @@ export function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [systemDark, setSystemDark] = useState(prefersDark);
   const language = getLanguage(settings.language);
   const dark = settings.mode === 'system' ? systemDark : settings.mode === 'dark';
@@ -179,6 +181,7 @@ export function App() {
           due={dueCount(language, loadProgress())}
           dev={devOn}
           onNotes={() => setNotesOpen(true)}
+          onFeedback={() => setFeedbackOpen(true)}
         >
           {route.name === 'progress' && <ProgressPage language={language} onPlay={(id) => go({ name: 'game', categoryId: id })} />}
           {route.name === 'review' && (
@@ -254,6 +257,13 @@ export function App() {
               screen={route.name === 'game' ? `game: ${gameCategory?.name ?? route.categoryId}` : route.name}
               context={`${language.name} · ${settings.playStyle} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
               onClose={() => setNotesOpen(false)}
+            />
+        )}
+        {feedbackOpen && (
+            <Feedback
+              screen={route.name === 'game' ? `game: ${gameCategory?.name ?? route.categoryId}` : route.name}
+              context={`${language.name} · ${settings.playStyle} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
+              onClose={() => setFeedbackOpen(false)}
             />
         )}
       </ToastProvider>

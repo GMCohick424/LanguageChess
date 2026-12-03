@@ -3,6 +3,7 @@
 The one place for work that is planned but not started, and for ideas worth keeping.
 Add to the top of a section; move an item to `CHANGELOG.md` when it is done.
 Dev notes written inside the app still arrive as GitHub issues titled `[suggestion]…`; copy anything worth keeping here.
+Feedback from testers (the "Send feedback" button, 1.0.6-alpha) arrives the same way, titled `[feedback]…`.
 
 ## Next up
 

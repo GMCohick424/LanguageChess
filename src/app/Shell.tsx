@@ -1,4 +1,5 @@
-import { ArrowLeft, FlaskConical, Monitor, Moon, Puzzle, Repeat, Settings as Gear, StickyNote, Sun, Swords, Timer, TrendingUp } from 'lucide-react';
+import { ArrowLeft, FlaskConical, Monitor, Moon, Puzzle, Repeat, Settings as Gear, StickyNote,
+  MessageSquare, Sun, Swords, Timer, TrendingUp } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { LANGUAGES, type Language } from '../content/languages';
@@ -37,6 +38,7 @@ interface Props {
   /** Dev mode: shows the sandbox, notes and the version. */
   dev: boolean;
   onNotes: () => void;
+  onFeedback: () => void;
   children: ReactNode;
 }
 
@@ -73,7 +75,7 @@ function LanguageSelect({ language, onLanguage, className }: { language: Languag
 }
 
 /** The frame around every screen: a sidebar on wide windows, a header and tab bar on phones. */
-export function Shell({ route, onNavigate, language, onLanguage, mode, onMode, onSettings, due, dev, onNotes, children }: Props) {
+export function Shell({ route, onNavigate, language, onLanguage, mode, onMode, onSettings, due, dev, onNotes, onFeedback, children }: Props) {
   const active = navFor(route);
   if (isFullScreen(route)) return <div className="lc min-h-dvh">{children}</div>;
   const immersive = isImmersive(route);
@@ -141,6 +143,9 @@ export function Shell({ route, onNavigate, language, onLanguage, mode, onMode, o
               <span className="max-xl:hidden px-3 pt-1"><Chip tone="dev">v{__APP_VERSION__} · dev</Chip></span>
             </div>
           )}
+          <button type="button" onClick={onFeedback} title="Send feedback" className="flex items-center gap-3 h-9 px-3 rounded-control text-sm font-semibold text-muted cursor-pointer hover:bg-hover hover:text-ink transition-colors duration-(--t-fast) max-xl:justify-center max-xl:px-0">
+            <MessageSquare size={18} /> <span className="max-xl:hidden">Send feedback</span>
+          </button>
           <LanguageSelect language={language} onLanguage={onLanguage} className="w-full max-xl:hidden" />
           <div className="flex gap-1 max-xl:flex-col max-xl:items-center">
             <button type="button" onClick={onSettings} title="Settings" className="flex-1 flex items-center gap-3 h-10 px-3 rounded-control text-sm font-semibold text-ink-2 cursor-pointer hover:bg-hover hover:text-ink transition-colors duration-(--t-fast) max-xl:flex-none max-xl:size-10 max-xl:justify-center max-xl:px-0">
@@ -168,6 +173,9 @@ export function Shell({ route, onNavigate, language, onLanguage, mode, onMode, o
               <StickyNote size={18} />
             </IconButton>
           )}
+          <IconButton label="Send feedback" onClick={onFeedback}>
+            <MessageSquare size={18} />
+          </IconButton>
           {!immersive && <LanguageSelect language={language} onLanguage={onLanguage} className="min-w-0 max-w-36" />}
           <IconButton label="Settings" onClick={onSettings}>
             <Gear size={18} />

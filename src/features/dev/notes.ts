@@ -83,3 +83,15 @@ export function devEnabled(search: string, local: boolean): boolean {
     return local || flag === '1';
   }
 }
+
+/** Feedback from testers is filed the same way, under its own prefix: gh issue list --search "[feedback]". */
+export const FEEDBACK_PREFIX = '[feedback]';
+
+/** GitHub's "new issue" page with one piece of feedback filled in, or null when it is too long for a link. */
+export function feedbackUrl(text: string, where: { screen: string; version: string; context: string }): string | null {
+  const clean = text.trim();
+  const title = `${FEEDBACK_PREFIX} ${clean.split('\n')[0].slice(0, 60)}`;
+  const body = `${clean}\n\n_v${where.version} · ${where.screen} · ${where.context}_`;
+  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  return url.length > MAX_URL ? null : url;
+}
