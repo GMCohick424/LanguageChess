@@ -1,7 +1,7 @@
 {
   "name": "language-chess",
   "private": true,
-  "version": "1.0.6-alpha",
+  "version": "1.0.7-alpha",
   "type": "module",
   "scripts": {
     "prestart": "[ -d node_modules ] || npm install",

@@ -66,6 +66,14 @@ export function SettingsList({ settings, onSettings }: Props) {
             onChange={(quizPenalty) => onSettings({ quizPenalty })}
           />
         </Row>
+        <Row
+          label="Practice question after a weak move"
+          help="In Classic chess. A weak move earns no word, so you get a question about a word from earlier instead. Nothing is won or lost."
+        >
+          <Switch checked={settings.practiceOnWeak} onChange={(practiceOnWeak) => onSettings({ practiceOnWeak })}>
+            <span className="sr-only">Practice question after a weak move</span>
+          </Switch>
+        </Row>
         <Row label="Show words" help="In Word hunt. The list is easier to read on a phone.">
           <Segmented<'board' | 'list'>
             label="Show words"

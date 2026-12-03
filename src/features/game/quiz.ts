@@ -126,3 +126,29 @@ function build(input: QuestionInput, rng: Rng): Question {
   const options = shuffle([meaning, ...wrong], rng);
   return { rung: 'meaning', word, options, answer: options.indexOf(meaning) };
 }
+
+export interface PracticePick {
+  word: Word;
+  phraseId: string;
+  /** Not a word the player has had before: the one their sentence is waiting for. */
+  fresh: boolean;
+}
+
+/**
+ * The word to practise after a weak move, when there is no word to claim. A word claimed earlier
+ * in this game comes first, then any word of the subject the player has answered before; with
+ * neither, the word the sentence is waiting for, as a first look at it.
+ */
+export function practiceWord(
+  claimed: readonly { word: Word; phraseId: string }[],
+  phrases: readonly Phrase[],
+  known: (it: string) => boolean,
+  next: { word: Word; phraseId: string } | null,
+  rng: Rng = Math.random,
+): PracticePick | null {
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(rng() * list.length)];
+  if (claimed.length > 0) return { ...pick(claimed), fresh: false };
+  const seen = phrases.flatMap((p) => p.words.filter((w) => known(w.it)).map((word) => ({ word, phraseId: p.id })));
+  if (seen.length > 0) return { ...pick(seen), fresh: false };
+  return next ? { ...next, fresh: true } : null;
+}

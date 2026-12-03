@@ -3,6 +3,9 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.7-alpha
+- **A practice question after a weak move.** In Classic chess a weak move (an inaccuracy, mistake or blunder) earns no word, so it used to leave nothing to do. Now it brings up a question about a word from earlier: one you claimed in this game, or failing that one you have answered before in this subject. With neither (the first moves of a first game) it is a first look at the word your sentence is waiting for. It is practice only: no token is won or lost and the sentence does not change, but the answer counts towards how well you know the word (except for a first look). It can be turned off in Settings, under Play.
+
 ## 1.0.6-alpha
 - **Send feedback.** A "Send feedback" button in the sidebar (and at the top on a phone) is there for everyone, not only in dev mode. Write a note and it opens a new issue on the project's GitHub page with the text, the version and the screen filled in. It needs a GitHub account and what is sent is public; the pop-up says so. Feedback issues are titled `[feedback]…`, apart from the owner's `[suggestion]` dev notes.
 

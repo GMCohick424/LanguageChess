@@ -9,17 +9,17 @@ import { getEngine } from '../../chess/stockfish';
 import { LANGUAGES, expressionOf, wordKey, type Language } from '../../content/languages';
 import type { Category, Phrase, Word } from '../../content/types';
 import { defaultDev, loadDev, saveDev, type DevConfig } from '../../storage/devConfig';
-import { loadProgress } from '../../storage/progress';
+import { loadProgress, recordWord } from '../../storage/progress';
 import { ARROW_OPTIONS, MOTION_OPTIONS, PIECE_MS, type Motion, type Settings } from '../../storage/settings';
 import { Button, Card, Chip, Eyebrow, Segmented, Sheet, Switch, Tabs, cn } from '../../ui';
 import { useNarrow } from '../../ui/useNarrow';
 import { DevPanel } from '../dev/DevPanel';
-import { builtSentence, currentPhrase, lookup, type CompletedPhrase, type Slot } from './lesson';
+import { builtSentence, currentPhrase, lookup, type CompletedPhrase, type Level, type Slot } from './lesson';
 import { LevelChip, MoveCard } from './MoveCard';
 import { PhraseList } from './PhraseList';
 import { PlayerStrip } from './PlayerStrip';
 import { QuizSheet, type QuizModal } from './QuizSheet';
-import { makeQuestion, rungFor } from './quiz';
+import { makeQuestion, practiceWord, rungFor } from './quiz';
 import { SentenceStrip, lessonBanner } from './SentenceStrip';
 import { speak } from './speech';
 import { TokenBar } from './TokenBar';
@@ -63,7 +63,13 @@ const PROMOTION_PIECES = [
   { piece: 'n', label: 'Knight' },
 ];
 
-type Pending = { kind: 'claim'; word: Word; phraseId: string } | { kind: 'rebuild'; phrase: Phrase };
+const WEAK: Level[] = ['inaccuracy', 'mistake', 'blunder'];
+
+type Pending =
+  | { kind: 'claim'; word: Word; phraseId: string }
+  | { kind: 'rebuild'; phrase: Phrase }
+  // A weak move with no word to claim: a question about a word from earlier, for practice only.
+  | { kind: 'practice'; word: Word; phraseId: string; fresh: boolean; n: number };
 
 function OptionRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -114,6 +120,29 @@ export function GameScreen({
     if (g.claim) setPending({ kind: 'claim', ...g.claim });
   }, [g.claim]);
 
+  // Classic play: a weak move earns no word, so it gets a practice question instead. Each move's
+  // feedback is handled once, so taking a move back does not ask again.
+  const practised = useRef(new WeakSet<object>());
+  const practiceCount = useRef(0);
+  useEffect(() => {
+    const f = g.feedback;
+    if (!classic || !settings.practiceOnWeak || !f?.classic || f.classic.key || f.classic.claim !== 'none') return;
+    if (f.playedLevel !== null && !WEAK.includes(f.playedLevel)) return;
+    if (practised.current.has(f)) return;
+    practised.current.add(f);
+    const known = loadProgress().words;
+    // A weak move leaves the sentence as it was, so the phrase in play is still the one it was about.
+    const current = currentPhrase(g.lesson);
+    const pick = practiceWord(
+      claimed.current,
+      category.phrases,
+      (it) => (known[wordKey(language.id, it)]?.correct ?? 0) > 0,
+      { word: f.target, phraseId: current.id },
+    );
+    if (pick) setPending((p) => p ?? { kind: 'practice', ...pick, n: ++practiceCount.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.feedback]);
+
   const settleClaim = (right: boolean) => {
     const offered = g.claim;
     if (right) {
@@ -143,6 +172,7 @@ export function GameScreen({
         },
       };
     const { word, phraseId } = pending;
+    const practice = pending.kind === 'practice' ? pending : null;
     const stat = loadProgress().words[wordKey(language.id, word.it)];
     const entry = lookup(language.lexicon, phraseId, word.it);
     return {
@@ -157,11 +187,25 @@ export function GameScreen({
         expression: expressionOf(language, category.phrases.find((p) => p.id === phraseId), word.it),
       }),
       language,
-      eyebrow: 'Strong move · claim your word',
-      reward: 1,
-      onDone: () => {},
+      eyebrow: practice
+        ? practice.fresh
+          ? 'Weak move · a first look at the word you are after'
+          : 'Weak move · practise a word you know'
+        : 'Strong move · claim your word',
+      reward: practice ? undefined : 1,
+      onDone: practice
+        ? (right) => {
+            // A first look at a word does not count towards knowing it.
+            if (!practice.fresh) recordWord(wordKey(language.id, word.it), right);
+            setPending(null);
+          }
+        : () => {},
       after: (right) =>
-        right
+        practice
+          ? practice.fresh
+            ? 'Just practice. Play a strong move to claim it.'
+            : 'Just practice: nothing won or lost.'
+          : right
           ? 'It joins your sentence.'
           : `The word stays open for your next strong move.${
               settings.quizPenalty === 'token'
@@ -174,8 +218,15 @@ export function GameScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending]);
   // settleClaim reads the latest game state, so it is attached fresh on each render.
-  const liveModal: QuizModal | null = modal && modal.kind === 'claim' ? { ...modal, onDone: settleClaim } : modal;
-  const modalId = pending ? (pending.kind === 'claim' ? `claim-${pending.word.it}-${g.fen}` : `rebuild-${pending.phrase.id}`) : '';
+  const liveModal: QuizModal | null =
+    modal && modal.kind === 'claim' && pending?.kind === 'claim' ? { ...modal, onDone: settleClaim } : modal;
+  const modalId = !pending
+    ? ''
+    : pending.kind === 'claim'
+      ? `claim-${pending.word.it}-${g.fen}`
+      : pending.kind === 'practice'
+        ? `practice-${pending.n}`
+        : `rebuild-${pending.phrase.id}`;
 
   const spend = (cost: number, then: () => void) => {
     if (tokens < cost) return;

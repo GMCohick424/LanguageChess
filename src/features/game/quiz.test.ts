@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { phrase, type Word } from '../../content/types';
 import { seededRng } from '../modes/daily';
-import { makeQuestion, normalize, rungFor, typedRight } from './quiz';
+import { makeQuestion, normalize, practiceWord, rungFor, typedRight } from './quiz';
 
 const w = (it: string, en: string): Word => ({ it, en });
 const pool = [w('ciao', 'hello'), w('grazie', 'thanks'), w('treno', 'train'), w('acqua', 'water'), w('pane', 'bread')];
@@ -77,5 +77,24 @@ describe('questions about expressions', () => {
     expect(typedRight(q, 'piace')).toBe(true);
     expect(typedRight(q, 'Mi piace')).toBe(true);
     expect(typedRight(q, 'mi')).toBe(false);
+  });
+});
+
+describe('practiceWord', () => {
+  const phrases = [
+    { id: 'p1', en: 'Hello, thanks.', it: 'Ciao, grazie.', note: '', words: [pool[0], pool[1]] },
+    { id: 'p2', en: 'The train.', it: 'Treno.', note: '', words: [pool[2]] },
+  ];
+  const next = { word: pool[2], phraseId: 'p2' };
+
+  it('prefers a word claimed earlier in the game', () => {
+    const got = practiceWord([{ word: pool[1], phraseId: 'p1' }], phrases, () => true, next, rng(1));
+    expect(got).toEqual({ word: pool[1], phraseId: 'p1', fresh: false });
+  });
+
+  it('falls back to a word answered before, then to the word the sentence is waiting for', () => {
+    expect(practiceWord([], phrases, (it) => it === 'ciao', next, rng(1))).toEqual({ word: pool[0], phraseId: 'p1', fresh: false });
+    expect(practiceWord([], phrases, () => false, next, rng(1))).toEqual({ ...next, fresh: true });
+    expect(practiceWord([], phrases, () => false, null, rng(1))).toBeNull();
   });
 });

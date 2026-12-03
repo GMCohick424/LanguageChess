@@ -20,6 +20,8 @@ export interface Settings {
   playStyle: PlayStyle;
   /** Classic play: what a wrong answer to a word question costs. */
   quizPenalty: QuizPenalty;
+  /** Classic play: a weak move, which earns no word, is followed by a practice question. */
+  practiceOnWeak: boolean;
   /** Light or dark, or whatever the device is set to. */
   mode: Mode;
   /** How much the interface moves: none, gentle fades, or livelier pops and slides. */
@@ -92,6 +94,7 @@ export const defaultSettings: Settings = { color: 'w', strength: 'easy', labelMo
   mode: 'dark',
   botElo: 800,
   quizPenalty: 'off',
+  practiceOnWeak: true,
   arrowSeconds: 4,
 };
 
