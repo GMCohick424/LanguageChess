@@ -35,4 +35,5 @@ Where it goes: `src/content/<language>/`. How to add content: `docs/content-guid
 ## Decisions
 
 - **1.0 revamp:** dark first with a light option; one accent colour; Classic chess is the default way to play; colour schemes, study modes and the free sentence builder were removed.
+- **Accent colour** (owner, 3 December 2026): violet, not gold. The accent should be a colour used nowhere else, so the meaning colours (green, red, blue, amber) stand out.
 - **Versioning** (owner, 2 December 2026): `1.0.N-alpha`, where N goes up by one for each round of work. No number after "alpha". The earlier `1.0.0-alpha.1` to `.3` count as patches 1 to 3.

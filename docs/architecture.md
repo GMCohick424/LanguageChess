@@ -105,7 +105,7 @@ Every screen has an address in the hash (`#/play`, `#/game/travel`, `#/review`, 
 ## Look and feel
 
 - `styles/tokens.css` defines `--c-*` colours for dark (`:root`) and light (`:root[data-mode='light']`), plus shadows and three timings. `styles/index.css` maps them to Tailwind names (`bg-surface`, `text-muted`, `border-line`, `text-accent`…). Components use only those names, so a colour is changed in one place.
-- One accent (gold). Fixed meanings: green right, red wrong, blue hint, amber dev.
+- One accent (violet, chosen to stay clear of the meaning colours). Fixed meanings: green right, red wrong, blue hint, amber dev.
 - `html[data-mode]` is set from the Appearance setting (System / Light / Dark); `html[data-motion]` from the Animations setting. Off zeroes every transition and animation; `MotionConfig` in `App.tsx` does the same for `motion` components and honours the device's reduced-motion setting.
 - Layout switches at Tailwind's `lg` (1024px): sidebar and side-by-side game above it, header, tab bar and stacked game below.
 

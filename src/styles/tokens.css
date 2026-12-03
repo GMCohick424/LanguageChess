@@ -19,11 +19,12 @@
   --c-muted: #8b93a3;
   --c-faint: #5d6575;
 
-  /* Accent: warm gold */
-  --c-accent: #e8b84a;
-  --c-accent-hover: #f2c868;
-  --c-accent-ink: #1a1405;
-  --c-accent-soft: rgba(232, 184, 74, 0.14);
+  /* Accent: violet. Kept away from the meaning colours below (green, red, blue, amber) so
+     that those stand out wherever they appear. */
+  --c-accent: #9d8cff;
+  --c-accent-hover: #b4a7ff;
+  --c-accent-ink: #120c33;
+  --c-accent-soft: rgba(157, 140, 255, 0.16);
 
   /* Fixed meanings */
   --c-good: #3ecf8e;
@@ -38,7 +39,7 @@
   /* Board */
   --c-sq-light: #c9cfd9;
   --c-sq-dark: #56657c;
-  --c-sq-last: rgba(232, 184, 74, 0.55);
+  --c-sq-last: rgba(157, 140, 255, 0.5);
   --c-sq-selected: rgba(90, 162, 247, 0.6);
 
   --c-scrim: rgba(4, 6, 10, 0.66);
@@ -68,10 +69,10 @@
   --c-muted: #5f6877;
   --c-faint: #98a0ae;
 
-  --c-accent: #b7820f;
-  --c-accent-hover: #9c6e09;
+  --c-accent: #5b45d6;
+  --c-accent-hover: #4a36bd;
   --c-accent-ink: #ffffff;
-  --c-accent-soft: rgba(183, 130, 15, 0.12);
+  --c-accent-soft: rgba(91, 69, 214, 0.1);
 
   --c-good: #14804f;
   --c-good-soft: rgba(20, 128, 79, 0.1);
@@ -84,7 +85,7 @@
 
   --c-sq-light: #e9ecf1;
   --c-sq-dark: #8695aa;
-  --c-sq-last: rgba(183, 130, 15, 0.45);
+  --c-sq-last: rgba(91, 69, 214, 0.38);
   --c-sq-selected: rgba(31, 111, 214, 0.45);
 
   --c-scrim: rgba(17, 20, 26, 0.4);

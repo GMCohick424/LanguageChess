@@ -3,6 +3,9 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.9-alpha
+- **Violet accent in place of gold.** The gold accent sat too close to the amber used for inaccuracies and dev tools. The accent (buttons, the selected item, the sentence slots, token badges, the last-move squares) is now violet, a colour nothing else on the site uses, so green, red, blue and amber stand out where they appear. Both dark and light modes.
+
 ## 1.0.8-alpha
 - **The question pop-up says how good the move was.** The small grey line at the top ("Weak move · practise a word you know") is replaced by a banner: red with a warning sign and the move's grade (Inaccuracy, Mistake, Blunder) after a weak move, green with a thumbs-up and the grade (Good, Excellent, Best, Book, Brilliant) after a strong one, each with a line saying what it means for the question.
 - A "type the missing word" question no longer ends in a question mark.
