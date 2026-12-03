@@ -3,6 +3,10 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.25.2
+- Settings moved from the bottom of the home page into a "⚙ Settings" dropdown at the top left, beside the logo, so they can be reached from any screen. On a phone the button is the gear alone and the panel spans the screen.
+- The "v… · dev" badge in the top bar now shows only in dev mode. Everyone else finds the version number at the bottom of the Settings panel. (From the owner's dev note, issue 2.)
+
 ## 0.25.1
 - All dev features now need dev mode (`?dev=1`, or running locally): the in-game dev panel, the Elo readout at the top of the game panel, the sandbox link, and any saved dev tweaks such as move levels on the board. Ordinary visitors get the game as designed. An admin login is planned to replace the address switch. (From the owner's dev note, issue 1.)
 

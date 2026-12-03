@@ -3918,3 +3918,91 @@ label {
 .devnotes p {
   margin: 0;
 }
+
+/* ═════════════ Settings dropdown (top bar) ═════════════ */
+
+.settings-menu {
+  position: relative;
+}
+
+.settings-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.settings-button[aria-expanded='true'],
+.settings-button:hover {
+  border-color: var(--accent);
+}
+
+.settings-drop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+}
+
+.settings-drop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.settings-version {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+@media (max-width: 600px) {
+  /* On a phone the panel hangs from the whole top bar, so it spans the screen. */
+  .settings-menu {
+    position: static;
+  }
+
+  .topbar {
+    position: relative;
+  }
+
+  .settings-drop {
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100vh - 80px);
+  }
+
+  .settings-button {
+    padding: 4px 9px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Room is short in a phone's top bar: the gear alone, and no version badge. */
+  .settings-label,
+  .topbar .version {
+    display: none;
+  }
+
+  .settings-button {
+    font-size: 1rem;
+    min-width: 36px;
+    min-height: 32px;
+    justify-content: center;
+  }
+}

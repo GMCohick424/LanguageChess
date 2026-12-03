@@ -6,6 +6,7 @@ import { DevNotes } from './components/DevNotes';
 import { Home } from './components/Home';
 import { Mistakes } from './components/Mistakes';
 import { Sandbox } from './components/Sandbox';
+import { SettingsMenu } from './components/SettingsMenu';
 import { Tutorial, Welcome } from './components/Tutorial';
 import { DailyPuzzle, TimeTrial } from './components/QuickModes';
 import { StoryGame } from './components/StoryGame';
@@ -102,9 +103,12 @@ export function App() {
           <button className="brand" onClick={home}>
             <span className="brand-mark">♞</span> LanguageChess
           </button>
-          <span className="version" title="Development version — see CHANGELOG.md">
-            v{__APP_VERSION__} · dev
-          </span>
+          <SettingsMenu settings={settings} onSettings={updateSettings} language={language} />
+          {devOn && (
+            <span className="version" title="Development version — see CHANGELOG.md">
+              v{__APP_VERSION__} · dev
+            </span>
+          )}
           {devOn && (
             <button className="notes-button" onClick={() => setNotesOpen(true)} title="Write a dev note">
               📝 Note

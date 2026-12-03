@@ -120,7 +120,7 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change the finished-phrase cards | `components/PhrasePanel.tsx` | `PhraseCard` |
 | Change the end-of-game summary | `components/Summary.tsx` | |
 | Change the checkmate / game-over box | `components/Game.tsx` | `game-over` block |
-| Add or edit a colour scheme | `styles.css` (a `:root[data-theme='…']` block) and `storage/progress.ts` (`THEMES`, with its `dark` flag) | Every scheme sets the same variables as `:root`. The picker is in the Settings panel of `components/Home.tsx` |
+| Add or edit a colour scheme | `styles.css` (a `:root[data-theme='…']` block) and `storage/progress.ts` (`THEMES`, with its `dark` flag) | Every scheme sets the same variables as `:root`. The picker is in the Settings dropdown, `components/SettingsMenu.tsx` |
 | Change the light / dark switch | `App.tsx` (`flipMode`) and `storage/progress.ts` (`lightTheme`, `darkTheme` defaults) | |
 | Change the phone layout | `styles.css` (the "Phone layout" block, `max-width: 600px`) and `components/useNarrow.ts` | On phones words are listed under the board: `OptionList` in `components/QuickModes.tsx`, and the candidate list in `components/Game.tsx` |
 | Change board colours | `styles.css` | `--sq-light`, `--sq-dark`, `--sq-last`, `--sq-selected` per scheme |
@@ -131,6 +131,7 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Add something to the sandbox, or a preset position | `components/Sandbox.tsx` | `POSITIONS` and the three sections |
 | Change the Elo estimate | `game/elo.ts` | `eloFromAcpl` (the curve), `LOSS_CAP`, `MIN_MOVES`, `moveAccuracy`; moves are recorded in `game/useGame.ts` (`movesRef`) and shown in `components/DevPanel.tsx` |
 | Change the dev notes pop-up, or where notes are sent | `components/DevNotes.tsx`, `storage/devNotes.ts` | `REPO`, `ISSUE_PREFIX`, `issueUrl`, `devEnabled` (the `?dev=1` switch); the button is in the top bar in `App.tsx` |
+| Add or change a setting in the Settings dropdown | `components/SettingsMenu.tsx` | One `.setting` block per option; the button sits in the top bar in `App.tsx`. Bot level and play style are on the home page itself (`components/Home.tsx`) |
 | Add a dev-panel control | `components/DevPanel.tsx` and `DevConfig` in `storage/progress.ts` | |
 | Change spoken audio | `components/PhrasePanel.tsx` | `speak` |
 
