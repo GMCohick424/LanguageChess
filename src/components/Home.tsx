@@ -35,7 +35,8 @@ interface Props {
   onDaily: () => void;
   onReview: () => void;
   onMistakes: () => void;
-  onSandbox: () => void;
+  /** Dev mode only: without it the sandbox link is not shown. */
+  onSandbox?: () => void;
   onTutorial: () => void;
   language: Language;
 }
@@ -425,9 +426,11 @@ export function Home({
         <button className="link" onClick={onTutorial}>
           Tutorial
         </button>
-        <button className="link" onClick={onSandbox}>
-          Sandbox (for testing)
-        </button>
+        {onSandbox && (
+          <button className="link" onClick={onSandbox}>
+            Sandbox (for testing)
+          </button>
+        )}
         {wordsLearned > 0 && (
           <button
             className="link"

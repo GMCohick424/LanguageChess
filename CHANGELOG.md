@@ -3,6 +3,9 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.25.1
+- All dev features now need dev mode (`?dev=1`, or running locally): the in-game dev panel, the Elo readout at the top of the game panel, the sandbox link, and any saved dev tweaks such as move levels on the board. Ordinary visitors get the game as designed. An admin login is planned to replace the address switch. (From the owner's dev note, issue 1.)
+
 ## 0.25.0
 - **Dev notes** (owner only): a "📝 Note" button beside the version badge opens a small pop-up for jotting down suggestions while using the site. Each note is saved in the browser with the screen, version and settings it was written on. "Send to GitHub" opens a new issue on the repository with all waiting notes filled in (title starts with `[suggestion]`); "Copy" puts them on the clipboard instead.
 - The button only shows when running locally, or in a browser that has opened the site once with `?dev=1` on the address (`?dev=0` hides it again).

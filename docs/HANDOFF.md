@@ -32,6 +32,8 @@ Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox
 
 - **0.25.0**: dev notes pop-up. The owner writes suggestions in the app; they arrive as GitHub issues whose titles start with `[suggestion]`. **At the start of any review, read them:** `gh issue list --repo GMCohick424/LanguageChess --search "[suggestion] in:title" --state open`. Notes the owner has not sent yet exist only in their browser.
 
+- **0.25.1**: every dev feature (dev panel, Elo readout, sandbox, saved dev tweaks, notes) is behind dev mode: `?dev=1` once per browser, or running locally (`devEnabled` in `storage/devNotes.ts`, passed down from `App.tsx` as `devOn` / `devMode`). The switch is not security, only tidiness: anyone who knows the address can turn it on. The owner plans an admin login later.
+
 ## Open items
 
 1. **German is unverified.** `src/data/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/data/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.

@@ -47,7 +47,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(screenFromLink);
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const language = getLanguage(settings.language);
-  // Owner-only notes: on when running locally, or after opening the site once with ?dev=1.
+  // Owner-only dev features (notes, dev panel, Elo readout, sandbox): on when running locally,
+  // or after opening the site once with ?dev=1. An admin login is planned to replace this.
   const [devOn] = useState(() => devEnabled(window.location.search, import.meta.env.DEV));
   const [notesOpen, setNotesOpen] = useState(false);
 
@@ -156,7 +157,7 @@ export function App() {
             onDaily={() => setScreen({ name: 'daily', key: Date.now() })}
             onReview={review}
             onMistakes={() => setScreen({ name: 'mistakes' })}
-            onSandbox={() => setScreen({ name: 'sandbox' })}
+            onSandbox={devOn ? () => setScreen({ name: 'sandbox' }) : undefined}
             onTutorial={() => setScreen({ name: 'tutorial' })}
           />
         )}
@@ -183,7 +184,7 @@ export function App() {
           />
         )}
         {screen.name === 'tutorial' && <Tutorial language={language} onDone={home} />}
-        {screen.name === 'sandbox' && (
+        {screen.name === 'sandbox' && devOn && (
           <Sandbox
             language={language}
             settings={settings}
@@ -205,10 +206,11 @@ export function App() {
           <Game
             key={screen.key}
             category={screen.category}
-            settings={settings}
+            settings={devOn ? settings : { ...settings, showLevels: false }}
             language={language}
             start={screen.start}
             classic={settings.playStyle === 'classic' && !screen.start}
+            devMode={devOn}
             onSettings={updateSettings}
             onFinish={(data) => setScreen({ name: 'summary', data })}
             onHome={home}

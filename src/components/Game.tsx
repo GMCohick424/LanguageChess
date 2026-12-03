@@ -13,6 +13,7 @@ import {
   MOTION_OPTIONS,
   PIECE_MS,
   STUDY_OPTIONS,
+  defaultDev,
   loadDev,
   loadProgress,
   saveDev,
@@ -54,6 +55,8 @@ interface Props {
   start?: StartFrom;
   /** Classic play: a normal game of chess where strong moves earn words. */
   classic?: boolean;
+  /** Show the dev panel and the Elo readout, and apply saved dev tweaks. Off for ordinary visitors. */
+  devMode?: boolean;
 }
 
 const PROMOTION_PIECES = [
@@ -72,12 +75,14 @@ export function Game({
   language = LANGUAGES[0],
   start,
   classic = false,
+  devMode = false,
 }: Props) {
   // Colour and strength are fixed for the life of one game.
   // A replayed position is played from whichever side is to move in it.
   const [color] = useState<'w' | 'b'>(start ? (start.fen.split(' ')[1] as 'w' | 'b') : settings.color);
   const [strength] = useState(settings.botElo);
-  const [dev, setDev] = useState<DevConfig>(loadDev);
+  // Without dev mode the saved dev tweaks are ignored, so the game plays as designed.
+  const [dev, setDev] = useState<DevConfig>(() => (devMode ? loadDev() : defaultDev));
   const updateDev = (patch: Partial<DevConfig>) => {
     const next = { ...dev, ...patch };
     setDev(next);
@@ -481,7 +486,7 @@ export function Game({
             {category.icon} {category.name}
           </span>
           <span className="score">
-            {g.elo && (
+            {devMode && g.elo && (
               <span className="elo-chip" title="Rough rating estimate from this game's moves. A dev feature.">
                 Elo ≈ {g.elo.elo}
                 {g.elo.provisional ? '?' : ''} <span className="dev-tag">dev</span>
@@ -605,7 +610,7 @@ export function Game({
           </label>
         </div>
 
-        <DevPanel
+        {devMode && <DevPanel
           dev={dev}
           onChange={updateDev}
           labels={g.labels}
@@ -616,7 +621,7 @@ export function Game({
           showLevels={settings.showLevels}
           onShowLevels={(showLevels) => onSettings({ showLevels })}
           elo={g.elo}
-        />
+        />}
           </>
         )}
       </aside>
