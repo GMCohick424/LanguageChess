@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { phrase, type Word } from '../../content/types';
 import { seededRng } from '../modes/daily';
-import { completes, makeQuestion, normalize, practiceWord, sentenceRight, rungFor, typedRight } from './quiz';
+import { accentSlip, completes, judgeTyped, makeQuestion, normalize, practiceWord, sentenceRight, rungFor, typedRight } from './quiz';
 
 const w = (it: string, en: string): Word => ({ it, en });
 const pool = [w('ciao', 'hello'), w('grazie', 'thanks'), w('treno', 'train'), w('acqua', 'water'), w('pane', 'bread')];
@@ -123,5 +123,27 @@ describe('sentenceRight', () => {
   it('forgives accents, capitals and punctuation', () => {
     expect(sentenceRight(p, ' perche  NO ')).toBe(true);
     expect(sentenceRight(p, 'no perche')).toBe(false);
+  });
+});
+
+describe('accents', () => {
+  it('notices a missing, wrong or extra accent, and nothing else', () => {
+    expect(accentSlip('perche', 'perché')).toBe(true);
+    expect(accentSlip('perchè', 'perché')).toBe(true);
+    expect(accentSlip('è', 'e')).toBe(true);
+    expect(accentSlip('Perché!', 'perché')).toBe(false);
+    expect(accentSlip('percha', 'perché')).toBe(false);
+  });
+});
+
+describe('judgeTyped', () => {
+  const q = { rung: 'type' as const, word: w('il', 'the'), forms: [w('la', 'the'), w('i', 'the')] };
+  it('recognises another form of the word as wrong for this sentence', () => {
+    expect(judgeTyped(q, 'La')).toEqual({ right: false, accent: null, form: w('la', 'the') });
+    expect(judgeTyped(q, 'il')).toEqual({ right: true, accent: null, form: null });
+    expect(judgeTyped(q, 'un')).toEqual({ right: false, accent: null, form: null });
+  });
+  it('counts a missing accent as right and gives the spelling', () => {
+    expect(judgeTyped({ rung: 'type', word: w('città', 'city') }, 'citta')).toEqual({ right: true, accent: 'città', form: null });
   });
 });

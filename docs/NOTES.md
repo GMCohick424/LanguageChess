@@ -19,6 +19,8 @@ Asked for by the owner during the revamp and deliberately postponed. Nothing bel
 
 6. **Grammar notes** (started in 1.0.0-alpha.3): `src/content/italian/points.ts` has fifteen notes on how Italian differs from English, shown once in the rebuild popup and then folded (notes about word order open again after a wrong rebuild). `src/content/italian/expressions.ts` has twenty-eight expressions that are asked whole (mi piace = "I like"). They were written from general knowledge and still need checking against a grammar reference. Spanish, French and German need their own (`points` and `expressions` on the language in `src/content/languages.ts`). New sentences should get a note wherever a word, usage or word order would surprise an English speaker.
 
+7. **Form families** (started in 1.0.12-alpha): `src/content/italian/families.ts` lists the forms of "the" and "a" with what each is for, used to explain a typed answer that is another form. Written from general knowledge; needs a source check, more families (this/that, my/your, of the, to the), and the other three languages.
+
 Where it goes: `src/content/<language>/`. How to add content: `docs/content-guide.md`.
 
 ## Left over from the revamp

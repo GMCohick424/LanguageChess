@@ -1,10 +1,10 @@
-import { categories as italianCategories, lexicon as italianLexicon, wordInfo as italianWordInfo } from './italian';
+import { categories as italianCategories, families as italianFamilies, lexicon as italianLexicon, wordInfo as italianWordInfo } from './italian';
 import { frenchCategories, frenchLexicon } from './french';
 import { germanCategories, germanLexicon } from './german';
 import { spanishCategories, spanishLexicon } from './spanish';
 import { italianPoints } from './italian/points';
 import { italianExpressions } from './italian/expressions';
-import type { Category, Expression, GrammarPoint, Lexicon, Phrase, WordInfo } from './types';
+import type { Category, Expression, FormFamily, GrammarPoint, Lexicon, Phrase, Word, WordInfo } from './types';
 
 export type LanguageId = 'it' | 'es' | 'fr' | 'de';
 
@@ -29,6 +29,8 @@ export interface Language {
   points?: GrammarPoint[];
   /** Words that are asked about together, where they have been written. */
   expressions?: Expression[];
+  /** English words with several forms in this language, where they have been written. */
+  families?: FormFamily[];
   /** Dictionary page for a word. */
   lookupUrl: (word: string) => string;
   /** Free build, time trial and daily puzzle exist for this language. */
@@ -51,6 +53,7 @@ export const LANGUAGES: Language[] = [
     wordInfo: italianWordInfo,
     points: italianPoints,
     expressions: italianExpressions,
+    families: italianFamilies,
     lookupUrl: (w) => `https://www.wordreference.com/iten/${head(w)}`,
     sentenceModes: true,
   },
@@ -147,4 +150,23 @@ export function expressionOf(language: Language, phrase: Phrase | undefined, wor
   const { start, e } = found;
   const part = (from: number, to: number) => phrase.words.slice(from, to).map((w) => w.it).join(' ');
   return { it: part(start, start + e.words.length), en: e.en, before: part(start, at), after: part(at + 1, start + e.words.length) };
+}
+
+const sameWord = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The family a word belongs to (il is one of the words for "the"), if one has been written. */
+export function familyOf(language: Language, word: Word): FormFamily | undefined {
+  return language.families?.find((f) => sameWord(f.en, word.en) && f.forms.some((x) => sameWord(x.it, word.it)));
+}
+
+/**
+ * Other words a learner could fairly give for this one: the rest of its family, its other forms
+ * and close words from the lexicon, and any word elsewhere in the language with the same meaning.
+ */
+export function otherForms(language: Language, phraseId: string, word: Word): Word[] {
+  const entry = language.lexicon[`${phraseId}:${word.it}`] ?? language.lexicon[word.it] ?? {};
+  const family = familyOf(language, word)?.forms.map((f) => ({ it: f.it, en: word.en })) ?? [];
+  const same = language.categories.flatMap((c) => c.phrases.flatMap((p) => p.words)).filter((w) => sameWord(w.en, word.en));
+  const all = [...family, ...(entry.forms ?? []), ...(entry.syn ?? []), ...same];
+  return [...new Map(all.filter((w) => !sameWord(w.it, word.it)).map((w) => [w.it.toLowerCase(), w])).values()];
 }

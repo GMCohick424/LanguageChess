@@ -3,6 +3,7 @@ import { grammarCategories, grammarLexicon } from './grammar';
 import { lexicon as topicLexicon } from './lexicon';
 import { moreCategories, openPatches, situations } from './more';
 export { wordInfo } from './wordinfo';
+export { families } from './families';
 
 export const lexicon: Lexicon = { ...topicLexicon, ...grammarLexicon };
 

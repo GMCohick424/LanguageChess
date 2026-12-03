@@ -28,6 +28,15 @@ export interface WordInfo {
   detail?: string;
 }
 
+/** One English word that the language has several forms of (the: il, lo, la, i, gli, le). */
+export interface FormFamily {
+  /** The English word, as the glosses write it. */
+  en: string;
+  /** One line on what decides the form. */
+  choose: string;
+  forms: { it: string; note: string }[];
+}
+
 export interface WordEntry {
   /** Close words: put on other good moves, and count as found. */
   syn?: Word[];

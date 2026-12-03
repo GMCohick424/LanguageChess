@@ -1,12 +1,12 @@
 import { Check, Coins, ThumbsUp, TriangleAlert, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import type { Language } from '../../content/languages';
+import { familyOf, type Language } from '../../content/languages';
 import type { Phrase } from '../../content/types';
 import { Button, Eyebrow, Sheet, cn } from '../../ui';
 import { GrammarNotes } from './GrammarNotes';
 import { shuffle } from './lesson';
-import { completes, normalize, sentenceRight, typedRight, type Question } from './quiz';
+import { accentSlip, completes, judgeTyped, normalize, sentenceRight, type Judged, type Question } from './quiz';
 
 /** Accented letters offered as buttons, for keyboards that make them awkward. */
 const ACCENTS: Record<string, string[]> = {
@@ -103,6 +103,68 @@ function VerdictBanner({ verdict }: { verdict: Verdict }) {
   );
 }
 
+const AccentNote = ({ typed, correct }: { typed: string; correct: string }) => (
+  <>
+    {' '}
+    Counted as right, but watch the accents: it is written <Foreign>{correct}</Foreign>, and you typed “{typed.trim()}”.
+  </>
+);
+
+/**
+ * For a typed word that has other forms: why this sentence takes the one it does, and, when
+ * another form was typed, that it is a real word for the same thing but not the one that fits.
+ */
+function FormNote({ q, language, judged }: { q: Question; language: Language; judged: Judged }) {
+  const family = familyOf(language, q.word);
+  if (!judged.form && !(judged.right && family)) return null;
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const noteFor = (it: string) => {
+    const info = language.wordInfo(q.sentence?.id ?? '', it);
+    return family?.forms.find((f) => same(f.it, it))?.note ?? info?.detail ?? info?.pos;
+  };
+  // An article takes its form from the word after it, so that word is named.
+  const at = q.sentence?.words.findIndex((w) => w.it === q.word.it) ?? -1;
+  const next = family && at >= 0 ? q.sentence!.words[at + 1] : undefined;
+  const nextInfo = next ? language.wordInfo(q.sentence!.id, next.it) : undefined;
+  const needs = (
+    <>
+      <Foreign>{q.word.it}</Foreign>
+      {noteFor(q.word.it) ? ` (${noteFor(q.word.it)})` : ''}
+      {next && (
+        <>
+          , to go with <Foreign>{next.it}</Foreign>
+          {nextInfo ? ` (${nextInfo.detail ?? nextInfo.pos})` : ''}
+        </>
+      )}
+    </>
+  );
+  if (judged.form) {
+    const typedNote = noteFor(judged.form.it);
+    return (
+      <>
+        {' '}
+        {same(judged.form.en, q.word.en) ? (
+          <>
+            <Foreign>{judged.form.it}</Foreign> also means “{judged.form.en}”
+            {typedNote ? `, but that one is ${typedNote}` : ', but it is not the word this sentence uses'}.
+          </>
+        ) : (
+          <>
+            <Foreign>{judged.form.it}</Foreign> is close, but it means “{judged.form.en}”.
+          </>
+        )}{' '}
+        This sentence needs {needs}.
+      </>
+    );
+  }
+  return (
+    <>
+      {' '}
+      Here it is {needs}. {family!.choose}
+    </>
+  );
+}
+
 interface QuizProps {
   q: Question;
   /** The move that led here, when the question follows a move. Replaces the small line. */
@@ -125,6 +187,7 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
   const [picked, setPicked] = useState<number | null>(null);
   const [typed, setTyped] = useState('');
   const [result, setResultState] = useState<boolean | null>(null);
+  const [judged, setJudged] = useState<Judged | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const typing = q.rung === 'type' || q.rung === 'cloze';
   const x = q.expression;
@@ -157,7 +220,9 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     if (result !== null || typed.trim() === '') return;
-    setResult(typedRight(q, typed));
+    const j = judgeTyped(q, typed);
+    setJudged(j);
+    setResult(j.right);
   };
 
   return (
@@ -180,6 +245,11 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
           )}
           {q.rung === 'cloze' && <>Fill the gap in a different sentence.</>}
         </h2>
+        {q.rung === 'type' && !x && q.sentence && (q.forms?.length ?? 0) > 0 && (
+          <p className="text-sm text-ink-2 mt-1">
+            As in the sentence “{q.sentence.en.replace('___', '…')}” — {language.name} has more than one word for this.
+          </p>
+        )}
         {(q.rung === 'pick' || q.rung === 'type') && x && (
           <div className="mt-2.5 rounded-control bg-raised border border-line p-3 font-semibold">
             {x.before} <span className="text-accent">_____</span> {x.after}
@@ -281,6 +351,8 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
               <Foreign>{q.word.it}</Foreign> means “{q.word.en}”.
             </>
           )}
+          {judged?.accent && <AccentNote typed={typed} correct={judged.accent} />}
+          {judged && <FormNote q={q} language={language} judged={judged} />}
           {after ? ` ${after(result)}` : ''}
         </Result>
       )}
@@ -378,6 +450,9 @@ function TypeSentence({ phrase, language, eyebrow, reward, onResult, onDone }: R
           <GrammarNotes phrase={phrase} language={language} reveal wrongOrder={!result} />
           <Result right={result} reward={reward} onContinue={() => onDone(result)}>
             <Foreign>{phrase.it}</Foreign>
+            {result && accentSlip(typed, phrase.words.map((w) => w.it).join(' ')) && (
+              <AccentNote typed={typed} correct={phrase.words.map((w) => w.it).join(' ')} />
+            )}
           </Result>
         </>
       )}
@@ -430,11 +505,16 @@ function TileRebuild({ phrase, language, eyebrow, reward, onResult, onDone }: Re
       if (e.key === 'Backspace') {
         e.preventDefault();
         setPlaced((p) => p.slice(0, -1));
+      } else if (e.key === 'Enter' && done) {
+        // Every word is in: Enter checks the sentence, and does not press whatever tile has focus.
+        e.preventDefault();
+        check();
       } else if (e.key.length === 1 && e.key !== ' ') typeBox.current?.focus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [result]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, placed]);
 
   // Dragging: a placed word dropped on another takes its position; the rest shuffle along.
   const box = useRef<HTMLDivElement>(null);

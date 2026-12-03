@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import { expressionOf, type Language } from '../../content/languages';
+import { expressionOf, otherForms, type Language } from '../../content/languages';
 import { getEngine } from '../../chess/stockfish';
 import { isBrilliant } from '../../chess/chessNotes';
 import { LEVELS, assignLabels, distractorPool, lookup, moveLevel, naturalness, type Label, type Level } from '../game/lesson';
@@ -61,6 +61,7 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
   const category = language.categories.find((c) => c.phrases.includes(phrase))!;
   const target = phrase.words[0];
   // A word of this phrase that belongs to an expression, for the sample question.
+  const withForms = phrase.words.find((w) => otherForms(language, phrase.id, w).length > 0);
   const inExpression = [...phrase.words].reverse().find((w) => expressionOf(language, phrase, w.it));
 
   let valid = true;
@@ -280,6 +281,24 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
               language={language}
               eyebrow={`Sample question about an expression · ${rung}`}
               onDone={() => setRung(rung === 'meaning' ? 'pick' : rung === 'pick' ? 'type' : 'meaning')}
+            />
+          </div>
+        )}
+        {withForms && (
+          <div className="max-w-xl rounded-card border border-line bg-bg p-4">
+            <QuizBody
+              key={`${phrase.id}-forms-${rebuildRun}`}
+              q={makeQuestion({
+                word: withForms,
+                rung: 'type',
+                pool: category.phrases.flatMap((p) => p.words),
+                phrases: category.phrases,
+                fromPhraseId: phrase.id,
+                forms: otherForms(language, phrase.id, withForms),
+              })}
+              language={language}
+              eyebrow="Sample typed word with other forms · try another form, or leave an accent off"
+              onDone={() => setRebuildRun(rebuildRun + 1)}
             />
           </div>
         )}

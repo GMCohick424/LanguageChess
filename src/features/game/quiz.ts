@@ -23,6 +23,10 @@ export interface Question {
   cloze?: { en: string; before: string; after: string };
   /** The word belongs to an expression (mi piace), so the question is about the whole of it. */
   expression?: ExpressionIn;
+  /** Typed rungs: the sentence the answer has to fit (its own, or the other one for "cloze"). */
+  sentence?: Phrase;
+  /** Typed rungs: other words that mean the same in English but do not fit this sentence. */
+  forms?: Word[];
 }
 
 /** The rung for a word, from how many times it has been answered correctly before. */
@@ -62,6 +66,8 @@ export interface QuestionInput {
   fromPhraseId?: string;
   /** The expression the word belongs to in its sentence, if any. */
   expression?: ExpressionIn;
+  /** Other forms of the word and words with the same meaning: recognised when typed, and explained. */
+  forms?: readonly Word[];
 }
 
 /**
@@ -70,7 +76,11 @@ export interface QuestionInput {
  */
 export function makeQuestion(input: QuestionInput, rng: Rng = Math.random): Question {
   const { expression } = input;
-  const q = build(input, rng);
+  let q = build(input, rng);
+  if (q.rung === 'type') {
+    const sentence = input.phrases?.find((p) => p.id === input.fromPhraseId);
+    q = { ...q, sentence, forms: [...(input.forms ?? [])] };
+  } else if (q.rung === 'cloze') q = { ...q, forms: [...(input.forms ?? [])] };
   // The gap in another sentence already gives the word its company.
   return expression && q.rung !== 'cloze' ? { ...q, expression } : q;
 }
@@ -89,6 +99,7 @@ function build(input: QuestionInput, rng: Rng): Question {
       return {
         rung: 'cloze',
         word,
+        sentence: host,
         cloze: {
           en: host.en,
           before: host.words.slice(0, at).map((w) => w.it).join(' '),
@@ -171,4 +182,40 @@ export function completes(typed: string, remaining: readonly string[], confirmed
 /** Is a whole typed sentence right? Accents, capitals and punctuation are forgiven. */
 export function sentenceRight(phrase: Phrase, input: string): boolean {
   return normalize(input) === normalize(phrase.words.map((w) => w.it).join(' '));
+}
+
+/** As written, but lower-case and without punctuation: accents are kept. "È  così!" → "è così". */
+export function spelled(text: string): string {
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/[^\p{L}\p{N}' ]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Right once accents are ignored, but not as written: a missing, extra or wrong accent. */
+export function accentSlip(typed: string, correct: string): boolean {
+  return normalize(typed) === normalize(correct) && spelled(typed) !== spelled(correct);
+}
+
+export interface Judged {
+  right: boolean;
+  /** Counted as right, but an accent was missing or wrong: the correct spelling. */
+  accent: string | null;
+  /** Wrong for this sentence, but another form of the word or a word with the same meaning. */
+  form: Word | null;
+}
+
+/** A typed answer, judged: right or not, and what is worth saying about it either way. */
+export function judgeTyped(q: Question, input: string): Judged {
+  const right = typedRight(q, input);
+  if (right) {
+    const whole = q.expression !== undefined && normalize(input) === normalize(q.expression.it) && normalize(input) !== normalize(q.word.it);
+    const correct = whole ? q.expression!.it : q.word.it;
+    return { right, accent: accentSlip(input, correct) ? correct : null, form: null };
+  }
+  const typed = normalize(input);
+  return { right, accent: null, form: (q.forms ?? []).find((w) => normalize(w.it) === typed) ?? null };
 }

@@ -1,7 +1,7 @@
 import { Lightbulb, RotateCcw } from 'lucide-react';
 import { animate, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LANGUAGES, expressionOf, wordKey, type Language } from '../../content/languages';
+import { LANGUAGES, expressionOf, otherForms, wordKey, type Language } from '../../content/languages';
 import type { Word } from '../../content/types';
 import { loadProgress, recordWord } from '../../storage/progress';
 import { Button, Card, Eyebrow, ProgressBar } from '../../ui';
@@ -70,6 +70,7 @@ function Recall({ data, language }: { data: GameSummaryData; language: Language 
         close: [...(entry.forms ?? []), ...(entry.ant ?? [])],
         phrases: language.categories.flatMap((c) => c.phrases),
         fromPhraseId: phraseId,
+        forms: otherForms(language, phraseId, word),
         expression: expressionOf(language, data.category.phrases.find((p) => p.id === phraseId), word.it),
       });
     });

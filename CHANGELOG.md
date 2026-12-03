@@ -3,6 +3,12 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.12-alpha
+- **Enter checks a finished rebuild.** Once every word is in the sentence, the return key presses Check (and Continue after it), so a rebuild can be done without the mouse.
+- **Accent slips are pointed out.** A missing, extra or wrong accent still counts as right, but the result now says so: "Counted as right, but watch the accents: it is written *città*, and you typed 'citta'." This applies to typed words and typed sentences.
+- **Other forms of a typed word are recognised and explained.** When a word has more than one Italian form (the: il, lo, l', la, i, gli, le; a: un, uno, una, un'), the question names the sentence it is for. Type a different form and the answer says it is a real word for the same thing, what that form is for, and which one this sentence needs and why ("*il* also means 'the', but that one is masculine singular. This sentence needs *la* (feminine singular), to go with *stazione*"). A right answer gets the same reason. Other forms and close words from the word list (*vai* for *vado*, *stanza* for *camera*) are recognised too.
+- The lists of forms for "the" and "a" are written from general knowledge, not yet checked against a grammar reference, and exist for Italian only.
+
 ## 1.0.11-alpha
 - **Backspace no longer leaves the page.** Some browsers treat Backspace as "go back a page" whenever the cursor is not in a text box. In the sentence rebuild that happened after tapping a tile, or once every word was placed, because the typing box no longer had the cursor. Backspace now only ever edits text anywhere on the site, and in the rebuild it takes the last word out wherever the cursor is. Typing a letter there puts the cursor back in the box.
 
