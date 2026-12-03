@@ -3,6 +3,10 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.8-alpha
+- **The question pop-up says how good the move was.** The small grey line at the top ("Weak move · practise a word you know") is replaced by a banner: red with a warning sign and the move's grade (Inaccuracy, Mistake, Blunder) after a weak move, green with a thumbs-up and the grade (Good, Excellent, Best, Book, Brilliant) after a strong one, each with a line saying what it means for the question.
+- A "type the missing word" question no longer ends in a question mark.
+
 ## 1.0.7-alpha
 - **A practice question after a weak move.** In Classic chess a weak move (an inaccuracy, mistake or blunder) earns no word, so it used to leave nothing to do. Now it brings up a question about a word from earlier: one you claimed in this game, or failing that one you have answered before in this subject. With neither (the first moves of a first game) it is a first look at the word your sentence is waiting for. It is practice only: no token is won or lost and the sentence does not change, but the answer counts towards how well you know the word (except for a first look). It can be turned off in Settings, under Play.
 

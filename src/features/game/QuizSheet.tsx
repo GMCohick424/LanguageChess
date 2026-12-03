@@ -1,4 +1,4 @@
-import { Check, Coins, X } from 'lucide-react';
+import { Check, Coins, ThumbsUp, TriangleAlert, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { Language } from '../../content/languages';
@@ -65,8 +65,48 @@ function Result({ right, children, reward, onContinue }: { right: boolean; child
 const choice =
   'min-h-12 rounded-control border px-4 py-2.5 text-left font-semibold cursor-pointer transition-[background-color,border-color,transform] duration-(--t-fast) active:scale-[0.98] disabled:cursor-default disabled:active:scale-100';
 
+/** How the move that led to a question was judged, shown as a banner at the top of the sheet. */
+export interface Verdict {
+  good: boolean;
+  /** "Best move", "Mistake". */
+  title: string;
+  /** The move's mark: ★, ?, ??. */
+  symbol?: string;
+  /** What that means for this question. */
+  detail: string;
+}
+
+function VerdictBanner({ verdict }: { verdict: Verdict }) {
+  return (
+    <div
+      className={cn(
+        'flex items-center gap-3 rounded-control border px-3 py-2.5',
+        verdict.good ? 'bg-good-soft border-good' : 'bg-bad-soft border-bad',
+      )}
+    >
+      <span
+        className={cn(
+          'size-9 shrink-0 rounded-full grid place-items-center text-bg',
+          verdict.good ? 'bg-good' : 'bg-bad',
+        )}
+      >
+        {verdict.good ? <ThumbsUp size={18} /> : <TriangleAlert size={18} />}
+      </span>
+      <div className="min-w-0 leading-tight">
+        <div className={cn('font-bold', verdict.good ? 'text-good' : 'text-bad')}>
+          {verdict.title}
+          {verdict.symbol && <span className="ml-1.5 font-mono">{verdict.symbol}</span>}
+        </div>
+        <div className="text-sm text-ink-2">{verdict.detail}</div>
+      </div>
+    </div>
+  );
+}
+
 interface QuizProps {
   q: Question;
+  /** The move that led here, when the question follows a move. Replaces the small line. */
+  verdict?: Verdict;
   language: Language;
   /** Small line above the question saying what is at stake. */
   eyebrow: string;
@@ -81,7 +121,7 @@ interface QuizProps {
 }
 
 /** One word question, at whichever rung of the ladder it was built for. */
-export function QuizBody({ q, language, eyebrow, reward, after, onResult, onDone }: QuizProps) {
+export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResult, onDone }: QuizProps) {
   const [picked, setPicked] = useState<number | null>(null);
   const [typed, setTyped] = useState('');
   const [result, setResultState] = useState<boolean | null>(null);
@@ -122,9 +162,10 @@ export function QuizBody({ q, language, eyebrow, reward, after, onResult, onDone
 
   return (
     <div className="flex flex-col gap-4">
+      {verdict && <VerdictBanner verdict={verdict} />}
       <div>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="text-lg font-bold mt-1.5 leading-snug">
+        {!verdict && <Eyebrow>{eyebrow}</Eyebrow>}
+        <h2 className={cn('text-lg font-bold leading-snug', !verdict && 'mt-1.5')}>
           {q.rung === 'meaning' && (
             <>
               What does <Foreign>{x ? x.it : q.word.it}</Foreign> mean?
@@ -134,7 +175,7 @@ export function QuizBody({ q, language, eyebrow, reward, after, onResult, onDone
           {q.rung === 'type' && !x && <>Type “{q.word.en}” in {language.name}.</>}
           {(q.rung === 'pick' || q.rung === 'type') && x && (
             <>
-              {q.rung === 'pick' ? 'Which word completes' : 'Type the missing word of'} “{x.en}” in {language.name}?
+              {q.rung === 'pick' ? 'Which word completes' : 'Type the missing word of'} “{x.en}” in {language.name}{q.rung === 'pick' ? '?' : '.'}
             </>
           )}
           {q.rung === 'cloze' && <>Fill the gap in a different sentence.</>}

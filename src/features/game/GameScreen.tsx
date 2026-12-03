@@ -14,7 +14,7 @@ import { ARROW_OPTIONS, MOTION_OPTIONS, PIECE_MS, type Motion, type Settings } f
 import { Button, Card, Chip, Eyebrow, Segmented, Sheet, Switch, Tabs, cn } from '../../ui';
 import { useNarrow } from '../../ui/useNarrow';
 import { DevPanel } from '../dev/DevPanel';
-import { builtSentence, currentPhrase, lookup, type CompletedPhrase, type Level, type Slot } from './lesson';
+import { LEVELS, builtSentence, currentPhrase, lookup, type CompletedPhrase, type Level, type Slot } from './lesson';
 import { LevelChip, MoveCard } from './MoveCard';
 import { PhraseList } from './PhraseList';
 import { PlayerStrip } from './PlayerStrip';
@@ -66,10 +66,10 @@ const PROMOTION_PIECES = [
 const WEAK: Level[] = ['inaccuracy', 'mistake', 'blunder'];
 
 type Pending =
-  | { kind: 'claim'; word: Word; phraseId: string }
+  | { kind: 'claim'; word: Word; phraseId: string; level: Level | null }
   | { kind: 'rebuild'; phrase: Phrase }
   // A weak move with no word to claim: a question about a word from earlier, for practice only.
-  | { kind: 'practice'; word: Word; phraseId: string; fresh: boolean; n: number };
+  | { kind: 'practice'; word: Word; phraseId: string; fresh: boolean; n: number; level: Level | null };
 
 function OptionRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -117,7 +117,7 @@ export function GameScreen({
     setPeek(null);
   }, [g.fen]);
   useEffect(() => {
-    if (g.claim) setPending({ kind: 'claim', ...g.claim });
+    if (g.claim) setPending({ kind: 'claim', ...g.claim, level: g.feedback?.playedLevel ?? null });
   }, [g.claim]);
 
   // Classic play: a weak move earns no word, so it gets a practice question instead. Each move's
@@ -139,7 +139,7 @@ export function GameScreen({
       (it) => (known[wordKey(language.id, it)]?.correct ?? 0) > 0,
       { word: f.target, phraseId: current.id },
     );
-    if (pick) setPending((p) => p ?? { kind: 'practice', ...pick, n: ++practiceCount.current });
+    if (pick) setPending((p) => p ?? { kind: 'practice', ...pick, n: ++practiceCount.current, level: f.playedLevel });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.feedback]);
 
@@ -187,6 +187,21 @@ export function GameScreen({
         expression: expressionOf(language, category.phrases.find((p) => p.id === phraseId), word.it),
       }),
       language,
+      verdict: practice
+        ? {
+            good: false,
+            title: pending.level ? LEVELS[pending.level].name : 'Weak move',
+            symbol: pending.level ? LEVELS[pending.level].symbol : undefined,
+            detail: practice.fresh
+              ? 'A weak move: no word this turn. Here is a first look at the one you are after.'
+              : 'A weak move: no word this turn. Practise one you know instead.',
+          }
+        : {
+            good: true,
+            title: pending.level ? `${LEVELS[pending.level].name} move` : 'Strong move',
+            symbol: pending.level ? LEVELS[pending.level].symbol : undefined,
+            detail: 'A strong move: answer to claim your word.',
+          },
       eyebrow: practice
         ? practice.fresh
           ? 'Weak move · a first look at the word you are after'
