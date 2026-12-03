@@ -3,6 +3,9 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.11-alpha
+- **Backspace no longer leaves the page.** Some browsers treat Backspace as "go back a page" whenever the cursor is not in a text box. In the sentence rebuild that happened after tapping a tile, or once every word was placed, because the typing box no longer had the cursor. Backspace now only ever edits text anywhere on the site, and in the rebuild it takes the last word out wherever the cursor is. Typing a letter there puts the cursor back in the box.
+
 ## 1.0.10-alpha
 Three changes to the sentence rebuild in Classic chess.
 - **Drag to reorder.** A word already in your sentence can be dragged onto another to take its place; the rest shuffle along. Tapping a word still takes it out.

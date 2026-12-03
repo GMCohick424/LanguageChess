@@ -419,6 +419,23 @@ function TileRebuild({ phrase, language, eyebrow, reward, onResult, onDone }: Re
     setTyped('');
   };
 
+  // Keys pressed while the box is not focused (after tapping a tile, or once every word is placed)
+  // still count: Backspace takes the last word out, and a letter moves the cursor into the box.
+  useEffect(() => {
+    if (result !== null) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        setPlaced((p) => p.slice(0, -1));
+      } else if (e.key.length === 1 && e.key !== ' ') typeBox.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [result]);
+
   // Dragging: a placed word dropped on another takes its position; the rest shuffle along.
   const box = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
