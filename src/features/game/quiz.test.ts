@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { phrase, type Word } from '../../content/types';
 import { seededRng } from '../modes/daily';
-import { makeQuestion, normalize, practiceWord, rungFor, typedRight } from './quiz';
+import { completes, makeQuestion, normalize, practiceWord, sentenceRight, rungFor, typedRight } from './quiz';
 
 const w = (it: string, en: string): Word => ({ it, en });
 const pool = [w('ciao', 'hello'), w('grazie', 'thanks'), w('treno', 'train'), w('acqua', 'water'), w('pane', 'bread')];
@@ -96,5 +96,32 @@ describe('practiceWord', () => {
     expect(practiceWord([], phrases, (it) => it === 'ciao', next, rng(1))).toEqual({ word: pool[0], phraseId: 'p1', fresh: false });
     expect(practiceWord([], phrases, () => false, next, rng(1))).toEqual({ ...next, fresh: true });
     expect(practiceWord([], phrases, () => false, null, rng(1))).toBeNull();
+  });
+});
+
+describe('completes', () => {
+  it('places a word as soon as the letters fit only one', () => {
+    expect(completes('t', ['un', 'treno', 'per'])).toBe(1);
+    expect(completes('Pe', ['un', 'treno', 'per'])).toBe(2);
+    expect(completes('x', ['un', 'treno'])).toBeNull();
+    expect(completes('', ['un'])).toBeNull();
+  });
+
+  it('waits for a space or Enter when one word starts another', () => {
+    expect(completes('un', ['una', 'un'])).toBeNull();
+    expect(completes('un', ['una', 'un'], true)).toBe(1);
+    expect(completes('una', ['una', 'un'])).toBe(0);
+  });
+
+  it('treats a repeated word as one', () => {
+    expect(completes('l', ['la', 'la', 'di'])).toBe(0);
+  });
+});
+
+describe('sentenceRight', () => {
+  const p = { id: 'p', en: 'Why not?', it: 'Perché no?', note: '', words: [w('perché', 'why'), w('no', 'no')] };
+  it('forgives accents, capitals and punctuation', () => {
+    expect(sentenceRight(p, ' perche  NO ')).toBe(true);
+    expect(sentenceRight(p, 'no perche')).toBe(false);
   });
 });

@@ -287,8 +287,9 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
           <RebuildBody
             key={`${phrase.id}-${rebuildRun}`}
             phrase={phrase}
+            mode={rebuildRun % 2 === 1 ? 'type' : 'tiles'}
             language={language}
-            eyebrow="Sample"
+            eyebrow={rebuildRun % 2 === 1 ? 'Sample · typed (press Continue to switch)' : 'Sample · tiles (press Continue to switch)'}
             onDone={() => setRebuildRun(rebuildRun + 1)}
           />
         </div>

@@ -10,6 +10,7 @@ import { LANGUAGES, expressionOf, wordKey, type Language } from '../../content/l
 import type { Category, Phrase, Word } from '../../content/types';
 import { defaultDev, loadDev, saveDev, type DevConfig } from '../../storage/devConfig';
 import { loadProgress, recordWord } from '../../storage/progress';
+import { rebuildCount, recordRebuild } from '../../storage/rebuilds';
 import { ARROW_OPTIONS, MOTION_OPTIONS, PIECE_MS, type Motion, type Settings } from '../../storage/settings';
 import { Button, Card, Chip, Eyebrow, Segmented, Sheet, Switch, Tabs, cn } from '../../ui';
 import { useNarrow } from '../../ui/useNarrow';
@@ -63,11 +64,14 @@ const PROMOTION_PIECES = [
   { piece: 'n', label: 'Knight' },
 ];
 
+/** From this sentence of a game on, the rebuild is typed out, not put together from tiles. */
+const TYPE_FROM = 3;
+
 const WEAK: Level[] = ['inaccuracy', 'mistake', 'blunder'];
 
 type Pending =
   | { kind: 'claim'; word: Word; phraseId: string; level: Level | null }
-  | { kind: 'rebuild'; phrase: Phrase }
+  | { kind: 'rebuild'; phrase: Phrase; mode: 'tiles' | 'type' }
   // A weak move with no word to claim: a question about a word from earlier, for practice only.
   | { kind: 'practice'; word: Word; phraseId: string; fresh: boolean; n: number; level: Level | null };
 
@@ -122,6 +126,7 @@ export function GameScreen({
 
   // Classic play: a weak move earns no word, so it gets a practice question instead. Each move's
   // feedback is handled once, so taking a move back does not ask again.
+  const rebuilds = useRef(0);
   const practised = useRef(new WeakSet<object>());
   const practiceCount = useRef(0);
   useEffect(() => {
@@ -153,7 +158,12 @@ export function GameScreen({
     else if (settings.quizPenalty === 'bot') g.setBotNext('hard');
     const done = g.resolveClaim(right);
     const phrase = done ? category.phrases.find((p) => p.id === done) : undefined;
-    setPending(phrase && phrase.words.length > 1 ? { kind: 'rebuild', phrase } : null);
+    if (!phrase || phrase.words.length < 2) return setPending(null);
+    // Rebuilds get harder as they go: tiles at first, then the sentence typed out from memory,
+    // for a sentence rebuilt correctly before and from the third sentence of a game on.
+    rebuilds.current += 1;
+    const typed = rebuilds.current >= TYPE_FROM || rebuildCount(`${language.id}:${phrase.id}`) > 0;
+    setPending({ kind: 'rebuild', phrase, mode: typed ? 'type' : 'tiles' });
   };
 
   // The question itself is built once per claim, so its wrong answers do not reshuffle.
@@ -163,11 +173,15 @@ export function GameScreen({
       return {
         kind: 'rebuild',
         phrase: pending.phrase,
+        mode: pending.mode,
         language,
-        eyebrow: `Sentence complete · rebuild it from memory for ${REBUILD_REWARD} tokens`,
+        eyebrow: `Sentence complete · ${pending.mode === 'type' ? 'type it' : 'rebuild it'} from memory for ${REBUILD_REWARD} tokens`,
         reward: REBUILD_REWARD,
         onDone: (right) => {
-          if (right) setTokens((t) => t + REBUILD_REWARD);
+          if (right) {
+            setTokens((t) => t + REBUILD_REWARD);
+            recordRebuild(`${language.id}:${pending.phrase.id}`);
+          }
           setPending(null);
         },
       };

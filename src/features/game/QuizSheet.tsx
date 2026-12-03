@@ -6,7 +6,7 @@ import type { Phrase } from '../../content/types';
 import { Button, Eyebrow, Sheet, cn } from '../../ui';
 import { GrammarNotes } from './GrammarNotes';
 import { shuffle } from './lesson';
-import { normalize, typedRight, type Question } from './quiz';
+import { completes, normalize, sentenceRight, typedRight, type Question } from './quiz';
 
 /** Accented letters offered as buttons, for keyboards that make them awkward. */
 const ACCENTS: Record<string, string[]> = {
@@ -290,6 +290,8 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
 
 interface RebuildProps {
   phrase: Phrase;
+  /** "type": no word tiles, the whole sentence is typed from memory. Default: tiles. */
+  mode?: 'tiles' | 'type';
   language: Language;
   eyebrow: string;
   reward?: number;
@@ -300,8 +302,90 @@ interface RebuildProps {
 const tile =
   'h-10 px-3 rounded-control border border-line-strong bg-raised font-semibold cursor-pointer hover:bg-hover active:scale-95 transition-[background-color,transform] duration-(--t-fast) disabled:cursor-default';
 
-/** Put a finished sentence back together from its shuffled words. */
-export function RebuildBody({ phrase, language, eyebrow, reward, onResult, onDone }: RebuildProps) {
+/** A finished sentence again: back together from its shuffled words, or typed out in full. */
+export function RebuildBody(props: RebuildProps) {
+  return props.mode === 'type' ? <TypeSentence {...props} /> : <TileRebuild {...props} />;
+}
+
+/** The harder form: the meaning is shown and the sentence is typed from memory. */
+function TypeSentence({ phrase, language, eyebrow, reward, onResult, onDone }: RebuildProps) {
+  const [typed, setTyped] = useState('');
+  const [result, setResult] = useState<boolean | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (result !== null || typed.trim() === '') return;
+    const ok = sentenceRight(phrase, typed);
+    setResult(ok);
+    onResult?.(ok);
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2 className="text-lg font-bold mt-1.5 leading-snug">Type the sentence in {language.name}</h2>
+        <p className="text-ink-2 mt-0.5">“{phrase.en.replace('___', '…')}”</p>
+      </div>
+      <form onSubmit={submit} className="flex flex-col gap-3">
+        <input
+          ref={input}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          disabled={result !== null}
+          placeholder={`The whole sentence, in ${language.name}…`}
+          aria-label={`The sentence in ${language.name}`}
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          className={cn(
+            'h-12 w-full rounded-control border bg-bg px-3 font-semibold outline-none focus:border-accent',
+            result === null ? 'border-line-strong' : result ? 'border-good text-good' : 'border-bad text-bad',
+          )}
+        />
+        {result === null && (
+          <>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(ACCENTS[language.id] ?? []).map((a) => (
+                <button
+                  type="button"
+                  key={a}
+                  onClick={() => {
+                    setTyped((t) => t + a);
+                    input.current?.focus();
+                  }}
+                  className="size-9 rounded-control border border-line bg-raised font-semibold cursor-pointer hover:bg-hover hover:border-line-strong active:scale-95 transition-[background-color,transform] duration-(--t-fast)"
+                >
+                  {a}
+                </button>
+              ))}
+              <span className="text-xs text-muted ml-1">Accents, capitals and punctuation are forgiven.</span>
+            </div>
+            <Button variant="primary" size="lg" block disabled={typed.trim() === ''} onClick={() => submit()}>
+              Check
+            </Button>
+          </>
+        )}
+      </form>
+      {result !== null && (
+        <>
+          {!result && (
+            <p className="text-sm text-ink-2">
+              The sentence is: <Foreign>{phrase.words.map((w) => w.it).join(' ')}</Foreign>
+            </p>
+          )}
+          <GrammarNotes phrase={phrase} language={language} reveal wrongOrder={!result} />
+          <Result right={result} reward={reward} onContinue={() => onDone(result)}>
+            <Foreign>{phrase.it}</Foreign>
+          </Result>
+        </>
+      )}
+    </div>
+  );
+}
+
+function TileRebuild({ phrase, language, eyebrow, reward, onResult, onDone }: RebuildProps) {
   const [tiles] = useState(() => {
     const ids = phrase.words.map((_, i) => i);
     let order = shuffle(ids);
@@ -319,6 +403,45 @@ export function RebuildBody({ phrase, language, eyebrow, reward, onResult, onDon
     setResult(ok);
     onResult?.(ok);
   };
+  const left = tiles.filter((id) => !placed.includes(id));
+
+  // Typing: the first letters of a word place it.
+  const [typed, setTyped] = useState('');
+  const typeBox = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // Not on a touch screen, where focusing would bring the keyboard up over the tiles.
+    if (window.matchMedia('(pointer: fine)').matches) typeBox.current?.focus();
+  }, []);
+  const tryType = (text: string, confirmed: boolean) => {
+    const hit = completes(text, left.map((id) => phrase.words[id].it), confirmed);
+    if (hit === null) return setTyped(text.trimStart());
+    setPlaced([...placed, left[hit]]);
+    setTyped('');
+  };
+
+  // Dragging: a placed word dropped on another takes its position; the rest shuffle along.
+  const box = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
+  const drop = (from: number, x: number, y: number) => {
+    const els = [...(box.current?.querySelectorAll<HTMLElement>('[data-placed]') ?? [])];
+    let to = from;
+    let nearest = Infinity;
+    els.forEach((el) => {
+      const i = Number(el.dataset.placed);
+      if (i === from) return;
+      const r = el.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (d < nearest) {
+        nearest = d;
+        to = i;
+      }
+    });
+    // Only a drop on or right beside another word counts; anywhere else the word goes back.
+    if (to === from || nearest > 60) return;
+    const next = [...placed];
+    next.splice(to, 0, ...next.splice(from, 1));
+    setPlaced(next);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -328,33 +451,64 @@ export function RebuildBody({ phrase, language, eyebrow, reward, onResult, onDon
         <p className="text-ink-2 mt-0.5">“{phrase.en.replace('___', '…')}”</p>
       </div>
       <div
+        ref={box}
         aria-label="Your sentence"
         className="min-h-14 rounded-control border border-dashed border-line-strong p-2 flex flex-wrap items-center gap-1.5"
+        onClick={(e) => e.target === e.currentTarget && typeBox.current?.focus()}
       >
-        {placed.length === 0 && <span className="text-sm text-muted px-1.5">Tap the words in order.</span>}
         {placed.map((id, i) => (
           <motion.button
             layout
             layoutId={`tile-${phrase.id}-${id}`}
             key={id}
             type="button"
+            data-placed={i}
+            drag={result === null && placed.length > 1}
+            dragSnapToOrigin
+            dragElastic={1}
+            whileDrag={{ scale: 1.06, zIndex: 5 }}
+            onDragStart={() => (dragged.current = true)}
+            onDragEnd={(_, info) => {
+              drop(i, info.point.x - window.scrollX, info.point.y - window.scrollY);
+              // The click that ends a drag must not also take the word out.
+              setTimeout(() => (dragged.current = false), 0);
+            }}
             className={cn(
               tile,
+              'touch-none',
               result !== null &&
                 (normalize(phrase.words[id].it) === normalize(phrase.words[i].it) ? 'border-good text-good' : 'border-bad text-bad bg-bad-soft'),
             )}
             disabled={result !== null}
-            onClick={() => setPlaced(placed.filter((_, j) => j !== i))}
-            title="Take this word out"
+            onClick={() => !dragged.current && setPlaced(placed.filter((_, j) => j !== i))}
+            title={placed.length > 1 ? 'Drag to move it, tap to take it out' : 'Tap to take it out'}
           >
             {phrase.words[id].it}
           </motion.button>
         ))}
+        {result === null && !done && (
+          <input
+            ref={typeBox}
+            value={typed}
+            onChange={(e) => tryType(e.target.value, /\s$/.test(e.target.value))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                tryType(typed, true);
+              } else if (e.key === 'Backspace' && typed === '' && placed.length > 0) setPlaced(placed.slice(0, -1));
+            }}
+            placeholder={placed.length === 0 ? 'Tap the words in order, or start typing one…' : 'or type…'}
+            aria-label="Type the start of a word to place it"
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="h-10 flex-1 min-w-24 bg-transparent px-1.5 text-sm font-semibold outline-none placeholder:font-normal placeholder:text-muted"
+          />
+        )}
       </div>
       <div className="min-h-10 flex flex-wrap gap-1.5">
-        {tiles
-          .filter((id) => !placed.includes(id))
-          .map((id) => (
+        {left.map((id) => (
             <motion.button
               layout
               layoutId={`tile-${phrase.id}-${id}`}
@@ -365,7 +519,7 @@ export function RebuildBody({ phrase, language, eyebrow, reward, onResult, onDon
             >
               {phrase.words[id].it}
             </motion.button>
-          ))}
+        ))}
       </div>
       {result === null ? (
         <Button variant="primary" size="lg" block disabled={!done} onClick={check}>

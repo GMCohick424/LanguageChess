@@ -152,3 +152,23 @@ export function practiceWord(
   if (seen.length > 0) return { ...pick(seen), fresh: false };
   return next ? { ...next, fresh: true } : null;
 }
+
+/**
+ * Typing to place a word in a rebuild: which of the words still to place the typed letters stand
+ * for, as an index into `remaining`, or null when it is not yet clear. One letter is enough when
+ * only one remaining word starts with it; a word that is also the start of another (un, una) is
+ * placed once it is typed in full and confirmed with a space or Enter.
+ */
+export function completes(typed: string, remaining: readonly string[], confirmed = false): number | null {
+  const t = normalize(typed);
+  if (t === '') return null;
+  const words = remaining.map(normalize);
+  const starts = [...new Set(words.filter((w) => w.startsWith(t)))];
+  if (starts.length === 1 || (confirmed && starts.includes(t))) return words.indexOf(starts.length === 1 ? starts[0] : t);
+  return null;
+}
+
+/** Is a whole typed sentence right? Accents, capitals and punctuation are forgiven. */
+export function sentenceRight(phrase: Phrase, input: string): boolean {
+  return normalize(input) === normalize(phrase.words.map((w) => w.it).join(' '));
+}

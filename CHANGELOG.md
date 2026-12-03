@@ -3,6 +3,12 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.10-alpha
+Three changes to the sentence rebuild in Classic chess.
+- **Drag to reorder.** A word already in your sentence can be dragged onto another to take its place; the rest shuffle along. Tapping a word still takes it out.
+- **Type to place.** Start typing a word and it drops into the sentence as soon as the letters fit only one of the words left ("t" is enough for *treno* if nothing else starts with t). Where one word starts another (*un*, *una*), type it in full and press space or Enter. Backspace on an empty box takes the last word out. On a computer the box is ready to type in straight away; on a phone tap the sentence box first.
+- **Typing the whole sentence, later on.** The rebuild gets harder as it goes: with tiles at first, then with no tiles at all — the English is shown and you type the sentence from memory. That happens for a sentence you have rebuilt correctly before, and from the third sentence of a game on. Accents, capitals and punctuation are forgiven. Same two tokens.
+
 ## 1.0.9-alpha
 - **Violet accent in place of gold.** The gold accent sat too close to the amber used for inaccuracies and dev tools. The accent (buttons, the selected item, the sentence slots, token badges, the last-move squares) is now violet, a colour nothing else on the site uses, so green, red, blue and amber stand out where they appear. Both dark and light modes.
 
