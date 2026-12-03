@@ -1,11 +1,11 @@
 # Handoff — where things stand
 
-Updated 2 December 2026, at version **1.0.0-alpha.3**. Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
+Updated 2 December 2026, at version **1.0.4-alpha**. Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
 
 ## State
 
-- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.0-alpha.2** (commit `3816827`, pushed 2 December 2026 at the owner's request).
-- **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. 1.0.0-alpha.3 (word-for-word line and grammar notes) is on disk and not yet committed.
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.0-alpha.3** (commit `52d1894`, pushed 2 December 2026 at the owner's request).
+- **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. 1.0.4-alpha (wrong-order explanation, expressions asked whole) is on disk and not yet committed.
 - **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
 - Run with `npm start`. Tests: `npm test` (117 passing). Build: `npm run build`.
 
@@ -35,7 +35,7 @@ Classic: a move, typed and multiple-choice claims, the hint arrow, peek, checkma
 - **Ask before pushing.** Commit and push only when told to; they have said "not yet" before. Once they say push, push and confirm the deploy.
 - **No hosting changes** until they ask. They want to move to proper hosting later (steps are listed below) but said not to change anything yet.
 - **Translations must be sourced.** Check new language content against real dictionaries (WordReference, Treccani, RAE, Larousse, TLFi), not from memory, and say plainly what could not be confirmed. Collins, Cambridge and Reverso block automated access.
-- **Bump the version** in `package.json` for each round of work and add a `CHANGELOG.md` entry. The version shows in Settings, and in the sidebar in dev mode.
+- **Bump the version** in `package.json` for each round of work (`1.0.N-alpha`, N up by one each time) and add a `CHANGELOG.md` entry. The version shows in Settings, and in the sidebar in dev mode.
 - **Future work goes in [NOTES.md](NOTES.md).**
 - Dev-only options belong in the dev panel, not the main controls.
 

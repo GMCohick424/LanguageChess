@@ -1,3 +1,4 @@
+import type { ExpressionIn } from '../../content/languages';
 import type { Phrase, Word } from '../../content/types';
 import { shuffle, type Rng } from './lesson';
 
@@ -20,6 +21,8 @@ export interface Question {
   answer?: number;
   /** For "cloze": the other sentence, in English and with the word blanked out. */
   cloze?: { en: string; before: string; after: string };
+  /** The word belongs to an expression (mi piace), so the question is about the whole of it. */
+  expression?: ExpressionIn;
 }
 
 /** The rung for a word, from how many times it has been answered correctly before. */
@@ -42,7 +45,9 @@ export function normalize(text: string): string {
 
 /** Is a typed answer right? Accents are forgiven. */
 export function typedRight(q: Question, input: string): boolean {
-  return normalize(input) === normalize(q.word.it);
+  const typed = normalize(input);
+  // Someone who types the whole expression has the word right too.
+  return typed === normalize(q.word.it) || (q.expression !== undefined && typed === normalize(q.expression.it));
 }
 
 export interface QuestionInput {
@@ -55,6 +60,8 @@ export interface QuestionInput {
   /** Every phrase that could supply a second sentence for "cloze", and the phrase the word came from. */
   phrases?: readonly Phrase[];
   fromPhraseId?: string;
+  /** The expression the word belongs to in its sentence, if any. */
+  expression?: ExpressionIn;
 }
 
 /**
@@ -62,6 +69,13 @@ export interface QuestionInput {
  * material (no second sentence for "cloze", no wrong answers for a picking rung).
  */
 export function makeQuestion(input: QuestionInput, rng: Rng = Math.random): Question {
+  const { expression } = input;
+  const q = build(input, rng);
+  // The gap in another sentence already gives the word its company.
+  return expression && q.rung !== 'cloze' ? { ...q, expression } : q;
+}
+
+function build(input: QuestionInput, rng: Rng): Question {
   const { word, pool } = input;
   const others = [...new Map(pool.filter((w) => w.it !== word.it).map((w) => [w.it, w])).values()];
 
@@ -100,8 +114,15 @@ export function makeQuestion(input: QuestionInput, rng: Rng = Math.random): Ques
     return { rung: 'type', word };
   }
 
-  const wrong = shuffle([...new Set(others.filter((w) => w.en !== word.en).map((w) => w.en))], rng).slice(0, 3);
+  // An expression is asked for its meaning as a whole: "mi piace" is "I like", not "is pleasing".
+  const meaning = input.expression?.en ?? word.en;
+  // The expression's own words are left out of the wrong answers: "to me" is half right for "mi piace".
+  const own = new Set((input.expression?.it ?? '').toLowerCase().split(' '));
+  const wrong = shuffle(
+    [...new Set(others.filter((w) => w.en !== word.en && w.en !== meaning && !own.has(w.it.toLowerCase())).map((w) => w.en))],
+    rng,
+  ).slice(0, 3);
   if (wrong.length === 0) return { rung: 'type', word };
-  const options = shuffle([word.en, ...wrong], rng);
-  return { rung: 'meaning', word, options, answer: options.indexOf(word.en) };
+  const options = shuffle([meaning, ...wrong], rng);
+  return { rung: 'meaning', word, options, answer: options.indexOf(meaning) };
 }

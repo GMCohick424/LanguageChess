@@ -33,9 +33,21 @@ function Note({ point, startOpen, fresh }: { point: GrammarPoint; startOpen: boo
 /**
  * How a sentence is put together, for an English speaker: the sentence word for word, and a
  * note on anything that differs from English. With `reveal`, notes the player has not met
- * open by themselves, once; after that they stay folded until tapped.
+ * open by themselves, once; after that they stay folded until tapped. Notes about word order
+ * open again whenever the sentence was rebuilt in the wrong order.
  */
-export function GrammarNotes({ phrase, language, reveal }: { phrase: Phrase; language: Language; reveal?: boolean }) {
+export function GrammarNotes({
+  phrase,
+  language,
+  reveal,
+  wrongOrder,
+}: {
+  phrase: Phrase;
+  language: Language;
+  reveal?: boolean;
+  /** The sentence was just rebuilt in the wrong order: open the notes about order again. */
+  wrongOrder?: boolean;
+}) {
   const points = pointsFor(language, phrase);
   // Read once, so a note does not fold itself the moment it is marked as seen.
   const [seen] = useState(loadSeenPoints);
@@ -47,7 +59,8 @@ export function GrammarNotes({ phrase, language, reveal }: { phrase: Phrase; lan
 
   const literal = wordForWord(phrase);
   // New notes first, then the ones already met.
-  const ordered = [...fresh, ...points.filter((p) => !fresh.includes(p))];
+  const again = wrongOrder ? points.filter((p) => p.order && !fresh.includes(p)) : [];
+  const ordered = [...fresh, ...again, ...points.filter((p) => !fresh.includes(p) && !again.includes(p))];
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-sm text-muted">
@@ -60,7 +73,7 @@ export function GrammarNotes({ phrase, language, reveal }: { phrase: Phrase; lan
         ))}
       </p>
       {ordered.map((p) => (
-        <Note key={p.id} point={p} startOpen={fresh.includes(p)} fresh={fresh.includes(p)} />
+        <Note key={p.id} point={p} startOpen={fresh.includes(p) || again.includes(p)} fresh={fresh.includes(p)} />
       ))}
     </div>
   );

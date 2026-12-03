@@ -6,7 +6,7 @@ import { botLevel, FULL_STRENGTH_ELO } from '../../chess/botLevels';
 import { evalMeaning, evalText } from '../../chess/chessNotes';
 import { material } from '../../chess/material';
 import { getEngine } from '../../chess/stockfish';
-import { LANGUAGES, wordKey, type Language } from '../../content/languages';
+import { LANGUAGES, expressionOf, wordKey, type Language } from '../../content/languages';
 import type { Category, Phrase, Word } from '../../content/types';
 import { defaultDev, loadDev, saveDev, type DevConfig } from '../../storage/devConfig';
 import { loadProgress } from '../../storage/progress';
@@ -154,6 +154,7 @@ export function GameScreen({
         close: [...(entry.forms ?? []), ...(entry.ant ?? [])],
         phrases: language.categories.flatMap((c) => c.phrases),
         fromPhraseId: phraseId,
+        expression: expressionOf(language, category.phrases.find((p) => p.id === phraseId), word.it),
       }),
       language,
       eyebrow: 'Strong move · claim your word',

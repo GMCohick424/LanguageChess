@@ -57,3 +57,25 @@ describe('makeQuestion', () => {
     expect(makeQuestion({ word: pool[2], rung: 'meaning', pool: [] }).rung).toBe('type');
   });
 });
+
+describe('questions about expressions', () => {
+  const piace = { it: 'piace', en: 'is pleasing' };
+  const pool = [piace, { it: 'posto', en: 'place' }, { it: 'questo', en: 'this' }, { it: 'molto', en: 'a lot' }];
+  const expression = { it: 'mi piace', en: 'I like', before: 'mi', after: '' };
+
+  it('asks what the whole expression means, not the lone word', () => {
+    const q = makeQuestion({ word: piace, rung: 'meaning', pool, expression });
+    expect(q.expression).toBe(expression);
+    expect(q.options![q.answer!]).toBe('I like');
+    expect(q.options).not.toContain('is pleasing');
+    const withMi = makeQuestion({ word: piace, rung: 'meaning', pool: [...pool, { it: 'mi', en: 'to me' }], expression });
+    expect(withMi.options).not.toContain('to me');
+  });
+
+  it('accepts the missing word or the whole expression when typed', () => {
+    const q = makeQuestion({ word: piace, rung: 'type', pool, expression });
+    expect(typedRight(q, 'piace')).toBe(true);
+    expect(typedRight(q, 'Mi piace')).toBe(true);
+    expect(typedRight(q, 'mi')).toBe(false);
+  });
+});

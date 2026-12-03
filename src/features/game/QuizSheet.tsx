@@ -87,6 +87,7 @@ export function QuizBody({ q, language, eyebrow, reward, after, onResult, onDone
   const [result, setResultState] = useState<boolean | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const typing = q.rung === 'type' || q.rung === 'cloze';
+  const x = q.expression;
   const setResult = (right: boolean) => {
     setResultState(right);
     onResult?.(right);
@@ -126,13 +127,24 @@ export function QuizBody({ q, language, eyebrow, reward, after, onResult, onDone
         <h2 className="text-lg font-bold mt-1.5 leading-snug">
           {q.rung === 'meaning' && (
             <>
-              What does <Foreign>{q.word.it}</Foreign> mean?
+              What does <Foreign>{x ? x.it : q.word.it}</Foreign> mean?
             </>
           )}
-          {q.rung === 'pick' && <>Which word means “{q.word.en}” in {language.name}?</>}
-          {q.rung === 'type' && <>Type “{q.word.en}” in {language.name}.</>}
+          {q.rung === 'pick' && !x && <>Which word means “{q.word.en}” in {language.name}?</>}
+          {q.rung === 'type' && !x && <>Type “{q.word.en}” in {language.name}.</>}
+          {(q.rung === 'pick' || q.rung === 'type') && x && (
+            <>
+              {q.rung === 'pick' ? 'Which word completes' : 'Type the missing word of'} “{x.en}” in {language.name}?
+            </>
+          )}
           {q.rung === 'cloze' && <>Fill the gap in a different sentence.</>}
         </h2>
+        {(q.rung === 'pick' || q.rung === 'type') && x && (
+          <div className="mt-2.5 rounded-control bg-raised border border-line p-3 font-semibold">
+            {x.before} <span className="text-accent">_____</span> {x.after}
+            <span className="block text-sm font-normal text-muted mt-0.5">The missing word alone means “{q.word.en}”.</span>
+          </div>
+        )}
         {q.rung === 'cloze' && q.cloze && (
           <div className="mt-2.5 rounded-control bg-raised border border-line p-3">
             <div className="text-sm text-muted">{q.cloze.en}</div>
@@ -219,7 +231,16 @@ export function QuizBody({ q, language, eyebrow, reward, after, onResult, onDone
 
       {result !== null && (
         <Result right={result} reward={reward} onContinue={() => onDone(result)}>
-          <Foreign>{q.word.it}</Foreign> means “{q.word.en}”.{after ? ` ${after(result)}` : ''}
+          {x ? (
+            <>
+              <Foreign>{x.it}</Foreign> means “{x.en}”. On its own, <Foreign>{q.word.it}</Foreign> is “{q.word.en}”.
+            </>
+          ) : (
+            <>
+              <Foreign>{q.word.it}</Foreign> means “{q.word.en}”.
+            </>
+          )}
+          {after ? ` ${after(result)}` : ''}
         </Result>
       )}
     </div>
@@ -276,7 +297,11 @@ export function RebuildBody({ phrase, language, eyebrow, reward, onResult, onDon
             layoutId={`tile-${phrase.id}-${id}`}
             key={id}
             type="button"
-            className={tile}
+            className={cn(
+              tile,
+              result !== null &&
+                (normalize(phrase.words[id].it) === normalize(phrase.words[i].it) ? 'border-good text-good' : 'border-bad text-bad bg-bad-soft'),
+            )}
             disabled={result !== null}
             onClick={() => setPlaced(placed.filter((_, j) => j !== i))}
             title="Take this word out"
@@ -308,7 +333,12 @@ export function RebuildBody({ phrase, language, eyebrow, reward, onResult, onDon
       ) : (
         <>
           {/* Shown with the answer, not before: the word-for-word line would give the order away. */}
-          <GrammarNotes phrase={phrase} language={language} reveal />
+          {!result && (
+            <p className="text-sm text-ink-2">
+              The words in red are out of place. The right order: <Foreign>{phrase.words.map((w) => w.it).join(' ')}</Foreign>
+            </p>
+          )}
+          <GrammarNotes phrase={phrase} language={language} reveal wrongOrder={!result} />
           <Result right={result} reward={reward} onContinue={() => onDone(result)}>
             <Foreign>{phrase.it}</Foreign>
           </Result>

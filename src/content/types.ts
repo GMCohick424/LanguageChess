@@ -95,6 +95,15 @@ export interface GrammarPoint {
   example: string;
   /** One or two short sentences, with the literal English in quotes. */
   body: string;
-  /** Whether a sentence shows this point. Gets the sentence's words in lower case. */
-  test: (words: string[]) => boolean;
+  /** About the order of the words: opened again whenever a rebuilt sentence comes out in the wrong order. */
+  order?: boolean;
+  /** Whether a sentence shows this point. Gets the sentence's words in lower case, and the sentence. */
+  test: (words: string[], phrase: Phrase) => boolean;
+}
+
+/** Words that only make sense together, with what they mean as a whole. */
+export interface Expression {
+  /** The words, lower case, in order and side by side. */
+  words: string[];
+  en: string;
 }

@@ -39,6 +39,14 @@ describe('Italian grammar notes', () => {
     }
   });
 
+  it('explains the order of an exclamation, a describing word and a question', () => {
+    expect(ids('cs-3')).toContain('it-che-exclamation');
+    expect(ids('pe-5')).not.toContain('it-che-exclamation');
+    expect(ids('fo-5')).toContain('it-adjective-after');
+    expect(ids('tr-3')).toContain('it-question-order');
+    expect(ids('we-2')).not.toContain('it-question-order');
+  });
+
   it('never shows more than four notes on one sentence', () => {
     for (const ph of italian.categories.flatMap((c) => c.phrases)) expect(pointsFor(italian, ph).length, ph.id).toBeLessThanOrEqual(4);
   });

@@ -3,7 +3,8 @@ import { frenchCategories, frenchLexicon } from './french';
 import { germanCategories, germanLexicon } from './german';
 import { spanishCategories, spanishLexicon } from './spanish';
 import { italianPoints } from './italian/points';
-import type { Category, GrammarPoint, Lexicon, Phrase, WordInfo } from './types';
+import { italianExpressions } from './italian/expressions';
+import type { Category, Expression, GrammarPoint, Lexicon, Phrase, WordInfo } from './types';
 
 export type LanguageId = 'it' | 'es' | 'fr' | 'de';
 
@@ -26,6 +27,8 @@ export interface Language {
   wordInfo: (phraseId: string, word: string) => WordInfo | undefined;
   /** Notes on what differs from English, where they have been written. */
   points?: GrammarPoint[];
+  /** Words that are asked about together, where they have been written. */
+  expressions?: Expression[];
   /** Dictionary page for a word. */
   lookupUrl: (word: string) => string;
   /** Free build, time trial and daily puzzle exist for this language. */
@@ -47,6 +50,7 @@ export const LANGUAGES: Language[] = [
     lexicon: italianLexicon,
     wordInfo: italianWordInfo,
     points: italianPoints,
+    expressions: italianExpressions,
     lookupUrl: (w) => `https://www.wordreference.com/iten/${head(w)}`,
     sentenceModes: true,
   },
@@ -107,11 +111,40 @@ export function languageOf(categoryId: string): Language {
  */
 export const wordKey = (language: LanguageId, word: string) => (language === 'it' ? word : `${language}:${word}`);
 
+const plainWords = (phrase: Phrase) => phrase.words.map((w) => w.it.toLowerCase().replace(/[.,!?;:]/g, ''));
+
 /** The notes a sentence shows, most specific first. */
 export function pointsFor(language: Language, phrase: Phrase): GrammarPoint[] {
-  const words = phrase.words.map((w) => w.it.toLowerCase().replace(/[.,!?;:]/g, ''));
-  return (language.points ?? []).filter((p) => p.test(words));
+  const words = plainWords(phrase);
+  return (language.points ?? []).filter((p) => p.test(words, phrase));
 }
 
 /** The sentence one word at a time, in English: "I have · lost · the · my · passport". */
 export const wordForWord = (phrase: Phrase) => phrase.words.map((w) => w.en);
+
+/** An expression as it sits in one sentence: its words there, its meaning, and what surrounds one word of it. */
+export interface ExpressionIn {
+  it: string;
+  en: string;
+  /** The expression's other words before and after the word asked about. */
+  before: string;
+  after: string;
+}
+
+/** The expression a word belongs to in a sentence, if it belongs to one. The longest match wins. */
+export function expressionOf(language: Language, phrase: Phrase | undefined, word: string): ExpressionIn | undefined {
+  if (!phrase) return undefined;
+  const words = plainWords(phrase);
+  const at = phrase.words.findIndex((w) => w.it === word);
+  if (at < 0) return undefined;
+  let found: { start: number; e: Expression } | undefined;
+  for (const e of language.expressions ?? []) {
+    for (let start = Math.max(0, at - e.words.length + 1); start <= at; start++) {
+      if (e.words.every((x, i) => words[start + i] === x) && (!found || e.words.length > found.e.words.length)) found = { start, e };
+    }
+  }
+  if (!found) return undefined;
+  const { start, e } = found;
+  const part = (from: number, to: number) => phrase.words.slice(from, to).map((w) => w.it).join(' ');
+  return { it: part(start, start + e.words.length), en: e.en, before: part(start, at), after: part(at + 1, start + e.words.length) };
+}

@@ -16,7 +16,7 @@ Asked for by the owner during the revamp and deliberately postponed. Nothing bel
 4. **Teach the best sentences possible.** Prefer sentences that are natural and not confusing.
 5. **Explain the confusing ones, briefly.** Where a word means something different from its usual sense, is used slightly differently, or the word order differs from English, add a short note that is minimal but obvious.
 
-6. **Grammar notes** (started in 1.0.0-alpha.3): `src/content/italian/points.ts` has twelve notes on how Italian differs from English, shown once in the rebuild popup and then folded. They were written from general knowledge and still need checking against a grammar reference. Spanish, French and German need their own (`points` on the language in `src/content/languages.ts`). New sentences should get a note wherever a word, usage or word order would surprise an English speaker.
+6. **Grammar notes** (started in 1.0.0-alpha.3): `src/content/italian/points.ts` has fifteen notes on how Italian differs from English, shown once in the rebuild popup and then folded (notes about word order open again after a wrong rebuild). `src/content/italian/expressions.ts` has twenty-eight expressions that are asked whole (mi piace = "I like"). They were written from general knowledge and still need checking against a grammar reference. Spanish, French and German need their own (`points` and `expressions` on the language in `src/content/languages.ts`). New sentences should get a note wherever a word, usage or word order would surprise an English speaker.
 
 Where it goes: `src/content/<language>/`. How to add content: `docs/content-guide.md`.
 
@@ -34,4 +34,4 @@ Where it goes: `src/content/<language>/`. How to add content: `docs/content-guid
 ## Decisions
 
 - **1.0 revamp:** dark first with a light option; one accent colour; Classic chess is the default way to play; colour schemes, study modes and the free sentence builder were removed.
-- **Versioning:** the revamp is `1.0.0-alpha.N` on disk only. The live site stays on 0.25.2 until the owner decides to release.
+- **Versioning** (owner, 2 December 2026): `1.0.N-alpha`, where N goes up by one for each round of work. No number after "alpha". The earlier `1.0.0-alpha.1` to `.3` count as patches 1 to 3.

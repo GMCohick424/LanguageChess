@@ -3,6 +3,13 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.4-alpha
+Version numbers change shape here: the count that used to follow "alpha" is now the patch number, so 1.0.0-alpha.3 is followed by 1.0.4-alpha.
+- **Wrong order explained.** When a rebuilt sentence comes out in the wrong order, the words that are out of place turn red, the right order is shown, and any note about word order opens again, even if you have seen it before.
+- **Four notes about order** for Italian: exclamations with che ("che bella giornata": no "a", and the describing word stays beside its noun), describing words after the noun (vino rosso), the verb first in questions (parte il treno), and "me" before the verb. Fifteen notes in all.
+- **Expressions are asked whole.** A word that only makes sense with its neighbour is no longer asked alone: the question is "What does *mi piace* mean?" with the answer "I like", not "What does *piace* mean?" with "is pleasing". On the harder rungs you fill in the missing word of the expression, and typing the whole expression counts. The answer still shows what the word means on its own. Twenty-eight Italian expressions so far (mi piace, ho bisogno di, per favore, ci vediamo, in ritardo, a che ora…).
+- Like the notes, the expressions are written from general knowledge and not yet checked against a reference. Spanish, French and German have none.
+
 ## 1.0.0-alpha.3
 - **Word for word.** After you check a rebuilt sentence, the popup shows it one word at a time in English ("I have · lost · the · my · passport"). It appears with the answer, not before, because it would give the order away.
 - **Grammar notes.** Under that line, a short note on anything in the sentence that works differently from English: "the my" (il mio), the two-word past (ho perso), having hunger or years, "it pleases me" (mi piace), the polite "you", and more — twelve for Italian so far. A note opens by itself the first time you meet it (two at most per sentence), marked New; after that it stays folded until you tap it.

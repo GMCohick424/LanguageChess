@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import type { Language } from '../../content/languages';
+import { expressionOf, type Language } from '../../content/languages';
 import { getEngine } from '../../chess/stockfish';
 import { isBrilliant } from '../../chess/chessNotes';
 import { LEVELS, assignLabels, distractorPool, lookup, moveLevel, naturalness, type Label, type Level } from '../game/lesson';
@@ -9,7 +9,8 @@ import { moveKey, toCandidate, type Candidate } from '../../chess/session';
 import { ALL_MOVES } from '../game/useGame';
 import { Button, Card, Chip, Eyebrow, cn } from '../../ui';
 import { LevelChip } from '../game/MoveCard';
-import { RebuildBody } from '../game/QuizSheet';
+import { QuizBody, RebuildBody } from '../game/QuizSheet';
+import { makeQuestion, type Rung } from '../game/quiz';
 import { resetSeenPoints } from '../../storage/points';
 import { SentenceStrip } from '../game/SentenceStrip';
 import { DevSlider, KIND_NAME, KIND_TEXT, devInput, devTable } from './bits';
@@ -53,11 +54,14 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rebuildRun, setRebuildRun] = useState(0);
+  const [rung, setRung] = useState<Rung>('meaning');
 
   const phrases = language.categories.flatMap((c) => c.phrases);
   const phrase = phrases[phraseIndex % phrases.length];
   const category = language.categories.find((c) => c.phrases.includes(phrase))!;
   const target = phrase.words[0];
+  // A word of this phrase that belongs to an expression, for the sample question.
+  const inExpression = [...phrase.words].reverse().find((w) => expressionOf(language, phrase, w.it));
 
   let valid = true;
   try {
@@ -263,6 +267,22 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
           </button>
           .
         </p>
+        {inExpression && (
+          <div className="max-w-xl rounded-card border border-line bg-bg p-4">
+            <QuizBody
+              key={`${phrase.id}-${rebuildRun}-${rung}`}
+              q={makeQuestion({
+                word: inExpression,
+                rung,
+                pool: category.phrases.flatMap((p) => p.words),
+                expression: expressionOf(language, phrase, inExpression.it),
+              })}
+              language={language}
+              eyebrow={`Sample question about an expression · ${rung}`}
+              onDone={() => setRung(rung === 'meaning' ? 'pick' : rung === 'pick' ? 'type' : 'meaning')}
+            />
+          </div>
+        )}
         <div className="max-w-xl rounded-card border border-line bg-bg p-4">
           <RebuildBody
             key={`${phrase.id}-${rebuildRun}`}
