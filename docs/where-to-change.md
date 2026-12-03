@@ -130,6 +130,7 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change desktop vs phone layout | `styles.css` | The `@media` blocks; `--board` sets the board size |
 | Add something to the sandbox, or a preset position | `components/Sandbox.tsx` | `POSITIONS` and the three sections |
 | Change the Elo estimate | `game/elo.ts` | `eloFromAcpl` (the curve), `LOSS_CAP`, `MIN_MOVES`, `moveAccuracy`; moves are recorded in `game/useGame.ts` (`movesRef`) and shown in `components/DevPanel.tsx` |
+| Change the dev notes pop-up, or where notes are sent | `components/DevNotes.tsx`, `storage/devNotes.ts` | `REPO`, `ISSUE_PREFIX`, `issueUrl`, `devEnabled` (the `?dev=1` switch); the button is in the top bar in `App.tsx` |
 | Add a dev-panel control | `components/DevPanel.tsx` and `DevConfig` in `storage/progress.ts` | |
 | Change spoken audio | `components/PhrasePanel.tsx` | `speak` |
 

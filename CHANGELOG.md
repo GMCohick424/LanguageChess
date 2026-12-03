@@ -3,6 +3,10 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.25.0
+- **Dev notes** (owner only): a "📝 Note" button beside the version badge opens a small pop-up for jotting down suggestions while using the site. Each note is saved in the browser with the screen, version and settings it was written on. "Send to GitHub" opens a new issue on the repository with all waiting notes filled in (title starts with `[suggestion]`); "Copy" puts them on the clipboard instead.
+- The button only shows when running locally, or in a browser that has opened the site once with `?dev=1` on the address (`?dev=0` hides it again).
+
 ## 0.24.0
 - **Bot level by rating.** A "Your opponent" slider at the top of the home page replaces Easy / Medium / Hard with thirteen named levels, from New to chess (Elo 400) through Club player (1500), Expert (2100), Master (2300), International Master (2450) and Grandmaster (2600) to the full engine.
 - The rating bands are the published ones: US Chess rating classes (Class H 400–599 up to Class A 1800–1999, Expert 2000–2199, National Master 2200+) and the FIDE title thresholds (FIDE Master 2300, International Master 2400, Grandmaster 2500). The plain names below Expert (Beginner, Intermediate, Advanced…) are everyday labels, not official titles; each level shows the official band it sits in.

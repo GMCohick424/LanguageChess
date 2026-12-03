@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LANGUAGES, getLanguage } from './data/languages';
 import type { Category } from './data/types';
 import { Game, type GameSummaryData } from './components/Game';
+import { DevNotes } from './components/DevNotes';
 import { Home } from './components/Home';
 import { Mistakes } from './components/Mistakes';
 import { Sandbox } from './components/Sandbox';
@@ -11,6 +12,7 @@ import { StoryGame } from './components/StoryGame';
 import { Summary } from './components/Summary';
 import { parseChallenge, type Challenge } from './game/daily';
 import { reviewCategory } from './game/review';
+import { devEnabled } from './storage/devNotes';
 import type { StartFrom } from './game/useGame';
 import { isDark, loadProgress, loadSettings, saveSettings, type Mistake, type Settings } from './storage/progress';
 
@@ -45,6 +47,9 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(screenFromLink);
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const language = getLanguage(settings.language);
+  // Owner-only notes: on when running locally, or after opening the site once with ?dev=1.
+  const [devOn] = useState(() => devEnabled(window.location.search, import.meta.env.DEV));
+  const [notesOpen, setNotesOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
@@ -99,6 +104,11 @@ export function App() {
           <span className="version" title="Development version — see CHANGELOG.md">
             v{__APP_VERSION__} · dev
           </span>
+          {devOn && (
+            <button className="notes-button" onClick={() => setNotesOpen(true)} title="Write a dev note">
+              📝 Note
+            </button>
+          )}
         </div>
         <div className="topbar-right">
           <button
@@ -208,6 +218,13 @@ export function App() {
           <Summary data={screen.data} language={language} onAgain={() => play(screen.data.category)} onHome={home} />
         )}
       </main>
+      {notesOpen && (
+        <DevNotes
+          screen={screen.name === 'game' ? `game: ${screen.category.name}` : screen.name}
+          context={`${language.name} · ${settings.playStyle} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
+          onClose={() => setNotesOpen(false)}
+        />
+      )}
     </div>
   );
 }

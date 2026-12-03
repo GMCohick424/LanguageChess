@@ -30,6 +30,8 @@ Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox
 
 - **0.24.0**: bot level picker on the home page, thirteen named levels by Elo (US Chess classes and FIDE title thresholds, checked online on 2 December 2026). 1320 and up use Stockfish's `UCI_Elo`; below that the bot is weakened by hand (`slipChance`) and the ratings are uncalibrated guesses. Checked: the engine returns moves at 400, 1500, 2300 and full strength, and analysis still runs at full strength afterwards. Not checked: whether any level actually plays at its stated rating, and a full game at each level.
 
+- **0.25.0**: dev notes pop-up. The owner writes suggestions in the app; they arrive as GitHub issues whose titles start with `[suggestion]`. **At the start of any review, read them:** `gh issue list --repo GMCohick424/LanguageChess --search "[suggestion] in:title" --state open`. Notes the owner has not sent yet exist only in their browser.
+
 ## Open items
 
 1. **German is unverified.** `src/data/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/data/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.
