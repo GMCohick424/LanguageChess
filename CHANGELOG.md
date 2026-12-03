@@ -3,6 +3,32 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.0-alpha.2
+The rest of the 1.0 revamp: every screen is now in the new design and the old stylesheet is gone. Not released; the live site stays on 0.25.2.
+- **Summary rebuilt.** Result headline, three tiles that count up, the recall check as a card with a progress bar, the phrases you built, and words to review.
+- **Mistakes list rebuilt** (Review, second tab): a card per missed word with its position, the move played in red and the best move in green, and a button to try it again. "Clear all" asks first, in place.
+- **Daily puzzle and Time trial rebuilt** on the same board frame as the game. The clock, "mate in N" and tries are small readouts beside the sentence and under the board; the result is a sheet over the board; the share buttons say when the text was copied.
+- **Welcome and Tutorial rebuilt** as a full-screen stepper with a progress bar. The tour chapter now describes Classic chess, Word hunt and the sidebar; mentions of free build and colour schemes are gone.
+- **Settings** is grouped into Play, Display, Sound and About. Sound (say finished sentences aloud) is now here as well as in the game's Options tab.
+- **Dev tools rebuilt:** the dev panel, the sandbox and dev notes (now a dialog).
+- **Removed:** `src/styles.css` (4,008 lines) and the old components it styled (`PhrasePanel`, `QuizCard`, `SentenceBanner`, `WordOverlay`, `LegacySegmented`). Styling is Tailwind classes plus `src/styles/tokens.css`.
+- With animations set to Off, nothing fades or moves anywhere.
+- **Docs rewritten** for the new layout. `docs/NOTES.md` is new: the one place for planned work and ideas.
+- **Held back:** the language content work (more Italian subjects; Spanish, French and German caught up and checked) is written up in `docs/NOTES.md` and not started.
+
+## 1.0.0-alpha.1
+The start of the 1.0 revamp: a new frame around the app and a reorganised codebase. Not released; the live site stays on 0.25.2 until 1.0 is ready. The summary, daily puzzle, time trial, welcome, tutorial and dev tools were still the old designs at this point; alpha.2 rebuilds them.
+- **New shell.** A left sidebar (Play, Review, Daily puzzle, Time trial, Progress, language, Settings, light / dark) from 1024px wide; a header and a five-item tab bar below that. Dark by default.
+- **Every screen has an address** (`#/play`, `#/game/travel`, `#/review`…), so back, forward and refresh work. Shared `#puzzle=` and `#trial=` links still open.
+- **Home rebuilt** in the new design: a "continue" card for your next subject, your opponent's level, the two ways to play as selectable cards (Classic chess first), subjects as cards with progress rings, and your streak, words due and words learned at the side.
+- **Game screen rebuilt.** The sentence sits above the board with a slot per word; a strip for each player shows the level, pieces taken and whose turn it is; tokens are a bar of three buttons with their costs; the side panel keeps its three tabs (This move, Phrases, Options). Claiming a word, the quiz and rebuilding a sentence all use one sheet that slides up over the board and turns green or red. The end of a game is a sheet over the board leading to the summary. On a phone the sheets come up from the bottom of the screen. The rules of play are unchanged.
+- **Progress page** (new): words learned, due today, streak, mistakes, a ring per subject, time-trial bests.
+- **Review page** (new): words due with a Start review button, and saved mistakes on a second tab.
+- **Settings** is a dialog opened from the sidebar.
+- **Removed:** the ten colour schemes (now Appearance: System / Light / Dark), the three study modes (the move explanation now always shows both the word and the chess reasons), and the free-build sentence builder. The daily puzzle and time trial are unchanged.
+- **Classic chess is the default** way to play for new players. Anyone who played before keeps Word hunt until they change it. An old colour scheme carries over as light or dark.
+- **Code:** Tailwind v4, `motion`, Inter and JetBrains Mono (self-hosted), shared interface pieces in `src/ui`. Files regrouped by feature (`app`, `ui`, `chess`, `content`, `features/*`, `storage`). `storage/progress.ts` split into settings, progress, mistakes, dev config and `chess/botLevels.ts`; the quick modes split into `DailyPuzzle`, `TimeTrial` and `shared`; chess logic both game hooks used moved to `chess/session.ts`. The old stylesheet stays, in its own layer, until the last old screen is replaced.
+
 ## 0.25.2
 - Settings moved from the bottom of the home page into a "⚙ Settings" dropdown at the top left, beside the logo, so they can be reached from any screen. On a phone the button is the gear alone and the panel spans the screen.
 - The "v… · dev" badge in the top bar now shows only in dev mode. Everyone else finds the version number at the bottom of the Settings panel. (From the owner's dev note, issue 2.)

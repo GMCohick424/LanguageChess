@@ -1,83 +1,120 @@
 # Architecture
 
-LanguageChess is a static web app. There is no server and no accounts: the chess rules, the chess engine, the Italian content and all saved progress live in the browser.
+LanguageChess is a static web app. There is no server and no accounts: the chess rules, the chess engine, the language content and all saved progress live in the browser.
 
 - **Build:** Vite + React + TypeScript
+- **Styling:** Tailwind v4, with every colour, radius and timing defined once in `src/styles/tokens.css`
+- **Animation:** [motion](https://motion.dev); icons from lucide-react; Inter and JetBrains Mono, self-hosted
 - **Chess rules:** [chess.js](https://github.com/jhlywa/chess.js)
 - **Chess engine:** Stockfish (lite, single-threaded WASM) in a Web Worker
 - **Board:** [react-chessboard](https://github.com/Clariity/react-chessboard), with our own overlay for the word chips
 - **Storage:** `localStorage`
 - **Tests:** Vitest, covering the pure logic (no browser needed)
 
+## Layout of `src/`
+
+```
+app/        App.tsx (settings, navigation, which screen), Shell.tsx (sidebar, phone header and tab bar),
+            routes.ts (the address of every screen)
+ui/         shared pieces every screen is built from: Button, Card, Tabs, Segmented, Dialog, Sheet,
+            Chip, Slider, Switch, Progress, Toast
+styles/     index.css (Tailwind entry, base rules), tokens.css (colours, timings; dark and light)
+chess/      stockfish.ts (engine wrapper), session.ts (what both game hooks share), botLevels.ts,
+            book.ts, chessNotes.ts, elo.ts, material.ts, pieces.ts
+content/    types.ts, languages.ts, italian/, spanish/, french/, german/
+features/
+  home/       HomePage.tsx — the Play page
+  game/       GameScreen.tsx and its parts (SentenceStrip, PlayerStrip, WordChips, MoveCard, TokenBar,
+              PhraseList, QuizSheet), useGame.ts, lesson.ts, quiz.ts, speech.ts
+  summary/    Summary.tsx — end of game, with the recall check
+  review/     ReviewPage.tsx, Mistakes.tsx, review.ts
+  progress/   ProgressPage.tsx
+  modes/      DailyPuzzle.tsx, TimeTrial.tsx, shared.tsx (board and panels they share), useStory.ts, daily.ts
+  onboarding/ Tutorial.tsx — welcome question and tutorial
+  settings/   SettingsList.tsx — the Settings dialog's contents
+  dev/        DevPanel.tsx, Sandbox.tsx, DevNotes.tsx, notes.ts, bits.tsx (dev mode only)
+storage/    store.ts (read / write), settings.ts, progress.ts, mistakes.ts, devConfig.ts
+```
+
+Tests sit beside the code they test (`*.test.ts`).
+
 ## System diagram
 
 ```mermaid
 flowchart TB
-  subgraph UI["Screens and components (src/components)"]
-    App["App.tsx<br/>screen switch, theme, version badge"]
-    Home["Home.tsx<br/>mode and subject picker, settings"]
-    Game["Game.tsx<br/>word game screen"]
-    Story["StoryGame.tsx<br/>free build"]
-    Quick["QuickModes.tsx<br/>time trial, daily puzzle"]
-    Banner["SentenceBanner.tsx"]
-    Panel["PhrasePanel.tsx<br/>feedback, finished phrases"]
-    Overlay["WordOverlay.tsx<br/>word chips on the board"]
-    Dev["DevPanel.tsx"]
-    Summary["Summary.tsx"]
+  subgraph App["Frame (src/app)"]
+    AppTsx["App.tsx<br/>settings, navigation, dev mode"]
+    Shell["Shell.tsx<br/>sidebar, tab bar"]
+    Routes["routes.ts<br/>#/play, #/game/travel …"]
   end
 
-  subgraph Logic["Game logic (src/game)"]
-    useGame["useGame.ts<br/>word game state machine"]
-    useStory["useStory.ts<br/>sentence-building state machine"]
-    lesson["lesson.ts<br/>which move gets which word,<br/>move levels, phrase queue"]
-    notes["chessNotes.ts<br/>why a move is good or bad"]
-    book["book.ts<br/>opening book"]
-    daily["daily.ts<br/>puzzle seeds, start positions,<br/>streak, best scores"]
+  subgraph Screens["Screens (src/features)"]
+    Home["home/HomePage"]
+    Game["game/GameScreen<br/>Classic chess and Word hunt"]
+    Summary["summary/Summary"]
+    Review["review/ReviewPage, Mistakes"]
+    Modes["modes/DailyPuzzle, TimeTrial"]
+    Other["progress, onboarding, settings, dev"]
   end
 
-  subgraph Data["Italian content (src/data)"]
-    langs["languages.ts<br/>Italian, Spanish, French"]
-    phrases["italian/index.ts, more.ts, grammar.ts<br/>spanish/, french/<br/>subjects and phrases"]
-    lexicon["italian/lexicon.ts<br/>close words, opposites, wrong forms"]
-    info["italian/wordinfo.ts<br/>part of speech and features"]
-    trees["italian/story.ts<br/>branching sentences"]
+  UI["src/ui<br/>shared pieces"]
+
+  subgraph Logic["Game logic"]
+    useGame["game/useGame.ts<br/>word game state machine"]
+    useStory["modes/useStory.ts<br/>sentence-building state machine"]
+    lesson["game/lesson.ts<br/>which move gets which word,<br/>move levels, phrase queue"]
+    quiz["game/quiz.ts<br/>word questions"]
+    daily["modes/daily.ts<br/>puzzle seeds, positions, streak"]
   end
 
-  Engine["engine/stockfish.ts<br/>promise wrapper"]
+  subgraph Chess["src/chess"]
+    session["session.ts<br/>bot move, candidates, results"]
+    notes["chessNotes.ts, book.ts, elo.ts"]
+    Engine["stockfish.ts<br/>promise wrapper"]
+  end
+
+  Content["src/content<br/>languages, phrases, lexicon,<br/>word facts, sentence trees"]
   Worker[("Stockfish WASM<br/>Web Worker<br/>public/stockfish")]
-  Store["storage/progress.ts<br/>settings, progress, dev config"]
+  Store["src/storage<br/>settings, progress, mistakes, dev config"]
   LS[("localStorage")]
 
-  App --> Home & Game & Story & Quick & Summary
-  Game --> Banner & Panel & Overlay & Dev
-  Story --> Banner & Overlay
-  Quick --> Banner & Overlay
+  AppTsx --> Shell & Routes
+  AppTsx --> Home & Game & Summary & Review & Modes & Other
+  Screens --> UI
 
   Game --> useGame
-  Story --> useStory
-  Quick --> useStory
-  Quick --> daily
-
-  useGame --> lesson & notes & book & Engine
-  useStory --> Engine
-  useGame --> langs
-  langs --> phrases & lexicon & info
-  useStory --> trees
-  daily --> trees
+  Modes --> useStory & daily
+  useGame --> lesson & quiz & session & notes
+  useStory --> session
+  session --> Engine
+  useGame --> Content
+  useStory --> Content
+  daily --> Content
 
   Engine <--> Worker
+  AppTsx --> Store
   useGame --> Store
-  Home --> Store
   daily --> LS
   Store <--> LS
 ```
+
+## Navigation
+
+Every screen has an address in the hash (`#/play`, `#/game/travel`, `#/review`, `#/daily`, `#/trial`, `#/progress`, `#/tutorial`…), defined in `app/routes.ts`, so back, forward and refresh work. `App.tsx` holds the current route and pushes history entries. The summary and a replayed mistake carry data that is not in the address; after a refresh they fall back to Play. Shared `#puzzle=` and `#trial=` links are read once on load (`firstRoute`) and replaced by the plain address.
+
+## Look and feel
+
+- `styles/tokens.css` defines `--c-*` colours for dark (`:root`) and light (`:root[data-mode='light']`), plus shadows and three timings. `styles/index.css` maps them to Tailwind names (`bg-surface`, `text-muted`, `border-line`, `text-accent`…). Components use only those names, so a colour is changed in one place.
+- One accent (gold). Fixed meanings: green right, red wrong, blue hint, amber dev.
+- `html[data-mode]` is set from the Appearance setting (System / Light / Dark); `html[data-motion]` from the Animations setting. Off zeroes every transition and animation; `MotionConfig` in `App.tsx` does the same for `motion` components and honours the device's reduced-motion setting.
+- Layout switches at Tailwind's `lg` (1024px): sidebar and side-by-side game above it, header, tab bar and stacked game below.
 
 ## What happens on one turn (word game)
 
 ```mermaid
 sequenceDiagram
   participant P as Player
-  participant G as Game.tsx
+  participant G as GameScreen.tsx
   participant H as useGame.ts
   participant E as Stockfish worker
   participant L as lesson.ts
@@ -88,7 +125,7 @@ sequenceDiagram
   H->>L: assignLabels(moves, next word, lexicon entry)
   L-->>H: labels: move + word + relation + level
   H-->>G: labels, phase = "player"
-  G-->>P: word chips on the board, sentence banner
+  G-->>P: word chips on the board, sentence strip
   P->>G: plays a move
   G->>H: playerMove(from, to)
   H->>L: recordChoice(correct / close / missed)
@@ -105,10 +142,10 @@ There are two state machines, and every mode uses one of them.
 
 | Hook | Used by | Idea |
 |---|---|---|
-| `useGame` | The "Find the word" subjects | A fixed phrase is built one word at a time. Sound moves carry words that fit; bad moves carry words that do not. |
-| `useStory` | Free build, time trial, daily puzzle, practice puzzles | A sentence is built from a branching tree. Options sit on the engine's top moves. A `StoryConfig` turns on restrictions, a clock-friendly pace, fixed start positions, or a target sentence. |
+| `useGame` | Every subject, in both play styles | A fixed phrase is built one word at a time. In Word hunt, sound moves carry words that fit and bad moves carry words that do not. In Classic chess the game is ordinary chess: a strong move offers the next word, claimed by a question (`quiz.ts`), and words appear on the board only at key moments. |
+| `useStory` | Time trial, daily puzzle, practice puzzles | A sentence is built from a branching tree. Options sit on the engine's top moves. A `StoryConfig` turns on restrictions, a clock-friendly pace, fixed start positions, or a target sentence. |
 
-Both hooks follow the same phases: `loading` (engine is scoring moves) → `player` → `bot` → back to `loading`, ending in `over`.
+Both hooks follow the same phases: `loading` (engine is scoring moves) → `player` → `bot` → back to `loading`, ending in `over`. What they share (picking the bot's move, turning engine lines into candidates, describing the result) is in `chess/session.ts`; each still runs its own turn loop.
 
 ## How a move gets its word (`lesson.ts → assignLabels`)
 
@@ -125,15 +162,16 @@ A sound move never carries a wrong word, and a bad move never carries a fitting 
 
 | Type | File | Meaning |
 |---|---|---|
-| `Phrase` | `data/types.ts` | One sentence: English, Italian, one gloss per word, a note, optional open slots and game-moment tags. |
-| `Category` | `data/types.ts` | A subject: name, icon, phrases, optional memory tip. `group: 'grammar'` puts it in the grammar section. |
-| `Lexicon` | `data/types.ts` | Per word: `syn` (close words), `ant` (opposites), `forms` (wrong forms). A key `"phraseId:word"` applies to one phrase only. |
-| `WordInfo` | `data/types.ts` | Part of speech and features for a word. |
-| `Branch` / `StoryTree` | `data/italian/story.ts` | A piece of a sentence with its English, a grammar note, and what may follow it. |
-| `Candidate` → `Label` | `game/lesson.ts` | A scored legal move → the same move with a word, a relation and a level. |
-| `LessonState` | `game/lesson.ts` | The queue of phrases, the slots filled so far, and what has been completed. |
-| `Feedback` | `game/useGame.ts` | Everything shown after a move. |
-| `Settings`, `DevConfig` | `storage/progress.ts` | Saved choices and tuning knobs. |
+| `Phrase` | `content/types.ts` | One sentence: English, Italian, one gloss per word, a note, optional open slots and game-moment tags. |
+| `Category` | `content/types.ts` | A subject: name, icon, phrases, optional memory tip. `group: 'grammar'` puts it in the grammar section. |
+| `Lexicon` | `content/types.ts` | Per word: `syn` (close words), `ant` (opposites), `forms` (wrong forms). A key `"phraseId:word"` applies to one phrase only. |
+| `WordInfo` | `content/types.ts` | Part of speech and features for a word. |
+| `Branch` / `StoryTree` | `content/italian/story.ts` | A piece of a sentence with its English, a grammar note, and what may follow it. |
+| `Candidate` → `Label` | `chess/session.ts`, `features/game/lesson.ts` | A scored legal move → the same move with a word, a relation and a level. |
+| `LessonState` | `features/game/lesson.ts` | The queue of phrases, the slots filled so far, and what has been completed. |
+| `Feedback` | `features/game/useGame.ts` | Everything shown after a move. |
+| `Settings`, `DevConfig` | `storage/settings.ts`, `storage/devConfig.ts` | Saved choices and tuning knobs. `migrateSettings` carries settings saved by older versions forward. |
+| `Route` | `app/routes.ts` | Which screen is showing, and its address. |
 
 ## What is saved, and where
 
@@ -141,14 +179,14 @@ All in the visitor's own browser, under these `localStorage` keys:
 
 | Key | Contents |
 |---|---|
-| `languagechess.settings.v1` | Bot strength, colour, word display, audio, theme, study mode, show-levels |
+| `languagechess.settings.v1` | Bot level, colour, play style, word display, audio, appearance, animations, language |
 | `languagechess.progress.v1` | Per-word seen/correct counts and mastered phrases per subject |
 | `languagechess.dev.v1` | Dev panel values |
 | `languagechess.daily.v1` | Daily puzzle results by date |
 | `languagechess.trial.v1` | Best time-trial score per length |
 | `languagechess.mistakes.v1` | The last 100 missed words, each with its position |
 
-Per-word progress also holds the spaced-repetition schedule (`interval`, `due`). Words from Spanish and French are stored with a language prefix (`es:`, `fr:`).
+Per-word progress also holds the spaced-repetition schedule (`interval`, `due`). Words from Spanish, French and German are stored with a language prefix (`es:`, `fr:`).
 
 ## Deployment
 

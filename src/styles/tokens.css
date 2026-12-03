@@ -1,0 +1,115 @@
+/*
+ * Design tokens: the one place colours, type, radii, shadows and motion are defined.
+ * Dark is the default; [data-mode='light'] swaps the colour values under the same names.
+ * Tailwind reads these through @theme in index.css, so `bg-surface`, `text-muted`,
+ * `border-line`, `rounded-card`… all come from here.
+ */
+:root {
+  /* Surfaces, darkest first */
+  --c-bg: #0c0e12;
+  --c-surface: #14171d;
+  --c-raised: #1b1f27;
+  --c-hover: #232833;
+  --c-line: #262b36;
+  --c-line-strong: #363d4b;
+
+  /* Text */
+  --c-ink: #f2f4f7;
+  --c-ink-2: #c3c9d4;
+  --c-muted: #8b93a3;
+  --c-faint: #5d6575;
+
+  /* Accent: warm gold */
+  --c-accent: #e8b84a;
+  --c-accent-hover: #f2c868;
+  --c-accent-ink: #1a1405;
+  --c-accent-soft: rgba(232, 184, 74, 0.14);
+
+  /* Fixed meanings */
+  --c-good: #3ecf8e;
+  --c-good-soft: rgba(62, 207, 142, 0.14);
+  --c-bad: #f2685f;
+  --c-bad-soft: rgba(242, 104, 95, 0.14);
+  --c-hint: #5aa2f7;
+  --c-hint-soft: rgba(90, 162, 247, 0.14);
+  --c-dev: #f0a83a;
+  --c-dev-soft: rgba(240, 168, 58, 0.14);
+
+  /* Board */
+  --c-sq-light: #c9cfd9;
+  --c-sq-dark: #56657c;
+  --c-sq-last: rgba(232, 184, 74, 0.55);
+  --c-sq-selected: rgba(90, 162, 247, 0.6);
+
+  --c-scrim: rgba(4, 6, 10, 0.66);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45), 0 24px 64px rgba(0, 0, 0, 0.35);
+
+  /* Motion */
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 360ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  color-scheme: dark;
+}
+
+:root[data-mode='light'] {
+  --c-bg: #f5f6f8;
+  --c-surface: #ffffff;
+  --c-raised: #ffffff;
+  --c-hover: #eef0f4;
+  --c-line: #e3e6ec;
+  --c-line-strong: #cfd4dd;
+
+  --c-ink: #11141a;
+  --c-ink-2: #323845;
+  --c-muted: #5f6877;
+  --c-faint: #98a0ae;
+
+  --c-accent: #b7820f;
+  --c-accent-hover: #9c6e09;
+  --c-accent-ink: #ffffff;
+  --c-accent-soft: rgba(183, 130, 15, 0.12);
+
+  --c-good: #14804f;
+  --c-good-soft: rgba(20, 128, 79, 0.1);
+  --c-bad: #c9372c;
+  --c-bad-soft: rgba(201, 55, 44, 0.1);
+  --c-hint: #1f6fd6;
+  --c-hint-soft: rgba(31, 111, 214, 0.1);
+  --c-dev: #a86400;
+  --c-dev-soft: rgba(168, 100, 0, 0.12);
+
+  --c-sq-light: #e9ecf1;
+  --c-sq-dark: #8695aa;
+  --c-sq-last: rgba(183, 130, 15, 0.45);
+  --c-sq-selected: rgba(31, 111, 214, 0.45);
+
+  --c-scrim: rgba(17, 20, 26, 0.4);
+  --shadow-1: 0 1px 2px rgba(17, 20, 26, 0.06), 0 2px 8px rgba(17, 20, 26, 0.06);
+  --shadow-2: 0 8px 24px rgba(17, 20, 26, 0.12), 0 24px 64px rgba(17, 20, 26, 0.12);
+
+  color-scheme: light;
+}
+
+/* The motion setting: Off stops everything, Subtle shortens it. */
+:root[data-motion='off'] {
+  --t-fast: 0ms;
+  --t-base: 0ms;
+  --t-slow: 0ms;
+}
+
+:root[data-motion='subtle'] {
+  --t-slow: 240ms;
+  --ease-spring: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
+  }
+}

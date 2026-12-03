@@ -1,24 +1,45 @@
 # Handoff — where things stand
 
-Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox screen added, promotion picker now always asks). 0.19.0 is committed, pushed and live. Read this first, then [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
+Updated 2 December 2026, at version **1.0.0-alpha.2** (on disk only). Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
 
 ## State
 
-- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving 0.19.0.
-- **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
-- **Local folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. Run with `npm start`. Tests: `npm test` (72 passing). Build: `npm run build`.
-- Everything up to 0.19.0, and this file, is committed and pushed.
-- No background jobs, preview servers or checks are running.
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — still serving **0.25.2** (commit `752d472`).
+- **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess` holds the **1.0 revamp, uncommitted**, on top of 0.25.2. The owner asked for no git actions at all during the revamp: nothing is staged, committed or pushed. Committing and releasing is their call.
+- **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml` — so the first push of the revamp publishes it.
+- Run with `npm start`. Tests: `npm test` (111 passing). Build: `npm run build`.
+
+## The 1.0 revamp (alpha.1 and alpha.2)
+
+- New look: dark first with a light option, one gold accent, Tailwind v4 with tokens in `src/styles/tokens.css`, `motion` for animation. The old 4,008-line stylesheet is deleted.
+- New frame: sidebar on wide screens, header and tab bar on phones; every screen has an address.
+- Every screen rebuilt: Play, Game, Summary, Review and Mistakes, Progress (new), Daily puzzle, Time trial, Welcome and Tutorial, Settings, dev tools.
+- Code regrouped by feature (see the layout in architecture.md).
+- Removed on purpose: the ten colour schemes, the three study modes, the free sentence builder. Classic chess is the default for new players; existing players keep Word hunt. Old saved settings are carried over by `migrateSettings`.
+- **Not started:** the language content work the owner asked for. It is written up at the top of [NOTES.md](NOTES.md).
+
+### Seen working in the browser during the revamp
+
+Classic: a move, typed and multiple-choice claims, the hint arrow, peek, checkmate, the game-over sheet, the summary. Word hunt: a move and its explanation card. Phone width: the game layout and the claim sheet. Light mode on the game. The first screens of the daily puzzle, time trial, tutorial (including the practice step), sandbox, settings dialog and dev notes.
+
+### Not seen working since the rebuild
+
+- A wrong answer and both penalties; the sentence rebuild; the promotion sheet; the Phrases tab with phrases in it; the recall check being answered.
+- A daily puzzle or time trial played to the end (result sheets, sharing); the mistakes list with entries in it.
+- Real touch input: phone layouts were checked at an emulated size, and moves there were made by script.
+- Tablet widths (768–1023px) beyond a glance; keyboard-only use; a contrast audit of light mode.
+- Old saved data from 0.25.2 loading into the new version in a real browser (the migration is covered by tests only).
 
 ## How the owner likes to work
 
 - **Ask before pushing.** Commit and push only when told to; they have said "not yet" before. Once they say push, push and confirm the deploy.
 - **No hosting changes** until they ask. They want to move to proper hosting later (steps are listed below) but said not to change anything yet.
 - **Translations must be sourced.** Check new language content against real dictionaries (WordReference, Treccani, RAE, Larousse, TLFi), not from memory, and say plainly what could not be confirmed. Collins, Cambridge and Reverso block automated access.
-- **Bump the version** in `package.json` for each round of work and add a `CHANGELOG.md` entry. The badge beside the logo reads from `package.json`.
+- **Bump the version** in `package.json` for each round of work and add a `CHANGELOG.md` entry. The version shows in Settings, and in the sidebar in dev mode.
+- **Future work goes in [NOTES.md](NOTES.md).**
 - Dev-only options belong in the dev panel, not the main controls.
 
-## Since this note was first written
+## Earlier history (0.20 – 0.25, file paths as they were then)
 
 - **0.20.0** (1 December 2026): welcome screen and three-part tutorial, home page rebuilt, top bar fixed for narrow windows. Pushed and live. The owner also wants to keep improving layouts for readability; the home page, top bar, the word game's side panel (now three tabs) and the phone layout have been reworked, and colour schemes moved into Settings behind a light/dark switch. The end-of-game summary, the mistake list and the sentence-builder and puzzle side panels are the obvious next candidates. The phone layout was checked at an emulated iPhone size only, never on a real phone.
 
@@ -36,21 +57,19 @@ Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox
 
 ## Open items
 
-1. **German is unverified.** `src/data/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/data/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.
+1. **German is unverified.** `src/content/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/content/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.
 2. **No native-speaker review** of any language. The dictionary checks caught real errors but most whole sentences were confirmed only piece by piece.
-3. **Starter languages are thin.** Spanish, French and German have two subjects each, no part-of-speech notes (`wordInfo` returns nothing), and no sentence builder, time trial or daily puzzle. Challenge links always open an Italian puzzle.
+3. **Starter languages are thin.** Spanish, French and German have two subjects each, no part-of-speech notes (`wordInfo` returns nothing), and no time trial or daily puzzle. Challenge links always open an Italian puzzle.
 4. **Things built but never seen working in a real session:**
    - a move rated Brilliant (the rule is tested, but none has come up in play);
    - the Share button itself (clipboard / phone share sheet);
    - a real iPhone — only an emulated phone size was checked;
    - drag-and-drop, spoken audio, a draw, and the bot checkmating the player;
-   - Rose, Slate and four of the five newer dark colour schemes were not viewed.
 5. **Known rough edges:**
-   - On a phone, long word chips overlap; "Notation list" mode reads better there.
    - A background browser tab pauses the engine, so the game sits on "Placing words…" until the tab is active again.
    - In a challenged time trial the length picker can still be changed, which no longer matches the friend's run.
-   - The sentence builder's English is made by joining pieces, so some lines read stiffly ("a tea that is hot").
-   - A few sentence-builder choice points offer four to seven options instead of eight, because the missing ones made wrong sentences.
+   - The time trial's English is made by joining pieces, so some lines read stiffly ("a tea that is hot").
+   - A few of its choice points offer four to seven options instead of eight, because the missing ones made wrong sentences.
 6. **Licensing.** Stockfish (in `public/stockfish/`) is GPL v3, credited in the README. The project's own code has no licence file.
 
 ## Ideas discussed, not started
