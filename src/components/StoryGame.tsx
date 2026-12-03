@@ -141,7 +141,7 @@ function BuiltCard({ sentence, open }: { sentence: BuiltSentence; open: boolean 
 
 export function StoryGame({ settings, onSettings, onHome }: Props) {
   const [color] = useState(settings.color);
-  const [strength] = useState(settings.strength);
+  const [strength] = useState(settings.botElo);
   const g = useStory({ color, strength });
   const [selected, setSelected] = useState<string | null>(null);
   const [showMeanings, setShowMeanings] = useState(false);

@@ -76,7 +76,7 @@ export function Game({
   // Colour and strength are fixed for the life of one game.
   // A replayed position is played from whichever side is to move in it.
   const [color] = useState<'w' | 'b'>(start ? (start.fen.split(' ')[1] as 'w' | 'b') : settings.color);
-  const [strength] = useState(settings.strength);
+  const [strength] = useState(settings.botElo);
   const [dev, setDev] = useState<DevConfig>(loadDev);
   const updateDev = (patch: Partial<DevConfig>) => {
     const next = { ...dev, ...patch };

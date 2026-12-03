@@ -21,7 +21,7 @@ import {
 } from '../game/daily';
 import { moveLevel, type Label } from '../game/lesson';
 import { useStory, type BuiltSentence, type StoryFeedback } from '../game/useStory';
-import type { Settings } from '../storage/progress';
+import { strengthFor, type Settings } from '../storage/progress';
 import { Segmented } from './Home';
 import { speak } from './PhrasePanel';
 import { SentenceBanner } from './SentenceBanner';
@@ -298,7 +298,8 @@ function TrialRun(props: {
   const rng = useMemo(() => seededRng(`trial:${props.seed}`), [props.seed]);
   const g = useStory({
     color: 'w',
-    strength: settings.strength,
+    // Fixed settings rather than a rating, so the bot plays the same moves for everyone.
+    strength: strengthFor(settings.botElo),
     restrict: true,
     fast: true,
     positions: QUICK_POSITIONS,

@@ -3769,3 +3769,66 @@ label {
 .promotion {
   z-index: 20;
 }
+
+/* ═════════════ Bot level picker ═════════════ */
+
+.bot-level {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.bot-level-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.bot-level-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.bot-level-elo {
+  margin-left: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bot-level-slider {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.bot-level-slider input[type='range'] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--accent);
+}
+
+.bot-level-slider button {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.bot-level-band {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .bot-level-band {
+    white-space: normal;
+  }
+}
+
+.bot-level {
+  margin-top: 14px;
+}

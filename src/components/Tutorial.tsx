@@ -305,7 +305,7 @@ function steps(language: Language): Step[] {
         <>
           <ul>
             <li><strong>Language</strong> and <strong>colour scheme</strong> are in the top bar, on every page.</li>
-            <li><strong>Bot strength</strong> and <strong>which colour you play</strong> are under Settings on the home page.</li>
+            <li><strong>Bot level</strong> (from New to chess up to Grandmaster) is at the top of the home page, and <strong>which colour you play</strong> is under Settings.</li>
             <li><strong>Study mode</strong> changes what the game leans on: <em>Balanced</em>, <em>Study {L}</em> (words stay hidden until you move) or <em>Study chess</em> (each move is explained as chess).</li>
           </ul>
           <p>You can reopen this tutorial any time from the home page.</p>

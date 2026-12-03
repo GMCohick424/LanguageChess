@@ -82,7 +82,9 @@ After any content change run `npm test`: the tests check that glosses line up, e
 
 | I want to… | File | Look for |
 |---|---|---|
-| Change bot strength for Easy / Medium / Hard | `game/useGame.ts` | `BOT` |
+| Add, rename or re-rate a bot level | `storage/progress.ts` | `BOT_LEVELS` (name, Elo, official band, blurb), `defaultSettings.botElo`. The picker is `BotLevelPicker` in `components/Home.tsx` |
+| Change how a rating becomes engine play | `engine/stockfish.ts` | `botMoveElo` (Stockfish's `UCI_Elo` from 1320 up), `slipChance` (random moves below 1320) |
+| Change the three fixed strengths (time trial, dev override) | `game/useGame.ts` (`BOT`), `storage/progress.ts` (`strengthFor`) | |
 | Change how deep moves are analysed | `storage/progress.ts` | `defaultDev.depth`; the sentence modes use `DEPTH` / `FAST_DEPTH` in `game/useStory.ts` |
 | Swap the engine build | `engine/stockfish.ts` (`getEngine` URL) and `public/stockfish/` | |
 | Change how the engine is talked to (UCI) | `engine/stockfish.ts` | `analyse`, `botMove` |

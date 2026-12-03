@@ -28,6 +28,8 @@ Written 26 November 2026, at version **0.18.0**; updated for **0.19.0** (sandbox
 
 - **0.23.0**: Classic chess reworked so words must be produced: strong moves offer a word that is claimed by a question (four-rung ladder up to typing it into another sentence), claimed words earn tokens that buy hints, take-backs, a peek and a softer bot reply, finished sentences are rebuilt from tiles, and the summary has a recall check. Key moments were made much rarer after the owner noticed words reappearing most turns late in a game. Tokens are per game and not saved. Seen working in the browser: a typed claim, the token count, Peek, Soft reply, a weak move offering nothing, and the recall check opening. Not seen: the "pick" and "different sentence" rungs, a wrong answer and both penalties, the sentence rebuild, a key moment under the new rules, and the phone layout of the token bar.
 
+- **0.24.0**: bot level picker on the home page, thirteen named levels by Elo (US Chess classes and FIDE title thresholds, checked online on 2 December 2026). 1320 and up use Stockfish's `UCI_Elo`; below that the bot is weakened by hand (`slipChance`) and the ratings are uncalibrated guesses. Checked: the engine returns moves at 400, 1500, 2300 and full strength, and analysis still runs at full strength afterwards. Not checked: whether any level actually plays at its stated rating, and a full game at each level.
+
 ## Open items
 
 1. **German is unverified.** `src/data/german/index.ts` was written for testing with no dictionary check. It is flagged `unverified: true` in `src/data/languages.ts` and shows a warning in the app. It needs the same check the other languages had (see "German — not yet verified" in [content-guide.md](content-guide.md)); then remove the flag.

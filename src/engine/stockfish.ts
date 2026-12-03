@@ -64,6 +64,7 @@ export class StockfishEngine {
         [
           // Forgetting earlier searches makes the result depend on the position alone.
           ...(fresh ? ['ucinewgame'] : []),
+          'setoption name UCI_LimitStrength value false',
           'setoption name Skill Level value 20',
           `setoption name MultiPV value ${multiPv}`,
           `position fen ${fen}`,
@@ -95,6 +96,7 @@ export class StockfishEngine {
       const line = await this.run(
         [
           ...(fresh ? ['ucinewgame'] : []),
+          'setoption name UCI_LimitStrength value false',
           `setoption name Skill Level value ${skillLevel}`,
           'setoption name MultiPV value 1',
           `position fen ${fen}`,
@@ -106,6 +108,51 @@ export class StockfishEngine {
       return !move || move === '(none)' ? null : move;
     });
   }
+
+  /**
+   * One move for the opponent at a target rating.
+   * - 1320 and up: Stockfish's own strength limit (UCI_LimitStrength / UCI_Elo).
+   * - below 1320: the weakest setting, with random moves mixed in more often the lower the rating.
+   * - `full` and up: no limit at all.
+   */
+  async botMoveElo(fen: string, elo: number, full: number, fresh = false): Promise<string | null> {
+    if (elo < UCI_ELO_MIN) {
+      if (Math.random() < slipChance(elo)) {
+        const lines = await this.analyse(fen, 120, 2, fresh);
+        if (lines.length > 0) return lines[Math.floor(Math.random() * lines.length)].uci;
+      }
+      return this.botMove(fen, 0, 1, fresh);
+    }
+    if (elo >= full) return this.botMove(fen, 20, 14, fresh);
+    return this.enqueue(async () => {
+      const line = await this.run(
+        [
+          ...(fresh ? ['ucinewgame'] : []),
+          'setoption name MultiPV value 1',
+          'setoption name UCI_LimitStrength value true',
+          `setoption name UCI_Elo value ${Math.min(UCI_ELO_MAX, Math.round(elo))}`,
+          `position fen ${fen}`,
+          // The limit is calibrated on thinking time, not depth, so the search is timed.
+          'go movetime 400',
+        ],
+        (l) => l.startsWith('bestmove'),
+      );
+      const move = line.split(' ')[1];
+      return !move || move === '(none)' ? null : move;
+    });
+  }
+}
+
+/** Stockfish's own rating limit covers this range (UCI_Elo). */
+const UCI_ELO_MIN = 1320;
+const UCI_ELO_MAX = 3190;
+
+/**
+ * Below the engine's own floor the bot is weakened by hand: its weakest setting, plus a chance
+ * of playing a move picked at random. This share is a rule of thumb, not a calibration.
+ */
+export function slipChance(elo: number): number {
+  return Math.max(0, Math.min(0.5, (UCI_ELO_MIN - elo) / 2000));
 }
 
 let shared: StockfishEngine | null = null;

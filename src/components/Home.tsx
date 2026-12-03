@@ -7,7 +7,11 @@ import { dailyStreak, dateKey, loadDaily, loadTrialBest } from '../game/daily';
 import { dueCount } from '../game/review';
 import {
   ARROW_OPTIONS,
+  BOT_LEVELS,
+  ENGINE_MIN_ELO,
+  FULL_STRENGTH_ELO,
   MOTION_OPTIONS,
+  botLevel,
   PENALTY_OPTIONS,
   PLAY_STYLES,
   STUDY_OPTIONS,
@@ -19,7 +23,6 @@ import {
   type PlayStyle,
   type QuizPenalty,
   type Settings,
-  type Strength,
   type Study,
 } from '../storage/progress';
 
@@ -35,6 +38,51 @@ interface Props {
   onSandbox: () => void;
   onTutorial: () => void;
   language: Language;
+}
+
+/** The opponent's level: a named step for each rating, from New to chess up to the full engine. */
+export function BotLevelPicker({ elo, onChange }: { elo: number; onChange: (elo: number) => void }) {
+  const level = botLevel(elo);
+  const index = BOT_LEVELS.indexOf(level);
+  const step = (by: number) => onChange(BOT_LEVELS[Math.max(0, Math.min(BOT_LEVELS.length - 1, index + by))].elo);
+  return (
+    <section className="card bot-level" aria-label="Bot level">
+      <div className="bot-level-head">
+        <span className="eyebrow">Your opponent</span>
+        <span className="bot-level-name">
+          {level.name}
+          <span className="bot-level-elo">{level.elo >= FULL_STRENGTH_ELO ? 'no limit' : `Elo ${level.elo}`}</span>
+        </span>
+      </div>
+      <div className="bot-level-slider">
+        <button className="secondary small" onClick={() => step(-1)} disabled={index === 0} aria-label="Easier bot">
+          −
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={BOT_LEVELS.length - 1}
+          step={1}
+          value={index}
+          onChange={(e) => onChange(BOT_LEVELS[Number(e.target.value)].elo)}
+          aria-label="Bot level"
+          aria-valuetext={`${level.name}, Elo ${level.elo}`}
+        />
+        <button
+          className="secondary small"
+          onClick={() => step(1)}
+          disabled={index === BOT_LEVELS.length - 1}
+          aria-label="Harder bot"
+        >
+          +
+        </button>
+      </div>
+      <span className="muted">
+        {level.blurb} <span className="bot-level-band">{level.band}.</span>
+        {level.elo < ENGINE_MIN_ELO && ' Ratings this low are approximate.'}
+      </span>
+    </section>
+  );
 }
 
 export function Segmented<T extends string>(props: {
@@ -199,6 +247,8 @@ export function Home({
         </p>
       )}
 
+      <BotLevelPicker elo={settings.botElo} onChange={(botElo) => onSettings({ botElo })} />
+
       <Section step="1" title="Learn phrases" hint="The main game. Pick a subject and build its phrases, one word per move.">
         <div className="play-style card">
           <Segmented<PlayStyle>
@@ -278,25 +328,12 @@ export function Home({
         <summary>
           <span className="home-settings-title">Settings</span>
           <span className="muted">
-            {settings.strength[0].toUpperCase() + settings.strength.slice(1)} bot · playing{' '}
+            Playing{' '}
             {settings.color === 'w' ? 'White' : 'Black'} · words {settings.labelMode === 'board' ? 'on the board' : 'in a list'} ·{' '}
             {studyLabel(study)}
           </span>
         </summary>
         <div className="settings-list">
-          <div className="setting">
-            <Segmented<Strength>
-              label="Bot strength"
-              value={settings.strength}
-              options={[
-                { value: 'easy', label: 'Easy' },
-                { value: 'medium', label: 'Medium' },
-                { value: 'hard', label: 'Hard' },
-              ]}
-              onChange={(strength) => onSettings({ strength })}
-            />
-            <span className="muted">How well the computer opponent plays.</span>
-          </div>
           <div className="setting">
             <Segmented<'w' | 'b'>
               label="You play"

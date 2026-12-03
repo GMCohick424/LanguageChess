@@ -3,6 +3,12 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 0.24.0
+- **Bot level by rating.** A "Your opponent" slider at the top of the home page replaces Easy / Medium / Hard with thirteen named levels, from New to chess (Elo 400) through Club player (1500), Expert (2100), Master (2300), International Master (2450) and Grandmaster (2600) to the full engine.
+- The rating bands are the published ones: US Chess rating classes (Class H 400–599 up to Class A 1800–1999, Expert 2000–2199, National Master 2200+) and the FIDE title thresholds (FIDE Master 2300, International Master 2400, Grandmaster 2500). The plain names below Expert (Beginner, Intermediate, Advanced…) are everyday labels, not official titles; each level shows the official band it sits in.
+- From 1320 up the bot uses Stockfish's own rating limit. Below 1320, which the engine does not support, it plays its weakest setting with random moves mixed in, so those ratings are approximate and say so.
+- Saved Easy / Medium / Hard settings become Novice (800), Club player (1500) and Expert (2100). The time trial still uses three fixed strengths (picked from your level) so shared challenges play the same for everyone.
+
 ## 0.23.1
 - The accent buttons in typed questions follow the keyboard: they show and insert capital letters while Shift is held or Caps Lock is on.
 

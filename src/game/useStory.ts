@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { joinPieces, storyTrees, type Branch } from '../data/italian/story';
 import { getEngine } from '../engine/stockfish';
-import type { Strength } from '../storage/progress';
+import { FULL_STRENGTH_ELO, type Strength } from '../storage/progress';
 import { moveKey, shuffle, type Candidate } from './lesson';
 import { BOT, describeResult, toCandidate, type GameResult, type Phase } from './useGame';
 
@@ -44,7 +44,8 @@ export interface StoryFeedback {
 /** How a game of sentence building is set up. The plain sentence builder uses the defaults. */
 export interface StoryConfig {
   color: 'w' | 'b';
-  strength: Strength;
+  /** A rating (one of BOT_LEVELS), or one of the old fixed strengths. */
+  strength: Strength | number;
   /** Only moves that carry words may be played. */
   restrict?: boolean;
   /** Quick replies and a shallower search, for playing against the clock. */
@@ -235,9 +236,11 @@ export function useStory(config: StoryConfig) {
       const chess = chessRef.current;
       setPhase('bot');
       try {
-        const { skill, depth } = bot ?? BOT[strength];
+        const { skill, depth } = bot ?? BOT[typeof strength === 'number' ? 'easy' : strength];
         const [uci] = await Promise.all([
-          getEngine().botMove(chess.fen(), skill, depth, Boolean(target)),
+          !bot && typeof strength === 'number'
+            ? getEngine().botMoveElo(chess.fen(), strength, FULL_STRENGTH_ELO, Boolean(target))
+            : getEngine().botMove(chess.fen(), skill, depth, Boolean(target)),
           new Promise((r) => setTimeout(r, fast ? 120 : 450)),
         ]);
         if (token !== tokenRef.current) return;

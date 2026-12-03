@@ -12,6 +12,7 @@ import {
   loadProgress,
   markMastered,
   recordWord,
+  FULL_STRENGTH_ELO,
   type DevConfig,
   type Strength,
 } from '../storage/progress';
@@ -169,7 +170,8 @@ export interface StartFrom {
 export function useGame(
   category: Category,
   playerColor: 'w' | 'b',
-  strength: Strength,
+  /** A rating (one of BOT_LEVELS), or one of the old fixed strengths. */
+  strength: Strength | number,
   dev: DevConfig,
   language: Language = LANGUAGES[0],
   start?: StartFrom,
@@ -369,7 +371,10 @@ export function useGame(
       setPhase('bot');
       try {
         const d = devRef.current;
-        const { skill, depth } = d.botOverride ? { skill: d.botSkill, depth: d.botDepth } : BOT[strength];
+        const rated = !d.botOverride && typeof strength === 'number';
+        const { skill, depth } = d.botOverride
+          ? { skill: d.botSkill, depth: d.botDepth }
+          : BOT[typeof strength === 'number' ? 'easy' : strength];
         const mode = botNextRef.current;
         setBotNext(null);
         const pick =
@@ -390,7 +395,9 @@ export function useGame(
                 })
             : mode === 'hard'
               ? getEngine().botMove(chess.fen(), 20, 12)
-              : getEngine().botMove(chess.fen(), skill, depth);
+              : rated
+                ? getEngine().botMoveElo(chess.fen(), strength as number, FULL_STRENGTH_ELO)
+                : getEngine().botMove(chess.fen(), skill, depth);
         const [uci] = await Promise.all([pick, new Promise((r) => setTimeout(r, 450))]);
         if (token !== tokenRef.current) return;
         if (uci) {
