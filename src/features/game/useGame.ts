@@ -17,7 +17,7 @@ import {
   type GameResult,
 } from '../../chess/session';
 import { estimateElo, type MoveRecord } from '../../chess/elo';
-import { clarity, explainMove, isBrilliant, lineToSan } from '../../chess/chessNotes';
+import { clarity, explainMove, lineToSan, markSpecial } from '../../chess/chessNotes';
 import { type Strength } from '../../chess/botLevels';
 import { type DevConfig } from '../../storage/devConfig';
 import { addMistake } from '../../storage/mistakes';
@@ -99,7 +99,7 @@ const KEY_COOLDOWN = 4;
 /** Classic play: beyond this lead (centipawns) the game is decided and nothing is a key moment, except a forced mate. */
 const KEY_DECIDED = 700;
 /** Classic play: move levels that earn the next word. */
-const STRONG: Level[] = ['brilliant', 'best', 'book', 'excellent', 'good'];
+const STRONG: Level[] = ['brilliant', 'great', 'best', 'book', 'excellent', 'good'];
 
 /** Everything needed to return to the moment before a player move. */
 interface Snapshot {
@@ -244,18 +244,8 @@ export function useGame(
         const lines = await getEngine().analyse(chess.fen(), ALL_MOVES, devRef.current.depth);
         if (token !== tokenRef.current) return;
         const candidates = lines.map((l) => toCandidate(chess, l)).filter((c): c is Candidate => c !== null);
-        // Brilliant, as chess.com defines it: a good piece sacrifice that is best or nearly best,
-        // in a position that is neither bad afterwards nor already won without it.
-        candidates.forEach((c, i) => {
-          const loss = candidates[0].score - c.score;
-          if (loss > 15) return;
-          const other = candidates[i === 0 ? 1 : 0];
-          c.brilliant = isBrilliant(chess.fen(), c, {
-            loss,
-            bestScore: candidates[0].score,
-            nextBestScore: other ? other.score : null,
-          });
-        });
+        // Brilliant (a sound piece sacrifice) and Great (the one move that changes the game).
+        markSpecial(chess.fen(), candidates);
         candRef.current = new Map(candidates.map((c) => [moveKey(c), c]));
         lossRef.current = new Map(candidates.map((c) => [moveKey(c), candidates[0].score - c.score]));
         pvRef.current = new Map(candidates.map((c) => [moveKey(c), c.pv ?? []]));
@@ -395,6 +385,14 @@ export function useGame(
           pvRef.current.get(key),
         );
         const playedCand = candRef.current.get(key);
+        const levelOfPlayed = (loss: number, c: Candidate) =>
+          moveLevel(loss, {
+            best: key === moveKey(best),
+            book: c.book,
+            brilliant: c.brilliant,
+            great: c.great,
+            bestScore: best.score,
+          });
         if (playedCand) {
           const cost = lossRef.current.get(key)!;
           setMoves([
@@ -402,7 +400,7 @@ export function useGame(
             {
               bestScore: best.score,
               playedScore: best.score - cost,
-              level: moveLevel(cost, { best: key === moveKey(best), book: playedCand.book, brilliant: playedCand.brilliant }),
+              level: levelOfPlayed(cost, playedCand),
             },
           ]);
         }
@@ -412,7 +410,7 @@ export function useGame(
         const cost = lossRef.current.get(key);
         const strong =
           playedCand !== undefined &&
-          STRONG.includes(moveLevel(cost!, { best: key === moveKey(best), book: playedCand.book, brilliant: playedCand.brilliant }));
+          STRONG.includes(levelOfPlayed(cost!, playedCand));
         if (quiet) outcome = strong ? 'correct' : 'close';
         // In classic play nothing is given: a move that deserves the word only offers it,
         // and the player claims it by answering a question.
@@ -469,11 +467,7 @@ export function useGame(
           openChoices: wasPhrase.open?.[wasIndex] ? [best.word, ...wasPhrase.open[wasIndex]] : null,
           labels: [...current].sort((a, b) => a.loss - b.loss),
           playedLevel: playedCand
-            ? moveLevel(lossRef.current.get(key)!, {
-                best: key === moveKey(best),
-                book: playedCand.book,
-                brilliant: playedCand.brilliant,
-              })
+            ? levelOfPlayed(lossRef.current.get(key)!, playedCand)
             : null,
           bestLevel: best.level,
           chess: {

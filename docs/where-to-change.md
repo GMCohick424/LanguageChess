@@ -56,6 +56,9 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change which moves look "natural" | `features/game/lesson.ts` | `naturalness` |
 | Change the level thresholds (Best, Mistake, Blunder…) or their names and symbols | `features/game/lesson.ts` | `moveLevel`, `LEVELS` |
 | Change what makes a move "brilliant" | `chess/chessNotes.ts` | `isBrilliant` (follows chess.com: a good piece sacrifice) |
+| Change what makes a move "great" | `chess/chessNotes.ts` | `isGreat` (the only good move, and it changes the game) |
+| Change where one rank ends and the next begins | `features/game/lesson.ts` | `LEVEL_LIMITS` (expected points given up), `moveLevel` |
+| Change how Brilliant and Great look | `styles/index.css` | `.lc-brilliant`, `.lc-great`; colours `--c-brilliant` in `styles/tokens.css` |
 | Add opening lines to the book | `chess/book.ts` | `BOOK_LINES` (space-separated SAN) |
 | Change how a phrase is chosen for the position | `features/game/lesson.ts` | `pickPhrase`, `situationTags`, `TAG_WEIGHT`, `TAG_REASON` |
 | Change phrase order, retries, or what "mastered" means | `features/game/lesson.ts` | `createLesson`, `recordChoice` |
@@ -138,7 +141,7 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change a test account, or what it fills in | `storage/simulate.ts` | `accountData` |
 | Change what depends on today's date | `storage/clock.ts` | `now()`; never call `new Date()` for "today" elsewhere |
 | Add a check to the content health report | `features/dev/sandbox/health.ts` | `contentHealth` |
-| Change the Elo estimate | `chess/elo.ts` | `eloFromAcpl` (the curve), `LOSS_CAP`, `MIN_MOVES`, `moveAccuracy`; moves are recorded in `features/game/useGame.ts` (`movesRef`) and shown in `features/dev/DevPanel.tsx` |
+| Change the Elo estimate | `chess/elo.ts` | `ERROR_COST` (what each bad move costs), `BOOK_WEIGHT`, `START_ELO` / `START_WEIGHT`, `eloFromErrors` and `eloFromAcpl` (the curves), the 60/40 blend in `estimateElo`, `LOSS_CAP`, `MIN_MOVES`; moves are recorded in `features/game/useGame.ts` (`movesRef`) and shown in `features/dev/DevPanel.tsx` |
 | Change the dev notes dialog, or where notes are sent | `features/dev/DevNotes.tsx`, `features/dev/notes.ts` | `REPO`, `ISSUE_PREFIX`, `issueUrl`, `devEnabled` (the `?dev=1` switch); the button is in `app/Shell.tsx` |
 | Add or change a setting | `features/settings/SettingsList.tsx` | One `Row` per option, inside a `Group`. Bot level and play style are on the Play page |
 | Add a dev-panel control | `features/dev/DevPanel.tsx`, shared pieces in `features/dev/bits.tsx`, and `DevConfig` in `storage/devConfig.ts` | |

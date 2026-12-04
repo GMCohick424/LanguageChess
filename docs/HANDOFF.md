@@ -1,10 +1,10 @@
 # Handoff — where things stand
 
-Updated 3 December 2026, at version **1.0.17-alpha**. Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
+Updated 4 December 2026, at version **1.0.18-alpha**. Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
 
 ## State
 
-- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.17-alpha** (pushed 4 December 2026 at the owner's request).
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.18-alpha** (pushed 4 December 2026 at the owner's request).
 - **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. Nothing uncommitted.
 - **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
 - Run with `npm start`. Tests: `npm test` (117 passing). Build: `npm run build`.
@@ -61,7 +61,7 @@ Classic: a move, typed and multiple-choice claims, the hint arrow, peek, checkma
 2. **No native-speaker review** of any language. The dictionary checks caught real errors but most whole sentences were confirmed only piece by piece.
 3. **Starter languages are thin.** Spanish, French and German have two subjects each, no part-of-speech notes (`wordInfo` returns nothing), and no time trial or daily puzzle. Challenge links always open an Italian puzzle.
 4. **Things built but never seen working in a real session:**
-   - a move rated Brilliant (the rule is tested, but none has come up in play);
+   - a move rated Brilliant or Great (both rules are tested, but neither has come up in play);
    - the Share button itself (clipboard / phone share sheet);
    - a real iPhone — only an emulated phone size was checked;
    - drag-and-drop, spoken audio, a draw, and the bot checkmating the player;

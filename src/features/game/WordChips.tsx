@@ -25,7 +25,8 @@ const KIND: Record<string, string> = {
 };
 
 export const LEVEL_TEXT: Record<Level, string> = {
-  brilliant: 'text-hint',
+  brilliant: 'text-brilliant',
+  great: 'text-hint',
   best: 'text-good',
   book: 'text-ink-2',
   excellent: 'text-good',

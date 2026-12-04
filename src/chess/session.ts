@@ -28,6 +28,8 @@ export interface Candidate {
   book?: boolean;
   /** A sound move that offers material: the piece can be taken, yet it is among the best. */
   brilliant?: boolean;
+  /** The one move that changes the game (see isGreat). */
+  great?: boolean;
   /** Played in the first dozen moves, when development matters most. */
   early?: boolean;
 }

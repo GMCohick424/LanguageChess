@@ -3,6 +3,14 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.18-alpha
+Move ranks and the rating estimate, reworked after reading how chess.com does its own.
+- **Ranks follow winning chances, not raw pawns.** chess.com ranks a move by the "expected points" it gives up: up to 0.02 is Excellent, 0.05 Good, 0.10 an Inaccuracy, 0.20 a Mistake, more a Blunder. The app now uses the same limits, with winning chances from the curve Lichess publishes. Dropping a pawn in a level game is an inaccuracy; dropping one when a queen ahead is not. One addition of ours: giving up three pawns or more is never better than an inaccuracy.
+- **New rank: Great (!).** The engine's first choice when every other move would be a mistake, and it changes the game (level to winning, or losing to level). Stricter than chess.com's so it stays rare: not a forced reply, not mate on the spot, not simply taking a piece that was hanging.
+- **Brilliant and Great look the part.** Brilliant is a filled teal chip with a glow and a light sweeping across it; Great is filled blue with a softer glow and no movement. Every other rank stays a quiet tinted chip. The sweep stops when motion is off.
+- **Rating estimate led by bad moves.** It now rests mostly on how often the player errs (an inaccuracy is half an error, a mistake one, a blunder two), with average loss as the smaller part. A book move counts as a quarter of a move, since it shows memory rather than judgement. The estimate starts at 1200 and each counted move pulls it toward what the moves show, so a few clean moves no longer read as master play. The dev panel shows the error rate and the counted moves.
+- Not from chess.com: its exact rules for Great and Brilliant and its rating-based adjustments are not published, and its "Miss" rank is not added. The rating curves are rules of thumb, not fitted to real games.
+
 ## 1.0.17-alpha
 Tools for checking the app without playing through it. All of it is in dev mode only, except the first item.
 - **See every note.** The Progress page's "How Italian differs from English" section has a "Show all" button; notes not met yet are marked.

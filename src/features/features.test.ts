@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES, getLanguage, languageOf, wordKey } from '../content/languages';
 import { dayKey, dueWords, schedule, type Progress } from '../storage/progress';
 import { reach } from './onboarding/Tutorial';
-import { isBrilliant } from '../chess/chessNotes';
+import { isBrilliant, isGreat, markSpecial } from '../chess/chessNotes';
 import { challengeHash, dailyShareText, parseChallenge, patternSquares } from './modes/daily';
 import { createLesson } from './game/lesson';
 import { dueCount, reviewCategory } from './review/review';
@@ -195,5 +195,44 @@ describe('tutorial piece moves', () => {
     expect(reach('q', 'd4')).toHaveLength(27);
     expect(reach('k', 'd4')).toHaveLength(8);
     expect(reach('k', 'a1').sort()).toEqual(['a2', 'b1', 'b2']);
+  });
+});
+
+describe('great moves', () => {
+  // A quiet position with many legal moves; the scores are what we tell it.
+  const fen = 'r4rk1/ppp2ppp/8/8/8/3B4/PPP2PPP/3Q2K1 w - - 0 1';
+  const quiet = { from: 'd1', to: 'e2' };
+
+  it('is the one move that changes the game', () => {
+    expect(isGreat(fen, quiet, { bestScore: 250, nextBestScore: 0 })).toBe(true); // level → winning
+    expect(isGreat(fen, quiet, { bestScore: 0, nextBestScore: -300 })).toBe(true); // losing → level
+  });
+
+  it('is not a move with a good alternative, one that changes nothing, or an obvious one', () => {
+    expect(isGreat(fen, quiet, { bestScore: 60, nextBestScore: 40 })).toBe(false);
+    expect(isGreat(fen, quiet, { bestScore: 900, nextBestScore: 500 })).toBe(false); // winning anyway
+    expect(isGreat(fen, quiet, { bestScore: -400, nextBestScore: -900 })).toBe(false); // still lost
+    expect(isGreat(fen, quiet, { bestScore: 250, nextBestScore: null })).toBe(false); // only legal move
+    // Taking a queen that is simply hanging.
+    expect(isGreat('3qk3/8/8/8/8/8/8/3QK3 w - - 0 1', { from: 'd1', to: 'd8' }, { bestScore: 0, nextBestScore: -900 })).toBe(false);
+    // Checkmate on the spot.
+    expect(isGreat('6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', { from: 'a1', to: 'a8' }, { bestScore: 99900, nextBestScore: 0 })).toBe(false);
+  });
+
+  it('marks the best move only, and never a move that is already brilliant', () => {
+    const cands = [
+      { from: 'd3', to: 'h7', score: 250 },
+      { from: 'd1', to: 'e2', score: 0 },
+    ];
+    markSpecial(fen, cands);
+    expect(cands[0]).toMatchObject({ brilliant: true, great: false });
+    expect(cands[1]).toMatchObject({ brilliant: false, great: false });
+    const plain: { from: string; to: string; score: number; great?: boolean }[] = [
+      { from: 'd1', to: 'e2', score: 250 },
+      { from: 'd3', to: 'e4', score: 0 },
+    ];
+    markSpecial(fen, plain);
+    expect(plain[0].great).toBe(true);
+    expect(plain[1].great).toBe(false);
   });
 });

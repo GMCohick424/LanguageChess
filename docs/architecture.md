@@ -154,7 +154,7 @@ Both hooks follow the same phases: `loading` (engine is scoring moves) → `play
 3. Up to `validMoves − 1` other **sound** moves (loss within the good-move margin) also get a word that fits: another right answer of an open slot, a close word, or the exact word again.
 4. **Bad** moves — blunders, mistakes and clear inaccuracies, taken in turn — get words that do not fit: an opposite, a wrong form, or an unrelated word.
 5. Within each group, natural-looking moves come first (`naturalness`): opening-book moves, captures, checks, castling, development, central pawns.
-6. Every label also gets a **level** (`moveLevel`): Brilliant, Best, Book, Excellent, Good, Inaccuracy, Mistake, Blunder.
+6. Every label also gets a **level** (`moveLevel`): Brilliant, Great, Best, Book, Excellent, Good, Inaccuracy, Mistake, Blunder. The level comes from the winning chances the move gives up (`expectedLoss` in `chess/elo.ts`), using the limits chess.com publishes; `markSpecial` in `chess/chessNotes.ts` sets Brilliant and Great.
 
 A sound move never carries a wrong word, and a bad move never carries a fitting one.
 

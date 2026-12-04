@@ -62,6 +62,12 @@ export function DevPanel({
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm [&_dt]:text-muted">
               <dt>Accuracy</dt>
               <dd>{elo.accuracy.toFixed(1)}%</dd>
+              <dt>Errors</dt>
+              <dd>
+                {elo.errorRate.toFixed(2)} per move (inaccuracy ½, mistake 1, blunder 2)
+              </dd>
+              <dt>Counted</dt>
+              <dd>{elo.counted} moves (a book move counts as a quarter)</dd>
               <dt>Average loss</dt>
               <dd>{(elo.acpl / 100).toFixed(2)} pawns per move</dd>
               <dt>Moves</dt>

@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
 import type { Language } from '../../content/languages';
 import { getEngine } from '../../chess/stockfish';
-import { isBrilliant } from '../../chess/chessNotes';
+import { markSpecial } from '../../chess/chessNotes';
 import { assignLabels, distractorPool, lookup, moveLevel, naturalness, type Label, type Level } from '../game/lesson';
 import { moveKey, toCandidate, type Candidate } from '../../chess/session';
 import { ALL_MOVES } from '../game/useGame';
@@ -107,13 +107,7 @@ export function Sandbox({ language, onPlayPosition, onHome, onPlay, onSummary }:
       const chess = new Chess(fen.trim());
       const lines = await getEngine().analyse(chess.fen(), ALL_MOVES, depth);
       const cands = lines.map((l) => toCandidate(chess, l)).filter((c): c is Candidate => c !== null);
-      cands.forEach((c, i) => {
-        const loss = cands[0].score - c.score;
-        const other = cands[i === 0 ? 1 : 0];
-        c.brilliant =
-          loss <= 15 &&
-          isBrilliant(chess.fen(), c, { loss, bestScore: cands[0].score, nextBestScore: other ? other.score : null });
-      });
+      markSpecial(chess.fen(), cands);
       const labels = assignLabels(
         cands,
         target,
@@ -129,7 +123,7 @@ export function Sandbox({ language, onPlayPosition, onHome, onPlay, onSummary }:
           return {
             ...c,
             loss,
-            level: moveLevel(loss, { best: i === 0, book: c.book, brilliant: c.brilliant }),
+            level: moveLevel(loss, { best: i === 0, book: c.book, brilliant: c.brilliant, great: c.great, bestScore: cands[0].score }),
             natural: naturalness(c),
             label: byMove.get(moveKey(c)),
           };

@@ -1,5 +1,6 @@
 import { moveKey, type Candidate } from '../../chess/session';
 import type { Lexicon, Phrase, Tag, Word, WordEntry } from '../../content/types';
+import { expectedLoss } from '../../chess/elo';
 
 export type Rng = () => number;
 
@@ -13,29 +14,48 @@ export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
 }
 
 /** How good a move is, in the terms chess sites use. */
-export type Level = 'brilliant' | 'best' | 'book' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
+export type Level = 'brilliant' | 'great' | 'best' | 'book' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
 
 export const LEVELS: Record<Level, { name: string; symbol: string; meaning: string }> = {
-  brilliant: { name: 'Brilliant', symbol: '!!', meaning: 'a sound move that offers material' },
+  brilliant: { name: 'Brilliant', symbol: '!!', meaning: 'a sound sacrifice of a piece' },
+  great: { name: 'Great', symbol: '!', meaning: 'the one move that changes the game' },
   best: { name: 'Best', symbol: '★', meaning: "the engine's first choice" },
   book: { name: 'Book', symbol: '◆', meaning: 'a known opening move' },
   excellent: { name: 'Excellent', symbol: '✓✓', meaning: 'almost as good as the best move' },
   good: { name: 'Good', symbol: '✓', meaning: 'a sound move, a little behind the best' },
-  inaccuracy: { name: 'Inaccuracy', symbol: '?!', meaning: 'gives away a small part of the advantage' },
-  mistake: { name: 'Mistake', symbol: '?', meaning: 'costs about a pawn or more' },
-  blunder: { name: 'Blunder', symbol: '??', meaning: 'loses a piece, or the game' },
+  inaccuracy: { name: 'Inaccuracy', symbol: '?!', meaning: 'gives away a small part of the winning chances' },
+  mistake: { name: 'Mistake', symbol: '?', meaning: 'gives away a real share of the winning chances' },
+  blunder: { name: 'Blunder', symbol: '??', meaning: 'throws away a fifth of the game or more' },
 };
 
-/** Classify a move by how many centipawns it gives up against the best move. */
-export function moveLevel(loss: number, flags: { best?: boolean; book?: boolean; brilliant?: boolean } = {}): Level {
-  if (flags.brilliant && loss <= 15) return 'brilliant';
+/**
+ * The most expected points (winning chances, 0 to 1) a move may give up and still earn each
+ * level. These are the limits chess.com publishes for its own review.
+ */
+export const LEVEL_LIMITS = { excellent: 0.02, good: 0.05, inaccuracy: 0.1, mistake: 0.2 } as const;
+
+/**
+ * Classify a move the way chess.com does: by the winning chances it gives up, not by raw
+ * centipawns. Dropping a pawn matters a great deal in a level game and hardly at all when a
+ * queen ahead. `loss` is in centipawns against the best move; `bestScore` is the best move's
+ * score (a level position is assumed when it is not given).
+ */
+export function moveLevel(
+  loss: number,
+  flags: { best?: boolean; book?: boolean; brilliant?: boolean; great?: boolean; bestScore?: number } = {},
+): Level {
+  const given = expectedLoss(flags.bestScore ?? 0, loss);
+  if (flags.brilliant && given <= LEVEL_LIMITS.excellent) return 'brilliant';
+  if (flags.great && (flags.best || loss <= 0)) return 'great';
   if (flags.best || loss <= 0) return 'best';
   // A known opening move only earns "book" while the engine also thinks it is sound.
-  if (flags.book && loss <= 25) return 'book';
-  if (loss <= 15) return 'excellent';
-  if (loss <= 40) return 'good';
-  if (loss <= 90) return 'inaccuracy';
-  if (loss <= 200) return 'mistake';
+  if (flags.book && given <= 0.03) return 'book';
+  // Three pawns or more is never shrugged off, however far ahead the player is.
+  if (loss >= 300 && given <= LEVEL_LIMITS.good) return 'inaccuracy';
+  if (given <= LEVEL_LIMITS.excellent) return 'excellent';
+  if (given <= LEVEL_LIMITS.good) return 'good';
+  if (given <= LEVEL_LIMITS.inaccuracy) return 'inaccuracy';
+  if (given <= LEVEL_LIMITS.mistake) return 'mistake';
   return 'blunder';
 }
 
@@ -155,7 +175,8 @@ export function assignLabels(
 
   const withLoss = candidates.map((c) => ({ ...c, loss: best.score - c.score }));
   type Scored = (typeof withLoss)[number];
-  const levelOf = (c: Scored, isBest = false) => moveLevel(c.loss, { best: isBest, book: c.book, brilliant: c.brilliant });
+  const levelOf = (c: Scored, isBest = false) =>
+    moveLevel(c.loss, { best: isBest, book: c.book, brilliant: c.brilliant, great: c.great, bestScore: best.score });
   const labels: Label[] = [
     { ...withLoss[0], word: target, relation: 'target', level: levelOf(withLoss[0], true), best: true },
   ];

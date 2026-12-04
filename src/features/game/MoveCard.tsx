@@ -13,6 +13,7 @@ type Tone = 'good' | 'close' | 'bad';
 
 const LEVEL_TONE: Record<Level, 'hint' | 'good' | 'neutral' | 'dev' | 'bad'> = {
   brilliant: 'hint',
+  great: 'hint',
   best: 'good',
   book: 'neutral',
   excellent: 'good',
@@ -25,7 +26,10 @@ const LEVEL_TONE: Record<Level, 'hint' | 'good' | 'neutral' | 'dev' | 'bad'> = {
 /** A small coloured tag naming how good a move was. */
 export function LevelChip({ level }: { level: Level }) {
   return (
-    <Chip tone={LEVEL_TONE[level]} className="align-middle">
+    <Chip
+      tone={LEVEL_TONE[level]}
+      className={cn('align-middle', level === 'brilliant' && 'lc-brilliant', level === 'great' && 'lc-great')}
+    >
       <span aria-hidden className="font-mono">
         {LEVELS[level].symbol}
       </span>

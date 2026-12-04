@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import { winPercent } from './elo';
 
 const NAME: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const CENTRE = new Set(['d4', 'e4', 'd5', 'e5']);
@@ -232,4 +233,60 @@ export function isBrilliant(
   if (!canBeWon) return false;
   // Giving a knight for a knight is a trade; the piece must be worth clearly more than what it took.
   return VALUE[piece] - (m.captured ? VALUE[m.captured] : 0) >= 2;
+}
+
+/**
+ * A Great move, following chess.com's description: a move critical to the outcome, the only
+ * good one in the position. It is stricter here than there, so that the mark stays rare:
+ * - It is the engine's first choice, and every other move gives up at least a tenth of the
+ *   winning chances (what would be called a mistake).
+ * - It changes the result: without it the player is not winning, and with it they are not lost.
+ * - It had to be found: not checkmate on the spot, not a forced reply, and not simply taking
+ *   a piece that was there for the taking.
+ */
+export function isGreat(
+  fen: string,
+  move: MoveRef,
+  facts: { bestScore: number; nextBestScore: number | null },
+): boolean {
+  if (facts.nextBestScore === null) return false; // the only legal move
+  if (facts.nextBestScore >= 300) return false; // winning anyway
+  if (facts.bestScore < -100) return false; // still losing afterwards
+  if (winPercent(facts.bestScore) - winPercent(facts.nextBestScore) < 10) return false;
+  let chess: Chess;
+  let m;
+  try {
+    chess = new Chess(fen);
+    if (chess.moves().length < 3) return false; // forced
+    m = chess.move({ from: move.from, to: move.to, promotion: move.promotion ?? 'q' });
+  } catch {
+    return false;
+  }
+  if (chess.isCheckmate()) return false;
+  if (m.captured) {
+    const piece = m.promotion ?? m.piece;
+    const them = m.color === 'w' ? 'b' : 'w';
+    const free = chess.attackers(m.to as never, them).length === 0;
+    if (free || VALUE[m.captured] >= VALUE[piece]) return false; // an obvious capture
+  }
+  return true;
+}
+
+/**
+ * Mark the special moves among a position's candidates (best first): Brilliant on any sound
+ * piece sacrifice that is best or nearly so, Great on a best move that stands alone.
+ */
+export function markSpecial<C extends MoveRef & { score: number; brilliant?: boolean; great?: boolean }>(
+  fen: string,
+  candidates: C[],
+): void {
+  const best = candidates[0];
+  if (!best) return;
+  candidates.forEach((c, i) => {
+    const loss = best.score - c.score;
+    const other = candidates[i === 0 ? 1 : 0];
+    const nextBestScore = other ? other.score : null;
+    c.brilliant = loss <= 15 && isBrilliant(fen, c, { loss, bestScore: best.score, nextBestScore });
+    c.great = i === 0 && !c.brilliant && isGreat(fen, c, { bestScore: best.score, nextBestScore });
+  });
 }

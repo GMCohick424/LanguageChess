@@ -31,6 +31,8 @@
   --c-good-soft: rgba(62, 207, 142, 0.14);
   --c-bad: #f2685f;
   --c-bad-soft: rgba(242, 104, 95, 0.14);
+  --c-brilliant: #2fd6c3;
+  --c-brilliant-2: #7af0d2;
   --c-hint: #5aa2f7;
   --c-hint-soft: rgba(90, 162, 247, 0.14);
   --c-dev: #f0a83a;
@@ -78,6 +80,8 @@
   --c-good-soft: rgba(20, 128, 79, 0.1);
   --c-bad: #c9372c;
   --c-bad-soft: rgba(201, 55, 44, 0.1);
+  --c-brilliant: #0a8f84;
+  --c-brilliant-2: #19b8a0;
   --c-hint: #1f6fd6;
   --c-hint-soft: rgba(31, 111, 214, 0.1);
   --c-dev: #a86400;

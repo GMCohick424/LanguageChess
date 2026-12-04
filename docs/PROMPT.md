@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.17-alpha.
+now at 1.0.18-alpha.
 
 ---
 
@@ -66,8 +66,22 @@ repository where the behaviour is defined.
 ### Two ways to play the main game
 
 - **Classic chess** (the default). An ordinary game. Words are not on the board.
-  - Each of the player's moves is graded against the engine: Brilliant, Best, Book, Excellent,
-    Good, Inaccuracy, Mistake, Blunder (`lesson.ts`, `LEVELS`).
+  - Each of the player's moves is graded against the engine: Brilliant, Great, Best, Book,
+    Excellent, Good, Inaccuracy, Mistake, Blunder (`lesson.ts`, `LEVELS`, `moveLevel`).
+    - The grade follows chess.com's published limits on "expected points" (winning chances, 0 to
+      1) given up against the best move: 0.02 Excellent, 0.05 Good, 0.10 Inaccuracy, 0.20
+      Mistake, more is a Blunder. Winning chances come from the Lichess curve (`elo.ts`,
+      `winPercent`, `expectedLoss`). Losing three pawns or more is never better than an Inaccuracy.
+    - Brilliant (`chessNotes.ts`, `isBrilliant`): a sound piece sacrifice that is best or nearly
+      best, not in a bad position afterwards, not already winning without it.
+    - Great (`isGreat`): the best move when every other move gives up at least 0.10, and it
+      changes the game; not forced, not mate on the spot, not an obvious capture.
+    - Brilliant is the flashiest chip (filled teal, glow, moving sheen); Great is filled blue with
+      a softer glow and still; the rest are quiet tinted chips (`MoveCard.tsx`, `LevelChip`).
+  - The dev panel's rating estimate (`elo.ts`, `estimateElo`) is led by bad moves: error rate
+    (inaccuracy 0.5, mistake 1, blunder 2 per counted move) weighs 60%, average pawn loss 40%. A
+    book move counts as a quarter of a move. The number starts at 1200 and is pulled toward the
+    evidence as moves are counted. Rules of thumb, not fitted to real games.
   - A strong move (Good or better) offers the next word of the sentence. A pop-up over the board
     opens with a green banner giving the grade, then asks a question. Right: the word joins the
     sentence and the player earns a token. Wrong: the word stays open for the next strong move. A

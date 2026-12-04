@@ -14,8 +14,8 @@ const RESULTS: { name: string; result: GameResult }[] = [
   { name: 'Draw', result: { title: 'Draw', detail: 'Stalemate: no legal moves and no check. Sample text.', won: false } },
 ];
 
-const MOVES: Level[] = ['brilliant', 'best', 'good', 'inaccuracy', 'mistake', 'blunder'];
-const GOOD: Level[] = ['brilliant', 'best', 'excellent', 'good', 'book'];
+const MOVES: Level[] = ['brilliant', 'great', 'best', 'good', 'inaccuracy', 'mistake', 'blunder'];
+const GOOD: Level[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book'];
 
 /** A made-up finished game: three sentences built, a fourth half done, some words missed. */
 function sampleSummary(language: Language, result: string | null): GameSummaryData {

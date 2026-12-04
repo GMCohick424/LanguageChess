@@ -29,7 +29,7 @@ Italian has 16 subjects: everyday topics (travel, food, family, health…) and g
 ## Features
 
 - **Bot levels** — thirteen named levels by Elo, from new to chess up to the full engine.
-- **Move levels** — Brilliant, Best, Book, Excellent, Good, Inaccuracy, Mistake, Blunder, named after every move.
+- **Move levels** — Brilliant, Great, Best, Book, Excellent, Good, Inaccuracy, Mistake, Blunder, named after every move.
 - **Explanations** — part of speech, gender and number, or verb, tense and person for every word, with a dictionary link, and the chess reasons behind the move.
 - **Open choices** — some slots accept several right words.
 - **Phrases that suit the position** — a "help" phrase when you are in check, an ordering phrase when the best move is a capture.

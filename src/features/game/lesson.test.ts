@@ -209,7 +209,16 @@ describe('assignLabels', () => {
     expect(moveLevel(400)).toBe('blunder');
     expect(moveLevel(20, { book: true })).toBe('book');
     expect(moveLevel(300, { book: true })).toBe('blunder');
-    expect(moveLevel(50, { book: true })).toBe('inaccuracy');
+    expect(moveLevel(70, { book: true })).toBe('inaccuracy');
+    expect(moveLevel(0, { best: true, great: true })).toBe('great');
+    expect(moveLevel(40, { great: true })).toBe('good');
+    expect(moveLevel(0, { best: true, great: true, brilliant: true })).toBe('brilliant');
+    // The same pawn matters in a level game and hardly at all when a queen ahead.
+    expect(moveLevel(100)).toBe('inaccuracy');
+    expect(moveLevel(100, { bestScore: 900 })).toBe('excellent');
+    expect(moveLevel(250, { bestScore: 150 })).toBe('blunder');
+    // …but three pawns is never shrugged off.
+    expect(moveLevel(350, { bestScore: 1500 })).toBe('inaccuracy');
     expect(moveLevel(0, { best: true, brilliant: true })).toBe('brilliant');
     expect(moveLevel(0, { best: true, book: true })).toBe('best');
     expect(naturalness({ ...c('e2', 'e4', 'e4', 0), early: true, book: true })).toBeGreaterThan(

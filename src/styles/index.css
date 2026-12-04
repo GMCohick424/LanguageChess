@@ -32,6 +32,7 @@
   --color-good-soft: var(--c-good-soft);
   --color-bad: var(--c-bad);
   --color-bad-soft: var(--c-bad-soft);
+  --color-brilliant: var(--c-brilliant);
   --color-hint: var(--c-hint);
   --color-hint-soft: var(--c-hint-soft);
   --color-dev: var(--c-dev);
@@ -167,5 +168,52 @@
   }
   to {
     background-position: -200% 0;
+  }
+}
+
+/* The two special move ranks. Brilliant is the loudest thing a move can be called: a filled
+   teal chip with a glow and a light that sweeps across it. Great is one step down: filled
+   blue with a softer glow, and still. Every other rank is a quiet tinted chip. */
+.lc-brilliant {
+  position: relative;
+  overflow: hidden;
+  color: #04201c;
+  font-weight: 700;
+  border-color: transparent;
+  background: linear-gradient(110deg, var(--c-brilliant), var(--c-brilliant-2));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-brilliant) 55%, transparent),
+    0 0 14px color-mix(in srgb, var(--c-brilliant) 55%, transparent);
+  animation: lc-pulse 2.4s ease-in-out infinite;
+}
+.lc-brilliant::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: lc-shimmer 2.4s linear infinite;
+  pointer-events: none;
+}
+.lc-great {
+  color: #fff;
+  border-color: transparent;
+  background: var(--c-hint);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--c-hint) 45%, transparent);
+}
+:root:not([data-mode='light']) .lc-great {
+  color: #06182e;
+}
+@keyframes lc-pulse {
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--c-brilliant) 70%, transparent),
+      0 0 22px color-mix(in srgb, var(--c-brilliant) 80%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-brilliant,
+  .lc-brilliant::after {
+    animation: none;
   }
 }
