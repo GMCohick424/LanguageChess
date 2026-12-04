@@ -4,8 +4,8 @@ Updated 4 December 2026, at version **1.0.21-alpha**. Read this first, then [NOT
 
 ## State
 
-- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.20-alpha** (pushed 4 December 2026 at the owner's request).
-- **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. **1.0.21-alpha is uncommitted** (speed work, progress backup, hearing words and the listening question, placement check, chess side of the summary); waiting for the owner to approve the push.
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.21-alpha** (pushed 4 December 2026 at the owner's request).
+- **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. Nothing uncommitted.
 - **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
 - Run with `npm start`. Tests: `npm test` (156 passing). Build: `npm run build`.
 
