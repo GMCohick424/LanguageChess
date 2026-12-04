@@ -3,6 +3,13 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.16-alpha
+"How Italian differs from English" now covers the later levels: 31 new notes, 46 in all.
+- **New notes** for the B1 to C2 subjects, each with the literal English in quotes and shown the first time a sentence that has it is finished: "than" is "of"; one word for "as … as"; "very" as an ending (-issimo); "to him" before the verb; *ne* that cannot be left out; two negatives are correct; "that" cannot be dropped; no preposition left at the end (*di cui*); *chi* as "whoever"; the future after "if" and "when"; the future as a guess; "am gone" rather than "have gone"; "said he would" as "would have"; "told me to" with *di*; *si* for people in general; pronouns glued to an order; "don't" as *non* + infinitive; "I make repair"; the present with *da*; "the phone", not "my phone"; "the" for things in general; the subjunctive after "I think that"; "I want that you come"; person first, then thing (*te lo do*); "by doing" as one word; "if I had"; "is been written"; the passive with "comes" and "goes"; the past tense of books; formal "you" as "her"; being "in agreement".
+- **One of them also reaches the earlier subjects:** the "am gone" note now appears on *siamo andati* and *è arrivata* in the past-tense subject, which had no note for it.
+- Each note was checked to fire only on the sentences it belongs to; no sentence shows more than four.
+- `docs/PROMPT.md` updated.
+
 ## 1.0.15-alpha
 A verification pass over all the grammar and vocabulary, in all four languages.
 - **Mai** was shown as "ever" in two sentences. It means "never" or "ever" depending on the sentence; the tiles now say "never / ever" where it is paired with *non*, and its word note explains both.

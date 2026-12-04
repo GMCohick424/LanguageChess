@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.15-alpha.
+now at 1.0.16-alpha.
 
 ---
 
@@ -186,8 +186,8 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
 ### Content
 
 - **Italian** is the main language: 45 subjects (18 everyday, 27 grammar), about 338 sentences,
-  a lexicon of close words, opposites and wrong forms, a part-of-speech entry for every word, 15
-  grammar notes, 28 expressions, and the forms of "the" and "a".
+  a lexicon of close words, opposites and wrong forms, a part-of-speech entry for every word, 46
+  notes on how Italian differs from English (15 for the early levels, 31 for B1 to C2), 28 expressions, and the forms of "the" and "a".
 - **Every subject has a CEFR level,** and Italian has a plan of what belongs at each level
   (`src/content/levels.ts`, `src/content/italian/curriculum.ts`). Ten subjects are A1, four are A2,
   fifteen B1, nine B2, five C1 and two C2. Of 52 grammar points in the plan, 26 have a subject:

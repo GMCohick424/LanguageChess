@@ -1,10 +1,10 @@
 # Handoff — where things stand
 
-Updated 3 December 2026, at version **1.0.15-alpha**. Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
+Updated 3 December 2026, at version **1.0.16-alpha**. Read this first, then [NOTES.md](NOTES.md) for what is planned, [architecture.md](architecture.md) and [where-to-change.md](where-to-change.md).
 
 ## State
 
-- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.15-alpha** (pushed 3 December 2026 at the owner's request).
+- **Live site:** https://gmcohick424.github.io/LanguageChess/ — serving **1.0.16-alpha** (pushed 4 December 2026 at the owner's request).
 - **Working folder:** `/Users/grahamcohick/Documents/GitHub/LanguageChess`. Nothing uncommitted.
 - **Repository:** https://github.com/GMCohick424/LanguageChess (public). Every push to `main` runs tests, builds and deploys via `.github/workflows/deploy.yml`.
 - Run with `npm start`. Tests: `npm test` (117 passing). Build: `npm run build`.

@@ -47,6 +47,22 @@ describe('Italian grammar notes', () => {
     expect(ids('we-2')).not.toContain('it-question-order');
   });
 
+  it('finds the later-level differences: comparisons, ne, double negatives, the subjunctive, the passive', () => {
+    expect(ids('cmp-1')).toContain('it-than-di');
+    expect(ids('ne-5')).toEqual(expect.arrayContaining(['it-ne-kept', 'it-double-negative']));
+    expect(ids('cg-3')).toEqual(expect.arrayContaining(['it-subjunctive', 'it-want-that']));
+    expect(ids('pa-4')).toContain('it-passive-comes-goes');
+    expect(ids('tp-1')).toContain('it-be-past');
+    expect(ids('ip-3')).toContain('it-order-glued');
+  });
+
+  it('keeps the later-level notes off sentences that only look similar', () => {
+    expect(ids('tp-1')).not.toContain('it-gerund-by'); // "quando" ends in -ando
+    expect(ids('env-3')).not.toContain('it-gerund-by'); // sta cambiando is the progressive
+    expect(ids('cb-5')).not.toContain('it-ne-kept'); // me ne vado
+    expect(ids('tr-3')).not.toContain('it-chi-whoever');
+  });
+
   it('never shows more than four notes on one sentence', () => {
     for (const ph of italian.categories.flatMap((c) => c.phrases)) expect(pointsFor(italian, ph).length, ph.id).toBeLessThanOrEqual(4);
   });

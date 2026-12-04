@@ -98,6 +98,10 @@ Rules that came out of it:
 
 Left as they are, knowingly: *Domani c'è un bel sole* (colloquial present for tomorrow); the sentence builder can produce *Ti piace … anche a te?*, a doubled pronoun that is normal in speech and avoided in writing; C1 and C2 level lists and the level of each subject remain a judgement. Treccani's grammar pages, the Spanish academy and several dictionaries refused automated access, so those rules rest on university pages, Wikipedia and Wiktionary.
 
+## Later-level grammar notes (1.0.16-alpha)
+
+The 31 notes added to `points.ts` for B1 to C2 restate rules already checked for the subjects' tips. A separate check on 3 December 2026 read all 31, looked five up (passato remoto in speech, future in the past, impersonal si, comparisons, dropping che) on university course pages, and judged the other 26 from knowledge. Six were corrected: four literal renderings that were not word for word, the claim that most of Italy avoids the passato remoto in speech (it is the north; the south and Tuscany use it), and two titles.
+
 ## What was verified, and how
 
 In November 2026 the content was checked against WordReference (dictionary and conjugator) and Treccani. Cambridge, Collins and Reverso blocked automated access.
