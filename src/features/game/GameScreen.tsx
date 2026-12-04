@@ -613,7 +613,7 @@ export function GameScreen({
       <aside className="min-w-0 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <Chip>
-            <span aria-hidden>{category.icon}</span> {category.name}
+            {category.name}
           </Chip>
           <span className="flex items-center gap-2 text-sm text-muted">
             {devMode && g.elo && (

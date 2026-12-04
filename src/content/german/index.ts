@@ -16,7 +16,6 @@ const basics: Category = {
   id: 'de-basics',
   name: 'Greetings & basics',
   description: 'Saying hello, introducing yourself, asking for help.',
-  icon: '👋',
   phrases: [
     de('deb-1', 'Hello, how are you?', 'Hallo, wie geht es dir?', ['hello', 'how', 'goes', 'it', 'to you'],
       'Literally "how goes it to you?". Dir is the informal "to you"; to a stranger, Wie geht es Ihnen?'),
@@ -45,7 +44,6 @@ const travel: Category = {
   id: 'de-travel',
   name: 'Travel & food',
   description: 'Finding places, ordering and paying.',
-  icon: '🧳',
   phrases: [
     de('det-1', 'Where is the toilet?', 'Wo ist die Toilette?', ['where', 'is', 'the', 'toilet'],
       'Wo is "where" for a location. Toilette is feminine, so die.'),

@@ -3,7 +3,8 @@
 Give this whole file to an agent working in a new, empty folder. It describes the product, what to
 carry over from the first version, what to build differently, and how the owner likes to work.
 
-Written 3 December 2026, when the first version was at 1.0.12-alpha.
+Written 3 December 2026 and kept up to date with each round of work since. The first version is
+now at 1.0.13-alpha.
 
 ---
 
@@ -144,9 +145,27 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
 
 ### Other screens
 
-- **Play (home).** The suggested next subject with one main button, the bot level, the two ways to
-  play, the subjects as cards with progress, and a column with words learned, words due and the
-  day streak.
+- **Play (home).** Laid out by language level, top to bottom:
+  - **The main button.** A new player is led to the first unfinished starter subject. Once the
+    starters are done the main button is **Random subject**, which picks an unfinished subject
+    from the level the player is working on (the lowest level with something unfinished).
+  - The two ways to play.
+  - **Start here:** three subjects that teach the basics (Everyday basics, Conversation starters,
+    Present tense).
+  - **Then one section per CEFR level, A1 to C2,** each opened by a large divider: the level code,
+    its plain name (Beginner, Elementary, Intermediate, Upper intermediate, Advanced, Proficient),
+    what a learner can do at that level, and how many of its subjects are finished.
+  - **Subject cards that can be told apart.** Each has its own line-drawn icon, a label saying
+    Vocabulary or Grammar and the level, one sentence on what the player will be able to do, a
+    sample sentence with its translation, a few tags for what it covers, and a progress bar.
+    Grammar subjects sit on a tinted icon tile and vocabulary subjects on a plain one.
+  - **A grammar and tense tracker for each level.** Every tense and grammar point that belongs to
+    the level is listed. One with a subject shows its progress and can be played from the list;
+    one without says "not written yet". This is how a player sees the whole road, including what
+    the app does not teach yet.
+  - The everyday themes of each level, as a line of text.
+  - Beside all this, a column with the bot level, words learned, words due, the day streak and
+    the daily puzzle.
 - **Summary** at the end of a game: three counts, a recall check on the game's words (never the
   easiest rung), the sentences built, and words to review.
 - **Review.** Words due today by spaced repetition: a word answered right comes back after 1 day,
@@ -169,6 +188,17 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
 - **Italian** is the main language: 16 subjects (ten everyday, six grammar), about 164 sentences,
   a lexicon of close words, opposites and wrong forms, a part-of-speech entry for every word, 15
   grammar notes, 28 expressions, and the forms of "the" and "a".
+- **Every subject has a CEFR level,** and Italian has a plan of what belongs at each level
+  (`src/content/levels.ts`, `src/content/italian/curriculum.ts`). Ten subjects are A1, four are A2
+  and two are B1; nothing is written yet for B2, C1 or C2. Of 52 grammar points in the plan, six
+  have a subject. Filling those gaps is the content work still to do.
+  - **Sources.** The "can do" line for each level is shortened from the Council of Europe's
+    self-assessment grid. The grammar and themes for A1 to B2 follow the University of Genoa's
+    *Sillabo della lingua italiana* (2020). A point is placed where that syllabus expects a
+    learner to produce it, so the future and the conditional are B1 and reflexive verbs are A1.
+  - **What is not sourced.** The syllabus stops at B2, so the C1 and C2 lists are from general
+    knowledge and the page says so. Which level each of our own subjects belongs to is a judgement
+    made by comparing its sentences with the syllabus; no teacher has reviewed it.
 - **Spanish, French and German** are starter sets marked beta: fewer subjects, no grammar facts,
   no daily puzzle or time trial.
 - **What has been checked.** The Italian, Spanish and French sentences and lexicons were checked
@@ -270,6 +300,9 @@ Carry the look over; it was arrived at over many rounds and the owner likes it.
 - **Colours with fixed meanings:** green for right, red for wrong, blue for a hint, amber for
   inaccuracies and dev tools. Never use them decoratively.
 - Inter for text, a mono face for ratings and chess notation, both served from the site itself.
+- **No decorative emojis.** The owner asked for them to be removed. Subjects use line-drawn icons
+  (lucide), not emoji. Symbols that carry meaning stay: chess pieces, the move marks (★ ✓ ? ??),
+  the language flags, and the green and red squares in a shared daily puzzle result.
 - A left sidebar on wide screens; a header and a bottom tab bar on phones.
 - Over the board, pop-ups are floating cards with a full border and rounded corners, clear of the
   board's edges. On a phone they are sheets that rise from the bottom of the screen. The owner
@@ -306,8 +339,10 @@ Do not build these in the first pass, but do not design them out.
   between friends.
 - Emails when words are due for review.
 - Paid plans.
-- The language content phase: more Italian subjects; Spanish, French and German brought up to
-  Italian's depth; every translation and note checked against proper sources.
+- The language content phase: subjects for the grammar points and themes the level plan lists as
+  not written yet, starting with A1 and A2; subjects at B2 and above; Spanish, French and German
+  brought up to Italian's depth with level plans of their own; every translation and note checked
+  against proper sources.
 
 ## How the owner works
 

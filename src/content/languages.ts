@@ -1,9 +1,10 @@
-import { categories as italianCategories, families as italianFamilies, lexicon as italianLexicon, wordInfo as italianWordInfo } from './italian';
+import { categories as italianCategories, curriculum as italianCurriculum, families as italianFamilies, placement as italianPlacement, lexicon as italianLexicon, wordInfo as italianWordInfo } from './italian';
 import { frenchCategories, frenchLexicon } from './french';
 import { germanCategories, germanLexicon } from './german';
 import { spanishCategories, spanishLexicon } from './spanish';
 import { italianPoints } from './italian/points';
 import { italianExpressions } from './italian/expressions';
+import type { Curriculum } from './levels';
 import type { Category, Expression, FormFamily, GrammarPoint, Lexicon, Phrase, Word, WordInfo } from './types';
 
 export type LanguageId = 'it' | 'es' | 'fr' | 'de';
@@ -29,6 +30,8 @@ export interface Language {
   points?: GrammarPoint[];
   /** Words that are asked about together, where they have been written. */
   expressions?: Expression[];
+  /** What belongs at each CEFR level, where it has been written. */
+  curriculum?: Curriculum;
   /** English words with several forms in this language, where they have been written. */
   families?: FormFamily[];
   /** Dictionary page for a word. */
@@ -40,6 +43,16 @@ export interface Language {
 // Drop an attached article or pronoun (l'albergo → albergo, j'ai → ai) so the dictionary finds the headword.
 const head = (word: string) => encodeURIComponent(word.replace(/^(l'|un'|d'|j'|m'|s'|c'|n')/i, '').trim());
 
+/** Subjects with their level and description added, in the order the placement lists them. */
+function placed(categories: Category[], placement: Record<string, Partial<Category>>): Category[] {
+  const order = Object.keys(placement);
+  const rank = (c: Category) => (order.includes(c.id) ? order.indexOf(c.id) : order.length);
+  return categories.map((c) => ({ ...c, ...placement[c.id] })).sort((x, y) => rank(x) - rank(y));
+}
+
+/** The starter languages have two beginner subjects each and no level plan yet. */
+const starterSet = (c: Category, i: number): Category => ({ ...c, level: 'A1', starter: i === 0 });
+
 export const LANGUAGES: Language[] = [
   {
     id: 'it',
@@ -48,7 +61,8 @@ export const LANGUAGES: Language[] = [
     flag: '🇮🇹',
     speech: 'it-IT',
     beta: false,
-    categories: italianCategories,
+    categories: placed(italianCategories, italianPlacement),
+    curriculum: italianCurriculum,
     lexicon: italianLexicon,
     wordInfo: italianWordInfo,
     points: italianPoints,
@@ -64,7 +78,7 @@ export const LANGUAGES: Language[] = [
     flag: '🇪🇸',
     speech: 'es-ES',
     beta: true,
-    categories: spanishCategories,
+    categories: spanishCategories.map(starterSet),
     lexicon: spanishLexicon,
     wordInfo: () => undefined,
     lookupUrl: (w) => `https://www.wordreference.com/es/en/translation.asp?spen=${head(w)}`,
@@ -77,7 +91,7 @@ export const LANGUAGES: Language[] = [
     flag: '🇫🇷',
     speech: 'fr-FR',
     beta: true,
-    categories: frenchCategories,
+    categories: frenchCategories.map(starterSet),
     lexicon: frenchLexicon,
     wordInfo: () => undefined,
     lookupUrl: (w) => `https://www.wordreference.com/fren/${head(w)}`,
@@ -91,7 +105,7 @@ export const LANGUAGES: Language[] = [
     speech: 'de-DE',
     beta: true,
     unverified: true,
-    categories: germanCategories,
+    categories: germanCategories.map(starterSet),
     lexicon: germanLexicon,
     wordInfo: () => undefined,
     lookupUrl: (w) => `https://www.wordreference.com/deen/${encodeURIComponent(w)}`,

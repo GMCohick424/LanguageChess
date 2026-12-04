@@ -9,7 +9,6 @@ const weather: Category = {
   id: 'weather',
   name: 'Weather & time',
   description: 'Hot, cold, days of the week and the clock.',
-  icon: '🌤️',
   phrases: [
     phrase('we-1', 'Today it is very ___.', 'Oggi fa molto caldo.', ['today', 'it makes', 'very', 'hot'],
       'Weather uses fare: fa caldo, fa freddo — literally "it makes hot". No word for "it" is needed.',
@@ -43,7 +42,6 @@ const family: Category = {
   id: 'family',
   name: 'Family & friends',
   description: 'Relatives, ages and the people close to you.',
-  icon: '👨‍👩‍👧',
   phrases: [
     phrase('fa-1', 'This is my ___.', 'Questo è mio fratello.', ['this', 'is', 'my', 'brother'],
       'Single family members take no article with "my": mio fratello, not il mio fratello.',
@@ -76,7 +74,6 @@ const health: Category = {
   id: 'health',
   name: 'Feelings & health',
   description: 'How you feel, aches and seeing a doctor.',
-  icon: '🩺',
   phrases: [
     phrase('he-1', 'My ___ hurts.', 'Ho mal di testa.', ['I have', 'ache', 'of', 'head'],
       'Avere mal di + body part: "to have ache of head". Mal is male shortened.',
@@ -109,7 +106,6 @@ const home: Category = {
   id: 'home',
   name: 'Home & daily life',
   description: 'Rooms, routines and things around the house.',
-  icon: '🏠',
   phrases: [
     phrase('ho-1', 'I live in an apartment.', 'Abito in un appartamento.', ['I live', 'in', 'an', 'apartment'],
       'Abitare in for the kind of place; abitare a for the city. Un before a vowel stays un.'),

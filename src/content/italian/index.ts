@@ -4,6 +4,7 @@ import { lexicon as topicLexicon } from './lexicon';
 import { moreCategories, openPatches, situations } from './more';
 export { wordInfo } from './wordinfo';
 export { families } from './families';
+export { curriculum, placement } from './curriculum';
 
 export const lexicon: Lexicon = { ...topicLexicon, ...grammarLexicon };
 
@@ -11,7 +12,6 @@ const travel: Category = {
   id: 'travel',
   name: 'Travel',
   description: 'Stations, tickets, hotels and getting around.',
-  icon: '🚆',
   phrases: [
     phrase('tr-1', 'Where is the station?', "Dov'è la stazione?", ['where is', 'the', 'station'],
       "Dov'è is dove (where) + è (is) squeezed together. Use it for one thing; for several, say Dove sono."),
@@ -44,7 +44,6 @@ const starters: Category = {
   id: 'starters',
   name: 'Conversation starters',
   description: 'Break the ice and keep a chat going.',
-  icon: '💬',
   phrases: [
     phrase('cs-1', 'Hi, how are you?', 'Ciao, come stai?', ['hi', 'how', 'are you'],
       "Stai is the informal 'you are' for how someone feels. To a stranger or elder, say Come sta."),
@@ -77,7 +76,6 @@ const people: Category = {
   id: 'people',
   name: 'Getting to know someone',
   description: 'Names, home, work and what people like.',
-  icon: '🤝',
   phrases: [
     phrase('pe-1', 'What is your name?', 'Come ti chiami?', ['how', 'yourself', 'you call'],
       "Literally 'How do you call yourself?' Ti is the informal 'yourself'; formal is Come si chiama."),
@@ -112,7 +110,6 @@ const food: Category = {
   id: 'food',
   name: 'Food & dining',
   description: 'Ordering, asking and paying at the table.',
-  icon: '🍝',
   phrases: [
     phrase('fo-1', 'A table for two, please.', 'Un tavolo per due, per favore.', ['a', 'table', 'for', 'two', 'for', 'favor'],
       "Per appears twice with two jobs: 'for' two people, and in per favore (please — literally 'as a favour')."),
@@ -145,7 +142,6 @@ const directions: Category = {
   id: 'directions',
   name: 'Directions & shopping',
   description: 'Finding places, prices and paying.',
-  icon: '🧭',
   phrases: [
     phrase('di-1', 'How much does this cost?', 'Quanto costa questo?', ['how much', 'costs', 'this'],
       "Questo is 'this' for a masculine thing; questa for feminine. Pointing and saying Quanto costa? works too."),
@@ -178,7 +174,6 @@ const basics: Category = {
   id: 'basics',
   name: 'Everyday basics',
   description: 'The phrases you reach for every day.',
-  icon: '☀️',
   phrases: [
     phrase('ba-1', 'Thanks a lot, very kind.', 'Grazie mille, molto gentile.', ['thanks', 'a thousand', 'very', 'kind'],
       "Grazie mille is literally 'a thousand thanks'. Gentile does not change for masculine or feminine."),

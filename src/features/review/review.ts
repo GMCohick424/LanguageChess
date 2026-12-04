@@ -29,7 +29,6 @@ export function reviewCategory(language: Language, progress: Progress, today: Da
     id: `${language.id}-review`,
     name: 'Review',
     description: 'Phrases containing words that are due today.',
-    icon: '🔁',
     phrases,
   };
 }

@@ -21,6 +21,8 @@ Asked for by the owner during the revamp and deliberately postponed. Nothing bel
 
 7. **Form families** (started in 1.0.12-alpha): `src/content/italian/families.ts` lists the forms of "the" and "a" with what each is for, used to explain a typed answer that is another form. Written from general knowledge; needs a source check, more families (this/that, my/your, of the, to the), and the other three languages.
 
+8. **Level plan** (started in 1.0.13-alpha): `src/content/italian/curriculum.ts` places every subject on the CEFR scale and lists the grammar and themes of each level; the Play page shows the ones with no subject as "not written yet" (46 of 52 grammar points). That list is the to-do list for new subjects: A1 first (irregular present, modal verbs, articles, mi piace, c'è / ci sono), then A2. C1 and C2 need a syllabus source; the Genoa one stops at B2. The other three languages have no plan.
+
 Where it goes: `src/content/<language>/`. How to add content: `docs/content-guide.md`.
 
 ## Left over from the revamp
@@ -38,4 +40,6 @@ Where it goes: `src/content/<language>/`. How to add content: `docs/content-guid
 
 - **1.0 revamp:** dark first with a light option; one accent colour; Classic chess is the default way to play; colour schemes, study modes and the free sentence builder were removed.
 - **Accent colour** (owner, 3 December 2026): violet, not gold. The accent should be a colour used nowhere else, so the meaning colours (green, red, blue, amber) stand out.
+- **Emojis** (owner, 3 December 2026): no decorative emojis; subjects use line-drawn icons. Symbols with a meaning stay (chess pieces, move marks, flags, the shared puzzle squares).
+- **Rebuild prompt** (owner, 3 December 2026): every round of work is also written into `docs/PROMPT.md`, in the section it belongs to.
 - **Versioning** (owner, 2 December 2026): `1.0.N-alpha`, where N goes up by one for each round of work. No number after "alpha". The earlier `1.0.0-alpha.1` to `.3` count as patches 1 to 3.

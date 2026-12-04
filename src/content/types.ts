@@ -51,11 +51,21 @@ export interface WordEntry {
 /** Keyed by the Italian word, or by "phraseId:word" for one phrase only. */
 export type Lexicon = Record<string, WordEntry>;
 
+/** The six levels of the Common European Framework of Reference for Languages. */
+export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+
 export interface Category {
   id: string;
   name: string;
   description: string;
-  icon: string;
+  /** Where the subject sits on the CEFR scale (A1 to C2). See content/levels.ts for the sources. */
+  level?: Cefr;
+  /** One of the first subjects a new player should meet. */
+  starter?: boolean;
+  /** What the player will be able to do after it: one sentence, shown on the subject's card. */
+  outcome?: string;
+  /** Short labels for what it covers: "greetings", "numbers", "-are verbs". */
+  covers?: string[];
   /** Everyday subject, or a grammar point / tense. */
   group?: 'topic' | 'grammar';
   /** How to remember this grammar point. */

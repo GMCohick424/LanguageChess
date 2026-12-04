@@ -6,7 +6,6 @@ const basics: Category = {
   id: 'fr-basics',
   name: 'Greetings & basics',
   description: 'Saying hello, introducing yourself, asking for help.',
-  icon: '👋',
   phrases: [
     phrase('frb-1', 'Hello, how are you?', 'Bonjour, comment allez-vous ?', ['hello', 'how', 'are you (going)'],
       'Literally "how are you going?". Allez-vous is the polite form; to a friend, Comment vas-tu ? or Ça va ?'),
@@ -35,7 +34,6 @@ const travel: Category = {
   id: 'fr-travel',
   name: 'Travel & food',
   description: 'Finding places, ordering and paying.',
-  icon: '🧳',
   phrases: [
     phrase('frt-1', 'Where are the toilets?', 'Où sont les toilettes ?', ['where', 'are', 'the', 'toilets'],
       'Les toilettes is plural in France. Où has an accent to tell it from ou, "or".'),

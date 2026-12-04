@@ -3,6 +3,16 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.13-alpha
+The Play page is rebuilt around language levels.
+- **Subjects are placed on the CEFR scale** (A1 to C2). The page runs top to bottom: a "Start here" group of three subjects that teach the basics, then one section per level, each opened by a large divider with the level, its name, what a learner can do at that level and how many of its subjects are finished. Ten Italian subjects are A1, four A2 and two B1. B2, C1 and C2 have no subjects yet and say so.
+- **Subject cards are easier to tell apart.** Each has its own icon, a label saying Vocabulary or Grammar and its level, one sentence on what you will be able to do, a sample sentence with its translation, tags for what it covers, and a progress bar. Grammar subjects have a tinted icon tile.
+- **Random subject.** New players are led through the three starters first; after that the main button picks a random unfinished subject from the level you are working on. It is also offered beside the starter button.
+- **Grammar and tenses can be tracked.** Each level lists every tense and grammar point that belongs to it. One with a subject shows its progress and can be played from the list; the rest are marked "not written yet". Six of 52 have a subject today.
+- **Emojis removed.** Subjects no longer carry emoji; the "Book" move mark is a diamond. Chess pieces, move marks, language flags and the squares in a shared puzzle result stay.
+- **Where the levels come from.** What a learner can do at each level is shortened from the Council of Europe's self-assessment grid. The grammar and themes for A1 to B2 follow the University of Genoa's *Sillabo della lingua italiana* (2020), placing each point where a learner is expected to produce it (so the future and conditional are B1, reflexive verbs A1). That syllabus stops at B2: the C1 and C2 lists are from general knowledge and are labelled. Which level each existing subject belongs to is my judgement from its sentences, not a teacher's.
+- `docs/PROMPT.md`, the prompt for rebuilding the app, now describes all of this, and will be kept current with each round.
+
 ## 1.0.12-alpha
 - **Enter checks a finished rebuild.** Once every word is in the sentence, the return key presses Check (and Continue after it), so a rebuild can be done without the mouse.
 - **Accent slips are pointed out.** A missing, extra or wrong accent still counts as right, but the result now says so: "Counted as right, but watch the accents: it is written *città*, and you typed 'citta'." This applies to typed words and typed sentences.

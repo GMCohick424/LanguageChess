@@ -141,7 +141,7 @@ export function Summary({ data, onAgain, onHome, language = LANGUAGES[0] }: Prop
     <div className="mx-auto max-w-3xl px-4 md:px-8 py-6 md:py-10 flex flex-col gap-5">
       <motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
         <Eyebrow>
-          {data.category.icon} {data.category.name}
+          {data.category.name}
         </Eyebrow>
         <h1 className="text-2xl font-bold tracking-tight mt-1">{data.result ?? 'Game ended'}</h1>
       </motion.header>

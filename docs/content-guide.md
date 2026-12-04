@@ -50,6 +50,17 @@ Before that flag is removed, it needs the same check the other languages had: ev
 
 German keeps the capital letters on nouns (the chips show *Bahnhof*, not *bahnhof*); only the first word of each sentence is lower-cased. That is the `keepCase` argument of `phrase(...)`.
 
+## Levels (CEFR)
+
+Each subject has a level in `src/content/italian/curriculum.ts` (`placement`), and the same file lists the grammar and everyday themes of each level (`curriculum`). Level names and "can do" lines are in `src/content/levels.ts`.
+
+- **"Can do" lines** are shortened from the Council of Europe's self-assessment grid (Italian edition, as published by the European University Institute's language centre).
+- **Grammar and themes for A1 to B2** follow the University of Genoa's *Sillabo della lingua italiana, livelli A1, A2, B1, B2* (Centro Linguistico di Ateneo, 2020). The syllabus separates what a learner should produce from what they should only recognise; a point is listed at the level where it is produced. That is why the future and the conditional are B1 (recognised at A2) and reflexive verbs are A1.
+- **C1 and C2** are not covered by that syllabus. Their lists were written from general knowledge and are flagged `unsourced`, which the Play page shows.
+- **The level of each of our subjects** is a judgement from its sentences: Travel is A2 because it includes a past tense and a delayed flight; Feelings and health is A2 for the same kind of reason. No teacher has reviewed the placement.
+
+When a subject is added, give it a level, an `outcome` (one sentence on what the player will be able to do) and two or three `covers` tags, and link it from the level's grammar list if it teaches one of those points.
+
 ## What was verified, and how
 
 In November 2026 the content was checked against WordReference (dictionary and conjugator) and Treccani. Cambridge, Collins and Reverso blocked automated access.

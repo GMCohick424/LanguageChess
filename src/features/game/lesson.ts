@@ -18,7 +18,7 @@ export type Level = 'brilliant' | 'best' | 'book' | 'excellent' | 'good' | 'inac
 export const LEVELS: Record<Level, { name: string; symbol: string; meaning: string }> = {
   brilliant: { name: 'Brilliant', symbol: '!!', meaning: 'a sound move that offers material' },
   best: { name: 'Best', symbol: '★', meaning: "the engine's first choice" },
-  book: { name: 'Book', symbol: '📖', meaning: 'a known opening move' },
+  book: { name: 'Book', symbol: '◆', meaning: 'a known opening move' },
   excellent: { name: 'Excellent', symbol: '✓✓', meaning: 'almost as good as the best move' },
   good: { name: 'Good', symbol: '✓', meaning: 'a sound move, a little behind the best' },
   inaccuracy: { name: 'Inaccuracy', symbol: '?!', meaning: 'gives away a small part of the advantage' },

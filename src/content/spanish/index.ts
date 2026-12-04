@@ -6,7 +6,6 @@ const basics: Category = {
   id: 'es-basics',
   name: 'Greetings & basics',
   description: 'Saying hello, introducing yourself, asking for help.',
-  icon: '👋',
   phrases: [
     phrase('esb-1', 'Hello, how are you?', 'Hola, ¿cómo estás?', ['hello', 'how', 'are you'],
       'Estás is the informal "you are" from estar, the verb used for how someone feels. Questions open with ¿ and close with ?.'),
@@ -35,7 +34,6 @@ const travel: Category = {
   id: 'es-travel',
   name: 'Travel & food',
   description: 'Finding places, ordering and paying.',
-  icon: '🧳',
   phrases: [
     phrase('est-1', 'Where is the bathroom?', '¿Dónde está el baño?', ['where', 'is', 'the', 'bathroom'],
       'Location uses estar, not ser: ¿Dónde está…? Dónde carries an accent in questions.'),

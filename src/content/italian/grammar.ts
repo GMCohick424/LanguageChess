@@ -5,7 +5,6 @@ const present: Category = {
   group: 'grammar',
   name: 'Present tense',
   description: 'Presente: what happens now or regularly.',
-  icon: '🕒',
   tip: 'Three endings never change, whatever the verb: io ends in -o, tu ends in -i, noi ends in -iamo. For the rest, -are verbs keep their a (parla, parlate, parlano) while -ere and -ire verbs use e (legge, dorme) and -ono for loro. Chant one verb aloud — parlo, parli, parla, parliamo, parlate, parlano — and every regular -are verb follows it.',
   phrases: [
     phrase('pr-1', 'I speak Italian every day.', 'Parlo italiano ogni giorno.', ['I speak', 'Italian', 'every', 'day'],
@@ -32,7 +31,6 @@ const past: Category = {
   group: 'grammar',
   name: 'Past tense',
   description: 'Passato prossimo: finished events.',
-  icon: '⏪',
   tip: 'Two parts: a helper (avere or essere) plus a past participle ending in -ato, -uto or -ito. Every verb with a direct object takes avere. Picture a house: most verbs for going in, coming out, going up, coming down, arriving, leaving, staying, being born and dying there take essere (a few movement verbs, like camminare, take avere) — and with essere the participle agrees with the person (andato, andata, andati, andate).',
   phrases: [
     phrase('pp-1', 'Yesterday I ate a pizza.', 'Ieri ho mangiato una pizza.', ['yesterday', 'I have', 'eaten', 'a', 'pizza'],
@@ -59,7 +57,6 @@ const imperfect: Category = {
   group: 'grammar',
   name: 'Imperfect',
   description: 'Imperfetto: used to, was doing, how things were.',
-  icon: '🌧️',
   tip: 'Look for the V. Drop -re from the infinitive and add -vo, -vi, -va, -vamo, -vate, -vano: parlare → parlavo, vedere → vedevo, dormire → dormivo. It is the most regular tense in Italian. Use it for the background (weather, age, habits, what was going on) and the passato prossimo for the single event that happened. Essere is the main rebel: ero, eri, era.',
   phrases: [
     phrase('im-1', 'As a child I used to play football.', 'Da bambino giocavo a calcio.', ['as', 'child', 'I used to play', 'at', 'football'],
@@ -86,7 +83,6 @@ const future: Category = {
   group: 'grammar',
   name: 'Future',
   description: 'Futuro: what will happen.',
-  icon: '🔮',
   tip: 'Keep the whole infinitive, drop the final -e, and add -ò, -ai, -à, -emo, -ete, -anno. Those endings are just the present of avere with an accent: ho, hai, ha → -ò, -ai, -à. One catch: -are verbs swap a for e (parlare → parlerò, not parlarò). Short stems to memorise: andrò, sarò, farò, avrò, vedrò, potrò.',
   phrases: [
     phrase('fu-1', 'Tomorrow I will go to Rome.', 'Domani andrò a Roma.', ['tomorrow', 'I will go', 'to', 'Rome'],
@@ -113,7 +109,6 @@ const conditional: Category = {
   group: 'grammar',
   name: 'Conditional',
   description: 'Condizionale: would, could, should — and being polite.',
-  icon: '🎩',
   tip: 'If you know the future, you know the conditional: same stem, new endings -ei, -esti, -ebbe, -emmo, -este, -ebbero. Parlerò → parlerei, andrò → andrei, sarò → sarei. The double letters are the giveaway — bb in -ebbe and -ebbero, mm in -emmo (vorremo = we will want; vorremmo = we would like). It is also the polite tense: vorrei, potresti, dovresti.',
   phrases: [
     phrase('co-1', 'I would like a coffee.', 'Vorrei un caffè.', ['I would like', 'a', 'coffee'],
@@ -140,7 +135,6 @@ const reflexive: Category = {
   group: 'grammar',
   name: 'Reflexive verbs',
   description: 'Riflessivi: things you do to yourself.',
-  icon: '🪞',
   tip: 'A small word before the verb says who it happens to: mi, ti, si, ci, vi, si — lined up with io, tu, lui/lei, noi, voi, loro. Four of them are just the first letter plus i (Mi for Me, Ti for Tu, Ci for "Chi? Noi!", Vi for Voi) and si covers everyone else. In the dictionary these verbs end in -si: alzarsi, lavarsi, svegliarsi. The verb itself conjugates as normal.',
   phrases: [
     phrase('rf-1', 'I wake up at seven.', 'Mi sveglio alle sette.', ['myself', 'I wake', 'at the', 'seven'],

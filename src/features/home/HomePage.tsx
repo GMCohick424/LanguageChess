@@ -1,14 +1,16 @@
-import { ArrowRight, BookOpenCheck, CalendarClock, Check, Flame, Minus, Plus, Puzzle, Repeat, Swords, Type } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CalendarClock, Check, Flame, Minus, Plus, Puzzle, Repeat, Shuffle, Swords, Type } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import { BOT_LEVELS, ENGINE_MIN_ELO, FULL_STRENGTH_ELO, botLevel } from '../../chess/botLevels';
 import type { Language } from '../../content/languages';
-import type { Category } from '../../content/types';
+import { CEFR, LEVEL_INFO, type CurriculumItem } from '../../content/levels';
+import type { Category, Cefr } from '../../content/types';
 import { loadProgress, resetProgress } from '../../storage/progress';
 import type { PlayStyle, Settings } from '../../storage/settings';
-import { Button, Card, Chip, Eyebrow, IconButton, ProgressBar, ProgressRing, Slider, Stat, cn } from '../../ui';
+import { Button, Card, Chip, Eyebrow, IconButton, ProgressBar, Slider, Stat, cn } from '../../ui';
 import { dailyStreak, dateKey, loadDaily } from '../modes/daily';
 import { dueCount } from '../review/review';
+import { SubjectIcon, kindOf } from './SubjectIcon';
 
 interface Props {
   settings: Settings;
@@ -89,34 +91,152 @@ function Opponent({ elo, onChange }: { elo: number; onChange: (elo: number) => v
   );
 }
 
+/**
+ * One subject. The card says what kind it is, what you will be able to do after it, gives a
+ * sentence from it and what it covers, so two subjects can be told apart without opening them.
+ */
 function SubjectCard({ category, done, order, onPlay }: { category: Category; done: number; order: number; onPlay: () => void }) {
   const total = category.phrases.length;
   const finished = done >= total;
+  const sample = category.phrases[0];
   return (
     <Rise order={order}>
       <button
         type="button"
         onClick={onPlay}
-        className="group w-full h-full text-left rounded-card bg-surface border border-line p-4 flex items-start gap-3.5 cursor-pointer transition-[transform,border-color,background-color] duration-(--t-base) ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-raised active:translate-y-0 active:scale-[0.99]"
+        className="group w-full h-full text-left rounded-card bg-surface border border-line p-4 flex flex-col gap-3 cursor-pointer transition-[transform,border-color,background-color] duration-(--t-base) ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-raised active:translate-y-0 active:scale-[0.99]"
       >
-        <ProgressRing value={done / total} size={46}>
-          {finished ? <Check size={16} className="text-good" /> : <span className="text-base leading-none">{category.icon}</span>}
-        </ProgressRing>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center justify-between gap-2">
-            <span className="font-semibold truncate">{category.name}</span>
-            <ArrowRight
-              size={16}
-              className="shrink-0 text-faint transition-[transform,color] duration-(--t-base) group-hover:translate-x-0.5 group-hover:text-accent"
-            />
+        <span className="flex items-start gap-3">
+          <SubjectIcon category={category} />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center justify-between gap-2">
+              <span className="font-semibold leading-tight">{category.name}</span>
+              <ArrowRight
+                size={16}
+                className="shrink-0 text-faint transition-[transform,color] duration-(--t-base) group-hover:translate-x-0.5 group-hover:text-accent"
+              />
+            </span>
+            <span className="block text-[0.7rem] font-semibold uppercase tracking-wider text-muted mt-1">
+              {kindOf(category)}
+              {category.level ? ` · ${category.level}` : ''}
+            </span>
           </span>
-          <span className="block text-sm text-muted mt-0.5 line-clamp-2">{category.description}</span>
-          <span className="block text-xs text-faint mt-2 tabular-nums">
-            {done} of {total} phrases
+        </span>
+        <span className="block text-sm text-ink-2">{category.outcome ?? category.description}</span>
+        {sample && (
+          <span className="block rounded-control bg-bg border border-line px-3 py-2">
+            <span className="block text-sm font-semibold">{sample.it}</span>
+            <span className="block text-xs text-muted mt-0.5">{sample.en.replace('___', '…')}</span>
+          </span>
+        )}
+        {category.covers && (
+          <span className="flex flex-wrap gap-1.5">
+            {category.covers.map((c) => (
+              <span key={c} className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">
+                {c}
+              </span>
+            ))}
+          </span>
+        )}
+        <span className="mt-auto flex items-center gap-2.5 pt-1">
+          <span className="flex-1">
+            <ProgressBar value={done / total} />
+          </span>
+          <span className={cn('text-xs tabular-nums', finished ? 'text-good font-semibold' : 'text-faint')}>
+            {finished ? (
+              <span className="inline-flex items-center gap-1">
+                <Check size={13} /> all {total}
+              </span>
+            ) : (
+              `${done} of ${total} sentences`
+            )}
           </span>
         </span>
       </button>
     </Rise>
+  );
+}
+
+/** The big divider that starts each level's part of the page. */
+function LevelHeading({ level, subjects, finished }: { level: Cefr; subjects: number; finished: number }) {
+  const info = LEVEL_INFO[level];
+  return (
+    <div className="flex items-start gap-4 pt-6 border-t-2 border-line-strong">
+      <span className="font-mono text-4xl sm:text-5xl font-bold leading-none tracking-tight text-accent">{level}</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 className="text-xl font-bold leading-tight">
+            {info.name} <span className="text-sm font-semibold text-muted">· {info.band}</span>
+          </h2>
+          <span className="text-sm text-muted tabular-nums">
+            {subjects === 0 ? 'no subjects yet' : `${finished} of ${subjects} subjects finished`}
+          </span>
+        </div>
+        <p className="text-sm text-ink-2 mt-1.5 max-w-3xl">{info.can}</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Every tense and grammar point of a level, each with how far along it is. One with a subject
+ * can be played from here; one without says so plainly.
+ */
+function GrammarTracker({
+  items,
+  subjectOf,
+  doneIn,
+  onPlay,
+  unsourced,
+}: {
+  items: CurriculumItem[];
+  subjectOf: (id?: string) => Category | undefined;
+  doneIn: (c: Category) => number;
+  onPlay: (c: Category) => void;
+  unsourced?: boolean;
+}) {
+  const written = items.filter((g) => subjectOf(g.subject)).length;
+  return (
+    <details className="group rounded-card border border-line bg-surface" open={written > 0}>
+      <summary className="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer select-none">
+        <span className="font-semibold">Grammar and tenses at this level</span>
+        <span className="text-sm text-muted tabular-nums">
+          {written} of {items.length} have a subject
+        </span>
+      </summary>
+      <ul className="list-none grid sm:grid-cols-2 gap-x-6 px-4 pb-3">
+        {items.map((g) => {
+          const c = subjectOf(g.subject);
+          const done = c ? doneIn(c) : 0;
+          return (
+            <li key={g.name} className="flex items-center gap-3 py-2 border-t border-line min-w-0">
+              <span className={cn('flex-1 min-w-0 text-sm', c ? 'text-ink' : 'text-muted')}>{g.name}</span>
+              {c ? (
+                <button
+                  type="button"
+                  onClick={() => onPlay(c)}
+                  className="shrink-0 flex items-center gap-2 text-xs font-semibold text-accent cursor-pointer hover:underline"
+                >
+                  <span className="w-14">
+                    <ProgressBar value={done / c.phrases.length} />
+                  </span>
+                  <span className="tabular-nums">
+                    {done}/{c.phrases.length}
+                  </span>
+                </button>
+              ) : (
+                <span className="shrink-0 text-xs text-faint">not written yet</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {unsourced && (
+        <p className="px-4 pb-3 text-xs text-muted">
+          This list is not taken from a syllabus: the one used for A1 to B2 stops at B2.
+        </p>
+      )}
+    </details>
   );
 }
 
@@ -135,14 +255,28 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
 
   const masteredIn = (c: Category) =>
     (progress.mastered[c.id] ?? []).filter((id) => c.phrases.some((p) => p.id === id)).length;
-  // The suggested next step: the first subject that is not finished yet.
-  const next = categories.find((c) => masteredIn(c) < c.phrases.length) ?? categories[0];
+  const unfinished = (c: Category) => masteredIn(c) < c.phrases.length;
+  const starters = categories.filter((c) => c.starter);
+  const atLevel = (level: Cefr) => categories.filter((c) => !c.starter && (c.level ?? 'A1') === level);
+  // The level being worked on: the lowest one that still has something unfinished.
+  const working = CEFR.find((l) => categories.some((c) => (c.level ?? 'A1') === l && unfinished(c))) ?? 'A1';
+  // New players are led through the starters first. After that the suggestion is a random subject.
+  const starterLeft = starters.find(unfinished);
+  const pool = (() => {
+    const open = categories.filter((c) => (c.level ?? 'A1') === working && unfinished(c));
+    return open.length > 0 ? open : categories;
+  })();
+  const playRandom = () => onPlay(pool[Math.floor(Math.random() * pool.length)]);
+  // The subject to carry on with: the first unfinished one, starters first, then level by level.
+  const ordered = [...starters, ...CEFR.flatMap(atLevel)];
+  const next = ordered.find(unfinished) ?? ordered[0] ?? categories[0];
   const nextDone = masteredIn(next);
-  const topics = categories.filter((c) => (c.group ?? 'topic') === 'topic');
-  const grammar = categories.filter((c) => c.group === 'grammar');
+  const subjectOf = (id?: string) => (id ? categories.find((c) => c.id === id) : undefined);
+  // Levels worth a section: any with a subject, and any the language has a plan for.
+  const levels = CEFR.filter((l) => atLevel(l).length > 0 || language.curriculum?.[l]);
 
   const grid = (list: Category[], from: number) => (
-    <div className="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">
+    <div className="grid sm:grid-cols-2 gap-3">
       {list.map((c, i) => (
         <SubjectCard key={c.id} category={c} done={masteredIn(c)} order={from + i} onPlay={() => onPlay(c)} />
       ))}
@@ -161,26 +295,45 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
             />
             <div className="relative flex flex-col gap-4">
               <Eyebrow>
-                {language.flag} {language.name} · {nextDone > 0 ? 'Continue' : 'Start here'}
+                {language.flag} {language.name} · working on {working} ({LEVEL_INFO[working].name})
               </Eyebrow>
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight">
-                  <span aria-hidden>{next.icon}</span> {next.name}
-                </h1>
-                <p className="text-ink-2 mt-1.5 max-w-xl">
-                  {next.description} Play chess against the bot and build each phrase, one word per move.
-                </p>
-              </div>
-              <div className="max-w-sm">
-                <ProgressBar value={nextDone / next.phrases.length} />
-                <div className="text-xs text-muted mt-1.5 tabular-nums">
-                  {nextDone} of {next.phrases.length} phrases mastered
+              {starterLeft ? (
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight">Start with {starterLeft.name}</h1>
+                  <p className="text-ink-2 mt-1.5 max-w-xl">
+                    {starterLeft.outcome ?? starterLeft.description} The first few subjects teach the basics; after
+                    them, a random subject becomes the usual way to play.
+                  </p>
                 </div>
-              </div>
+              ) : (
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight">Play a random subject</h1>
+                  <p className="text-ink-2 mt-1.5 max-w-xl">
+                    One is picked from {working}, the level you are working on, from the subjects you have not
+                    finished. Or choose one yourself further down the page.
+                  </p>
+                </div>
+              )}
               <div className="flex flex-wrap gap-2.5 pt-1">
-                <Button variant="primary" size="lg" icon={<Swords size={18} />} onClick={() => onPlay(next)}>
-                  {nextDone > 0 ? 'Continue' : 'Start'} {next.name}
-                </Button>
+                {starterLeft ? (
+                  <>
+                    <Button variant="primary" size="lg" icon={<Swords size={18} />} onClick={() => onPlay(starterLeft)}>
+                      {masteredIn(starterLeft) > 0 ? 'Continue' : 'Start'} {starterLeft.name}
+                    </Button>
+                    <Button size="lg" icon={<Shuffle size={18} />} onClick={playRandom}>
+                      Random subject
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="primary" size="lg" icon={<Shuffle size={18} />} onClick={playRandom}>
+                      Random subject
+                    </Button>
+                    <Button size="lg" icon={<Swords size={18} />} onClick={() => onPlay(next)}>
+                      {nextDone > 0 ? 'Continue' : 'Start'} {next.name}
+                    </Button>
+                  </>
+                )}
                 {due > 0 && (
                   <Button size="lg" icon={<Repeat size={18} />} onClick={onReview}>
                     Review {due} due
@@ -241,20 +394,55 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
           </div>
         </section>
 
-        {/* Subjects */}
-        <section className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-lg font-bold">Subjects</h2>
-            <span className="text-sm text-muted">{topics.length} to choose from</span>
-          </div>
-          {grid(topics, 3)}
-        </section>
-        {grammar.length > 0 && (
+        {/* Start here: the first subjects to play */}
+        {starters.length > 0 && (
           <section className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">Grammar and tenses</h2>
-            {grid(grammar, 3 + topics.length)}
+            <div>
+              <h2 className="text-lg font-bold">Start here</h2>
+              <p className="text-sm text-muted mt-0.5">
+                The basics, to get used to how it works. Each card shows what you will be able to do and a sentence
+                from the subject.
+              </p>
+            </div>
+            {grid(starters, 3)}
           </section>
         )}
+
+        {/* Then every level in turn, each behind its own divider */}
+        {levels.map((level) => {
+          const list = atLevel(level);
+          // Starters count towards their level's total, though their cards sit in "Start here".
+          const all = categories.filter((c) => (c.level ?? 'A1') === level);
+          const plan = language.curriculum?.[level];
+          return (
+            <section key={level} className="flex flex-col gap-4" aria-label={`Level ${level}`}>
+              <LevelHeading level={level} subjects={all.length} finished={all.filter((c) => !unfinished(c)).length} />
+              {list.length > 0 ? (
+                grid(list, 4)
+              ) : (
+                <p className="text-sm text-muted">
+                  {all.length > 0
+                    ? 'The subjects at this level are in "Start here" above.'
+                    : 'Nothing to play at this level yet. What belongs here is listed below.'}
+                </p>
+              )}
+              {plan && (
+                <>
+                  <GrammarTracker
+                    items={plan.grammar}
+                    subjectOf={subjectOf}
+                    doneIn={masteredIn}
+                    onPlay={onPlay}
+                    unsourced={plan.unsourced}
+                  />
+                  <p className="text-sm text-muted">
+                    <span className="font-semibold text-ink-2">Everyday themes at {level}:</span> {plan.themes.join(', ')}.
+                  </p>
+                </>
+              )}
+            </section>
+          );
+        })}
 
         {language.beta && (
           <p className="text-sm text-muted">

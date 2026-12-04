@@ -56,7 +56,7 @@ export function ProgressPage({ language, onPlay }: { language: Language; onPlay:
                 <ProgressRing value={done / c.phrases.length}>{Math.round((done / c.phrases.length) * 100)}</ProgressRing>
                 <div className="min-w-0">
                   <div className="font-semibold truncate">
-                    {c.icon} {c.name}
+                    {c.name}
                   </div>
                   <div className="text-sm text-muted">
                     {done} of {c.phrases.length} phrases mastered
