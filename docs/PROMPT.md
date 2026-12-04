@@ -1,0 +1,363 @@
+# Prompt: rebuild LanguageChess from the ground up
+
+Give this whole file to an agent working in a new, empty folder. It describes the product, what to
+carry over from the first version, what to build differently, and how the owner likes to work.
+
+Written 3 December 2026, when the first version was at 1.0.12-alpha.
+
+---
+
+## Your task
+
+You are building **LanguageChess** again from nothing: a web app that teaches a language by having
+the player play chess against a bot. The first version is a static site with no server, and every
+player's progress lives only in their own browser. The owner now wants a real product: its own
+domain, accounts, a database, and a codebase designed for that from the first commit rather than
+adapted to it.
+
+This is a rewrite, not a port. Keep what the first version got right (the idea, the content, the
+rules of the game, the look), and do not copy its structure. Read the old code to learn what a
+feature does and why, then write the new one cleanly.
+
+Work in this new folder only. Do not change the old repository.
+
+## Where the first version is
+
+- Repository (public): `GMCohick424/LanguageChess` on GitHub
+- Live: https://gmcohick424.github.io/LanguageChess/
+- On the owner's machine: `/Users/grahamcohick/Documents/GitHub/LanguageChess`
+
+Read these in the old repository before you plan anything:
+
+| File | What it gives you |
+|---|---|
+| `docs/HANDOFF.md` | Current state, what has and has not been checked, the owner's working rules |
+| `docs/NOTES.md` | Planned work, ideas and decisions already made |
+| `docs/architecture.md` | How the first version fits together, with diagrams |
+| `docs/content-guide.md` | How language content is written and what has been checked against sources |
+| `CHANGELOG.md` | Every round of work and the reason for it. The best record of what the owner asked for |
+| `src/content/` | The language content. This is the part to carry over almost as it is |
+| `src/features/game/lesson.ts`, `quiz.ts` and their tests | The rules of the game as pure, tested functions |
+
+Play the live site for a few games before writing code. Most of what follows will make more sense
+once you have claimed a word, rebuilt a sentence and lost a game.
+
+## The product in one paragraph
+
+You pick a subject (Travel, Food and dining, Past tense…) and play a normal game of chess against
+a bot at a strength you choose. A sentence in the language you are learning is built one word at a
+time as you play. Play a strong move and the next word is offered; answer a short question about
+it and it joins your sentence. Finish a sentence and you rebuild it from memory. Good language
+answers earn tokens, and tokens buy help with the chess. The chess gives the player a reason to
+keep going; the questions do the teaching.
+
+## Who it is for
+
+Adult and teenage learners at beginner to lower-intermediate level, who already know how the chess
+pieces move. English is the language of the interface. Players come on phones as much as
+computers. Testers so far are friends of the owner, not the public.
+
+## What exists today, feature by feature
+
+Rebuild all of this unless a section below says otherwise. Names in backticks are files in the old
+repository where the behaviour is defined.
+
+### Two ways to play the main game
+
+- **Classic chess** (the default). An ordinary game. Words are not on the board.
+  - Each of the player's moves is graded against the engine: Brilliant, Best, Book, Excellent,
+    Good, Inaccuracy, Mistake, Blunder (`lesson.ts`, `LEVELS`).
+  - A strong move (Good or better) offers the next word of the sentence. A pop-up over the board
+    opens with a green banner giving the grade, then asks a question. Right: the word joins the
+    sentence and the player earns a token. Wrong: the word stays open for the next strong move. A
+    setting decides whether a wrong answer also costs a token or makes the bot play its strongest
+    reply.
+  - A weak move (Inaccuracy or worse) earns no word. The pop-up opens with a red banner and asks a
+    practice question about a word from earlier: one claimed in this game, or one answered before
+    in this subject, or failing both a first look at the word the sentence is waiting for. Nothing
+    is won or lost. It can be turned off in Settings.
+  - At "key moments" the words appear on the board as in Word hunt.
+- **Word hunt.** Every turn, words sit on the squares that moves lead to. The best move carries the
+  right word; other sound moves carry close words or other right answers; bad moves carry wrong
+  words. Finding the right word finds a good move (`assignLabels` in `lesson.ts`).
+
+### Word questions: a ladder of four rungs
+
+A word climbs as it is answered correctly (`quiz.ts`, `rungFor`):
+
+1. **Meaning.** The word is shown; pick what it means from four.
+2. **Pick.** The meaning is shown; pick the word from close alternatives.
+3. **Type.** The meaning is shown; type the word.
+4. **Cloze.** Type the word into a gap in a different sentence that uses it.
+
+Details that took several rounds to get right, and must survive the rewrite:
+
+- **Expressions are asked whole.** *Piace* alone is "is pleasing", which teaches nothing; the
+  question is "What does *mi piace* mean?" with the answer "I like". The expression's own words
+  are never offered as wrong answers. Typing the whole expression counts.
+- **Accents are forgiven but pointed out.** A missing, extra or wrong accent counts as right, and
+  the result says what the correct spelling is and what was typed. A missing apostrophe is not an
+  accent slip (*dove* and *dov'è* are different words).
+- **Other forms are recognised and explained.** "The" is il, lo, l', la, i, gli or le. When a
+  typed word has several forms, the question names the sentence it is for. Typing another form is
+  marked wrong but explained: that it is a real word for the same thing, what that form is for,
+  and which form this sentence needs and why (it goes with the next word, which is feminine
+  singular). A right answer gets the same reason.
+- **Accent buttons** sit under every typing box, and follow Shift and Caps Lock.
+
+### Rebuilding a finished sentence
+
+When a sentence is complete the player rebuilds it for two tokens.
+
+- **With tiles first.** The words are shuffled. Tap a word to place it, tap again to take it out,
+  drag a placed word onto another to reorder, or type the first letters of a word to place it
+  (one letter is enough when only one remaining word starts with it). Backspace takes the last
+  word out. Enter checks once every word is placed.
+- **Typed later.** For a sentence rebuilt correctly before, and from the third sentence of a game
+  on, there are no tiles: the English is shown and the whole sentence is typed.
+- **A wrong order is explained.** The misplaced words turn red and the right order is shown.
+- **Word for word.** After checking, a line gives the literal meaning of each word in order
+  ("I have lost · the · my · passport").
+- **Grammar notes.** Short notes on how the language differs from English (the article before a
+  possessive, describing words after the noun, the verb first in questions). A note opens in full
+  the first time a player meets it and is folded after that. Notes about word order open again
+  whenever a rebuild comes out in the wrong order.
+
+### Tokens
+
+The player starts a game with 2. A claimed word earns 1 and a rebuilt sentence 2. They buy: a hint
+arrow for the best move (1), taking a move back (1), a peek (1), and a softer reply from the bot
+(2).
+
+### The bot
+
+Thirteen levels from "New to chess" (rated about 400) to "Full engine", each with a rating, a
+plain name and a one-line description (`chess/botLevels.ts`). Below the engine's own lowest
+setting the bot is weakened by hand, and those ratings are approximate; the interface says so.
+There is a small opening book, and a plain-language explanation of what the best move does and
+what the played move risks (`chess/chessNotes.ts`).
+
+### After each move
+
+A card beside the board: the move played and its grade, the result for the sentence, the best
+move, and why it was best. A green arrow shows the best move for a few seconds (a setting).
+
+### Other screens
+
+- **Play (home).** The suggested next subject with one main button, the bot level, the two ways to
+  play, the subjects as cards with progress, and a column with words learned, words due and the
+  day streak.
+- **Summary** at the end of a game: three counts, a recall check on the game's words (never the
+  easiest rung), the sentences built, and words to review.
+- **Review.** Words due today by spaced repetition: a word answered right comes back after 1 day,
+  then 2, 4, 8 and so on up to 60; a miss resets it.
+- **Mistakes.** Positions where the player picked a wrong word, each replayable from that move.
+- **Progress.** Words and sentences learned, and the grammar notes met so far.
+- **Daily puzzle.** One position a day, the same for everyone, solved by building a sentence. It
+  has a streak and a share button.
+- **Time trial.** Build as many sentences as possible in 60, 120 or 180 seconds. Best scores are
+  kept and a result can be shared as a challenge link.
+- **Welcome and tutorial.** A first-visit question, then a short stepper.
+- **Settings.** Play, Display (System, Light or Dark; animations Off, Subtle or Full), Sound
+  (finished sentences read aloud with the device's voice), About.
+- **Send feedback**, for everyone.
+- **Dev tools**, hidden from ordinary players: a panel of engine and labelling controls, a Sandbox
+  with samples of every pop-up, and private notes.
+
+### Content
+
+- **Italian** is the main language: 16 subjects (ten everyday, six grammar), about 164 sentences,
+  a lexicon of close words, opposites and wrong forms, a part-of-speech entry for every word, 15
+  grammar notes, 28 expressions, and the forms of "the" and "a".
+- **Spanish, French and German** are starter sets marked beta: fewer subjects, no grammar facts,
+  no daily puzzle or time trial.
+- **What has been checked.** The Italian, Spanish and French sentences and lexicons were checked
+  against dictionaries in November 2026, mostly piece by piece; none has been reviewed by a native
+  speaker. See `docs/content-guide.md` for exactly what was and was not covered. The grammar
+  notes, expressions and form families were written from general knowledge and are not yet
+  checked. German has not been checked against anything. Keep these labels honest in the new app;
+  do not present unchecked material as checked.
+
+## What to build differently
+
+These are the reasons for starting again. None of them is optional.
+
+### 1. Accounts and a database
+
+- Sign-in by **email link and by Google**. The owner chose both. No passwords.
+- **Playing without an account must still work**, with progress kept on the device as today. On
+  first sign-in, progress on the device is merged into the account.
+- Everything now in the browser moves to the database per account: settings, word progress,
+  mastered sentences, rebuild counts, mistakes, seen grammar notes, daily puzzle streak and time
+  trial bests.
+- The game must stay playable with a poor connection. Save locally first and sync after.
+- Each player can read and write only their own rows. Write the access rules before any screen
+  that depends on them, and test them as an anonymous visitor, as the owner of the data, and as a
+  different signed-in player.
+
+### 2. A real domain and separate environments
+
+- The domain is **languagechess.com**. At the time of writing the owner had not yet bought it, so
+  confirm it exists before configuring anything.
+- The first version publishes every push straight to the public site. The new one needs a place to
+  test first: a production site, a staging site with its own database, and a preview for each
+  change.
+- The old address should forward to the new one.
+
+### 3. Content that can change without a release
+
+Sentences, lexicon, notes and expressions are TypeScript files today. Decide early, with the
+owner, whether content lives in the database with an admin page for editing, or stays in files.
+Whichever is chosen, keep the checks that exist now as tests: one gloss per word, an info entry
+for every word, expressions that match their sentences.
+
+### 4. One game engine, not two
+
+The first version has two hooks that each run their own turn loop (`useGame.ts` for the main game,
+`useStory.ts` for the daily puzzle and time trial). Design one session model that all modes use.
+
+### 5. A real admin role
+
+Dev tools are switched on today by adding `?dev=1` to the address. Replace that with an admin role
+on the account.
+
+### 6. Feedback that reaches the owner directly
+
+Today feedback opens a public GitHub issue and needs a GitHub account. In the new app it is saved
+to the database with the version and screen attached, and the owner is told about it. The address
+the owner gave for feedback is `graham.cohick+feedback@gmail.com`; keep it out of the public code.
+
+### 7. Things the first version never fixed
+
+- The built script is one file of about 800 kB. Split the dev tools, the tutorial and the less-used
+  screens into their own chunks.
+- On a phone the game's side panel stacks under the board; a pull-up panel was planned.
+- Nothing was ever tested on a real phone, with real touch, or at tablet widths. Dragging tiles in
+  particular has only been tried with a mouse.
+
+## Suggested stack
+
+The owner has agreed to the direction but not to every product named here. Confirm before
+committing to one, and say what each costs.
+
+| Part | Suggestion | Why |
+|---|---|---|
+| App | React, TypeScript, Vite | Same as the first version, so game logic and content carry over |
+| Styling | Tailwind v4 with every colour and timing as a token | Worked well; one place to change a colour |
+| Chess rules | chess.js | Carries over |
+| Engine | Stockfish (lite WASM) in a Web Worker | Carries over |
+| Board | react-chessboard, with our own overlay for words | Carries over |
+| Backend | Supabase: Postgres, sign-in, row-level security | Database, accounts and rules in one, and the app can talk to it directly |
+| Hosting | Cloudflare Pages (or Vercel or Netlify) | Free tier, preview links for each change, simple domain setup |
+| Sign-in email | An email service with the domain's own sender address | Supabase's built-in sender is for testing only |
+| Tests | Vitest for logic, Playwright for a few full journeys | The first version had no test that played a game from start to finish |
+
+Two things to raise with the owner before launch:
+
+- **Stockfish is licensed under the GPL.** The first version's source is public. If the new
+  repository is private, or the app is ever sold, check what the licence requires before shipping
+  the engine with it.
+- **Personal data.** Once there are accounts the site needs a privacy policy, a way to delete an
+  account and its data, and a decision about players under 13.
+
+## Design
+
+Carry the look over; it was arrived at over many rounds and the owner likes it.
+
+- Dark first, with a light option and a System setting.
+- **One accent colour, violet** (`#9d8cff` on dark, `#5b45d6` on light). The owner chose it over
+  gold so that it is used nowhere else and the meaning colours stand out.
+- **Colours with fixed meanings:** green for right, red for wrong, blue for a hint, amber for
+  inaccuracies and dev tools. Never use them decoratively.
+- Inter for text, a mono face for ratings and chess notation, both served from the site itself.
+- A left sidebar on wide screens; a header and a bottom tab bar on phones.
+- Over the board, pop-ups are floating cards with a full border and rounded corners, clear of the
+  board's edges. On a phone they are sheets that rise from the bottom of the screen. The owner
+  specifically disliked a card that looked cut off by the board's bottom edge.
+- Motion: sliding indicators, springing sheets, counts that tick up. Off, Subtle and Full must all
+  work, and the device's reduced-motion setting must be honoured.
+- The owner uses Mobbin for reference when a screen looks wrong. Check it before redesigning
+  something, and say what you took from it.
+
+## Rules learned the hard way
+
+Each of these was a bug or a complaint in the first version.
+
+- **Backspace must never leave the page.** Some browsers treat it as "back" when no text box has
+  the cursor, which threw players out of a game.
+- **Every screen has an address,** so back, forward and refresh work. A refresh in the middle of a
+  game should not lose it; in the first version it does.
+- **A question's wrong answers must not reshuffle** while it is on screen.
+- **Taking a move back must not ask the same question again.**
+- **Never grade a word in isolation when it only makes sense in company.**
+- **Grammar claims stay modest.** Several early notes overstated a rule and had to be corrected.
+- **Say what is approximate.** Bot ratings below the engine's range and the live rating estimate
+  are rules of thumb, and the interface says so.
+
+## Ideas the owner has recorded for later
+
+Do not build these in the first pass, but do not design them out.
+
+- **Conversation mode.** The player talks with an AI in the language they are learning; how well
+  they speak decides how good their chess moves are, and the moves are made for them. It needs an
+  AI service key held on a server, which the new backend makes possible. Open questions are in
+  `docs/NOTES.md`.
+- Leaderboards for the daily puzzle and time trial, streaks that cannot be faked, challenges
+  between friends.
+- Emails when words are due for review.
+- Paid plans.
+- The language content phase: more Italian subjects; Spanish, French and German brought up to
+  Italian's depth; every translation and note checked against proper sources.
+
+## How the owner works
+
+- **Ask before pushing or deploying.** Show what changed, then wait for a yes. A yes covers that
+  push only.
+- **Do not change hosting, the domain or any account without being asked.** Buying things and
+  creating accounts are the owner's to do; tell them exactly what to click.
+- **Small rounds.** One request, one patch, a version bump and a changelog entry written for a
+  reader who was not there.
+- **Check your work in a browser** and say plainly what you checked and what you did not.
+- **Plain English.** The owner is not a professional developer. Explain choices by what they do
+  for the player, and give a recommendation rather than a list of options.
+- **Keep one notes file** for planned work, ideas and decisions, and one handoff file that says
+  what is live and what is not.
+- **Be sparing.** The owner pays for usage; do not spend it on work nobody asked for.
+
+## Order of work
+
+Stop for the owner's look at the end of each phase.
+
+1. **Plan.** Read the old repository's documents and play the live site. Write a short plan: the
+   stack with costs, the data model, the folder layout, and anything in this file you would do
+   differently and why. Wait for approval before writing code.
+2. **Foundation.** Project, design tokens, shared interface pieces, the shell and routes, tests and
+   checks running on every change, a preview link for each change. Nothing playable yet.
+3. **Content and rules.** Bring the content across with its tests. Rewrite the game rules (move
+   grades, which move gets which word, the question ladder, judging typed answers, spaced
+   repetition) as pure functions with tests, using the old tests as the specification.
+4. **The game, signed out.** One session model, Classic chess first, then Word hunt, the question
+   pop-ups, the rebuild, tokens and the summary. Progress saved on the device. This phase should
+   end with something as good as the first version's main game.
+5. **Accounts and sync.** Sign-in by email and Google, the database tables and their access rules,
+   merging device progress on first sign-in, working with a poor connection.
+6. **The rest of the screens.** Review, Mistakes, Progress, Daily puzzle, Time trial, Welcome and
+   tutorial, Settings, feedback.
+7. **Admin.** The admin role, the dev tools behind it, reading feedback, and content editing if
+   the owner chose the database for content.
+8. **Launch.** The domain, production and staging, the privacy policy and account deletion, the
+   old address forwarding, a pass on real phones, and a way for existing testers to bring their
+   progress across.
+
+## What done looks like
+
+- A new player on a phone can open languagechess.com, play a Classic game in Italian without
+  signing in, claim words, rebuild a sentence and reach the summary.
+- The same player can sign in with Google or an email link and find that progress on another
+  device.
+- A signed-in player cannot read or change another player's data. There is a test that proves it.
+- A change can be seen on a preview link before it reaches the public site.
+- The owner can read feedback and switch on dev tools from their own account, with no secret
+  address.
+- Every rule in "Rules learned the hard way" has a test or a recorded check.
+- The handoff file says what is live, what has been checked, and what has not.
