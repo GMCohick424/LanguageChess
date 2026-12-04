@@ -1,3 +1,4 @@
+import { now } from './clock';
 import { read, write } from './store';
 
 export interface WordStat {
@@ -22,7 +23,7 @@ export function loadProgress(): Progress {
 }
 
 /** Local calendar day as YYYY-MM-DD, optionally some days ahead. */
-export function dayKey(date: Date = new Date(), plusDays = 0): string {
+export function dayKey(date: Date = now(), plusDays = 0): string {
   const d = new Date(date);
   d.setDate(d.getDate() + plusDays);
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -35,7 +36,7 @@ const MAX_INTERVAL = 60;
  * Spaced repetition: a word you get right comes back after 1 day, then 2, 4, 8… (up to 60).
  * A word you miss is due again straight away and its interval starts over.
  */
-export function schedule(stat: WordStat | undefined, correct: boolean, today: Date = new Date()): WordStat {
+export function schedule(stat: WordStat | undefined, correct: boolean, today: Date = now()): WordStat {
   const prev = stat ?? { seen: 0, correct: 0 };
   const interval = correct ? Math.min(prev.interval ? prev.interval * 2 : 1, MAX_INTERVAL) : 0;
   return {
@@ -53,7 +54,7 @@ export function recordWord(word: string, correct: boolean) {
 }
 
 /** Words whose review day has arrived, most overdue first. */
-export function dueWords(progress: Progress, today: Date = new Date()): string[] {
+export function dueWords(progress: Progress, today: Date = now()): string[] {
   const now = dayKey(today);
   return Object.entries(progress.words)
     .filter(([, s]) => s.due !== undefined && s.due <= now)

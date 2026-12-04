@@ -3,6 +3,19 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.17-alpha
+Tools for checking the app without playing through it. All of it is in dev mode only, except the first item.
+- **See every note.** The Progress page's "How Italian differs from English" section has a "Show all" button; notes not met yet are marked.
+- **The Sandbox is now six tabs:**
+  - **Account and time.** *Test account*: switch to a new player, one who has finished the starters, or one who has finished everything in all four languages. Your real progress is kept aside and comes back with one button. *Time travel*: pretend it is up to 60 days later, to see words come due, the daily puzzle change and a streak break. *Force a situation*: set the tokens a game starts with, ask a practice question after every move that earns no word, and make every rebuild tiles or typed.
+  - **Content.** *Content browser*: every sentence with the meaning on each tile, the word's grammar facts, its close words and the notes it shows, searchable by word, sentence or id. *Note finder*: each note with the sentences it sits on. *Content health*: gaps such as grammar points with no subject, short subjects, and sentences with no close words or no note.
+  - **Questions.** Pick any sentence and word and try each kind of question on it: pick the meaning, pick the word, type the word, fill the gap, rebuild with tiles, rebuild typed.
+  - **Moments.** The win, loss and draw sheets side by side; the end-of-game summary and recall check opened with a made-up game; the question popup after each kind of move; real positions one move from mate or stalemate.
+  - **Components.** Every button, chip, card, switch, slider, progress bar, dialog, sheet and toast, plus the colours and type sizes, to check in dark and light.
+  - **Words on moves.** The existing tool for how words are dealt, and the promotion position.
+- Under the hood: the date now comes from one place (`storage/clock.ts`), and the game-over sheet's contents are their own component (`features/game/GameOver.tsx`), so the Sandbox shows the real thing.
+- `docs/PROMPT.md` updated.
+
 ## 1.0.16-alpha
 "How Italian differs from English" now covers the later levels: 31 new notes, 46 in all.
 - **New notes** for the B1 to C2 subjects, each with the literal English in quotes and shown the first time a sentence that has it is finished: "than" is "of"; one word for "as … as"; "very" as an ending (-issimo); "to him" before the verb; *ne* that cannot be left out; two negatives are correct; "that" cannot be dropped; no preposition left at the end (*di cui*); *chi* as "whoever"; the future after "if" and "when"; the future as a guess; "am gone" rather than "have gone"; "said he would" as "would have"; "told me to" with *di*; *si* for people in general; pronouns glued to an order; "don't" as *non* + infinitive; "I make repair"; the present with *da*; "the phone", not "my phone"; "the" for things in general; the subjunctive after "I think that"; "I want that you come"; person first, then thing (*te lo do*); "by doing" as one word; "if I had"; "is been written"; the passive with "comes" and "goes"; the past tense of books; formal "you" as "her"; being "in agreement".

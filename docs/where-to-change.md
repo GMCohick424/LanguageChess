@@ -134,7 +134,10 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change level colours | `features/game/MoveCard.tsx` (`LEVEL_TONE`), `features/game/WordChips.tsx` (`LEVEL_TEXT`) | |
 | Change the animations | `motion` props in each component; `storage/settings.ts` (`MOTION_OPTIONS`, `PIECE_MS`); `styles/tokens.css` and `styles/index.css` (the `data-motion` rules) | |
 | Change how long the best-move arrow stays | `storage/settings.ts` (`ARROW_OPTIONS`, default `arrowSeconds`) and the `arrowOn` effect in `features/game/GameScreen.tsx` | |
-| Add something to the sandbox, or a preset position | `features/dev/Sandbox.tsx` | `POSITIONS` and the three cards |
+| Add something to the sandbox, or a preset position | `features/dev/Sandbox.tsx` | `TABS`, `POSITIONS`; each tab is a file in `features/dev/sandbox/` |
+| Change a test account, or what it fills in | `storage/simulate.ts` | `accountData` |
+| Change what depends on today's date | `storage/clock.ts` | `now()`; never call `new Date()` for "today" elsewhere |
+| Add a check to the content health report | `features/dev/sandbox/health.ts` | `contentHealth` |
 | Change the Elo estimate | `chess/elo.ts` | `eloFromAcpl` (the curve), `LOSS_CAP`, `MIN_MOVES`, `moveAccuracy`; moves are recorded in `features/game/useGame.ts` (`movesRef`) and shown in `features/dev/DevPanel.tsx` |
 | Change the dev notes dialog, or where notes are sent | `features/dev/DevNotes.tsx`, `features/dev/notes.ts` | `REPO`, `ISSUE_PREFIX`, `issueUrl`, `devEnabled` (the `?dev=1` switch); the button is in `app/Shell.tsx` |
 | Add or change a setting | `features/settings/SettingsList.tsx` | One `Row` per option, inside a `Group`. Bot level and play style are on the Play page |

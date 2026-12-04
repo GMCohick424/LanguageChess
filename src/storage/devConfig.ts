@@ -24,6 +24,12 @@ export interface DevConfig {
   showScores: boolean;
   /** Colour chips by what kind of word they carry. */
   showKinds: boolean;
+  /** Classic play: tokens a game starts with. */
+  startTokens: number;
+  /** Classic play: ask a practice question after every move that earns no word, not only weak ones. */
+  practiceEveryMove: boolean;
+  /** How a finished sentence is rebuilt: as the game decides, always with tiles, or always typed. */
+  rebuildMode: 'auto' | 'tiles' | 'type';
 }
 
 const DEV_KEY = 'languagechess.dev.v1';
@@ -41,6 +47,9 @@ export const defaultDev: DevConfig = {
   botDepth: 1,
   showScores: false,
   showKinds: false,
+  startTokens: 2,
+  practiceEveryMove: false,
+  rebuildMode: 'auto',
 };
 
 export function loadDev(): DevConfig {

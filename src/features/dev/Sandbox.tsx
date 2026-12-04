@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import { expressionOf, otherForms, type Language } from '../../content/languages';
+import type { Language } from '../../content/languages';
 import { getEngine } from '../../chess/stockfish';
 import { isBrilliant } from '../../chess/chessNotes';
-import { LEVELS, assignLabels, distractorPool, lookup, moveLevel, naturalness, type Label, type Level } from '../game/lesson';
+import { assignLabels, distractorPool, lookup, moveLevel, naturalness, type Label, type Level } from '../game/lesson';
 import { moveKey, toCandidate, type Candidate } from '../../chess/session';
 import { ALL_MOVES } from '../game/useGame';
-import { Button, Card, Chip, Eyebrow, cn } from '../../ui';
+import { Button, Card, Eyebrow, Tabs, cn } from '../../ui';
 import { LevelChip } from '../game/MoveCard';
-import { QuizBody, RebuildBody } from '../game/QuizSheet';
-import { makeQuestion, type Rung } from '../game/quiz';
-import { resetSeenPoints } from '../../storage/points';
-import { SentenceStrip } from '../game/SentenceStrip';
+import type { GameSummaryData } from '../game/GameScreen';
+import { ContentTab } from './sandbox/ContentTab';
+import { GalleryTab } from './sandbox/GalleryTab';
+import { MomentsTab } from './sandbox/MomentsTab';
+import { QuestionsTab } from './sandbox/QuestionsTab';
+import { StateTab } from './sandbox/StateTab';
 import { DevSlider, KIND_NAME, KIND_TEXT, devInput, devTable } from './bits';
 
 interface Props {
@@ -20,6 +22,10 @@ interface Props {
   /** Open the real game at a position, to try something that only happens in play. */
   onPlayPosition: (fen: string) => void;
   onHome: () => void;
+  /** Start an ordinary game, to try a forced situation. */
+  onPlay: () => void;
+  /** Open the end-of-game screen with made-up data. */
+  onSummary: (data: GameSummaryData) => void;
 }
 
 const POSITIONS: { name: string; fen: string }[] = [
@@ -38,13 +44,32 @@ interface Row extends Candidate {
   label?: Label;
 }
 
-const SAMPLE_LEVELS = Object.keys(LEVELS) as Level[];
+type TabId = 'state' | 'content' | 'questions' | 'moments' | 'gallery' | 'moves';
+const TABS: { value: TabId; label: string }[] = [
+  { value: 'state', label: 'Account and time' },
+  { value: 'content', label: 'Content' },
+  { value: 'questions', label: 'Questions' },
+  { value: 'moments', label: 'Moments' },
+  { value: 'gallery', label: 'Components' },
+  { value: 'moves', label: 'Words on moves' },
+];
+// The tab survives the reload that a test account or a change of date needs.
+const TAB_KEY = 'languagechess.sandbox.tab';
+function firstTab(): TabId {
+  try {
+    const saved = sessionStorage.getItem(TAB_KEY);
+    if (TABS.some((t) => t.value === saved)) return saved as TabId;
+  } catch {
+    // Storage unavailable.
+  }
+  return 'state';
+}
 
 const FLAGS = (r: Row) =>
   [r.book && 'book', r.capture && 'capture', r.check && 'check', r.castle && 'castle', r.brilliant && 'sacrifice'].filter(Boolean).join(', ');
 
 /** A place to try parts of the app on their own: how words are dealt, promotion, the colours. */
-export function Sandbox({ language, onPlayPosition, onHome }: Props) {
+export function Sandbox({ language, onPlayPosition, onHome, onPlay, onSummary }: Props) {
   const [fen, setFen] = useState(POSITIONS[0].fen);
   const [maxLabels, setMaxLabels] = useState(8);
   const [validMoves, setValidMoves] = useState(4);
@@ -53,16 +78,20 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [rebuildRun, setRebuildRun] = useState(0);
-  const [rung, setRung] = useState<Rung>('meaning');
+  const [tab, setTab] = useState<TabId>(firstTab);
+  const openTab = (next: TabId) => {
+    setTab(next);
+    try {
+      sessionStorage.setItem(TAB_KEY, next);
+    } catch {
+      // Not remembered: the Sandbox opens on its first tab.
+    }
+  };
 
   const phrases = language.categories.flatMap((c) => c.phrases);
   const phrase = phrases[phraseIndex % phrases.length];
   const category = language.categories.find((c) => c.phrases.includes(phrase))!;
   const target = phrase.words[0];
-  // A word of this phrase that belongs to an expression, for the sample question.
-  const withForms = phrase.words.find((w) => otherForms(language, phrase.id, w).length > 0);
-  const inExpression = [...phrase.words].reverse().find((w) => expressionOf(language, phrase, w.it));
 
   let valid = true;
   try {
@@ -117,9 +146,19 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
       <header>
         <Eyebrow className="!text-dev">Dev</Eyebrow>
         <h1 className="text-2xl font-bold tracking-tight mt-1">Sandbox</h1>
-        <p className="text-sm text-muted mt-1">A place to try parts of the app on their own. Nothing here is saved to your progress.</p>
+        <p className="text-sm text-muted mt-1">A place to try parts of the app on their own. Only the first tab can change what is saved, and it says how to put it back.</p>
       </header>
 
+      <Tabs label="Sandbox sections" value={tab} onChange={openTab} tabs={TABS} className="overflow-x-auto" />
+
+      {tab === 'state' && <StateTab language={language} onPlay={onPlay} />}
+      {tab === 'content' && <ContentTab language={language} />}
+      {tab === 'questions' && <QuestionsTab key={language.id} language={language} />}
+      {tab === 'moments' && <MomentsTab language={language} onSummary={onSummary} onPlayPosition={onPlayPosition} />}
+      {tab === 'gallery' && <GalleryTab />}
+
+      {tab === 'moves' && (
+        <>
       <Card className="flex flex-col gap-4">
         <div>
           <Eyebrow>How words are dealt to moves</Eyebrow>
@@ -251,114 +290,8 @@ export function Sandbox({ language, onPlayPosition, onHome }: Props) {
         </div>
       </Card>
 
-      <Card className="flex flex-col gap-3">
-        <Eyebrow>Rebuild popup and grammar notes</Eyebrow>
-        <p className="text-sm text-muted">
-          The sentence rebuild as it appears in Classic chess, for the phrase picked above. Check an answer to see the
-          word-for-word line and the notes. Notes open by themselves only the first time;{' '}
-          <button
-            type="button"
-            className="underline cursor-pointer"
-            onClick={() => {
-              resetSeenPoints();
-              setRebuildRun(rebuildRun + 1);
-            }}
-          >
-            forget which were seen
-          </button>
-          .
-        </p>
-        {inExpression && (
-          <div className="max-w-xl rounded-card border border-line bg-bg p-4">
-            <QuizBody
-              key={`${phrase.id}-${rebuildRun}-${rung}`}
-              q={makeQuestion({
-                word: inExpression,
-                rung,
-                pool: category.phrases.flatMap((p) => p.words),
-                expression: expressionOf(language, phrase, inExpression.it),
-              })}
-              language={language}
-              eyebrow={`Sample question about an expression · ${rung}`}
-              onDone={() => setRung(rung === 'meaning' ? 'pick' : rung === 'pick' ? 'type' : 'meaning')}
-            />
-          </div>
-        )}
-        {withForms && (
-          <div className="max-w-xl rounded-card border border-line bg-bg p-4">
-            <QuizBody
-              key={`${phrase.id}-forms-${rebuildRun}`}
-              q={makeQuestion({
-                word: withForms,
-                rung: 'type',
-                pool: category.phrases.flatMap((p) => p.words),
-                phrases: category.phrases,
-                fromPhraseId: phrase.id,
-                forms: otherForms(language, phrase.id, withForms),
-              })}
-              language={language}
-              eyebrow="Sample typed word with other forms · try another form, or leave an accent off"
-              onDone={() => setRebuildRun(rebuildRun + 1)}
-            />
-          </div>
-        )}
-        <div className="max-w-xl rounded-card border border-line bg-bg p-4">
-          <RebuildBody
-            key={`${phrase.id}-${rebuildRun}`}
-            phrase={phrase}
-            mode={rebuildRun % 2 === 1 ? 'type' : 'tiles'}
-            language={language}
-            eyebrow={rebuildRun % 2 === 1 ? 'Sample · typed (press Continue to switch)' : 'Sample · tiles (press Continue to switch)'}
-            onDone={() => setRebuildRun(rebuildRun + 1)}
-          />
-        </div>
-      </Card>
-
-      <Card className="flex flex-col gap-3">
-        <Eyebrow>Colours</Eyebrow>
-        <p className="text-sm text-muted">Every element below uses the current colours. Switch light and dark in the sidebar to check both.</p>
-        <SentenceStrip
-          label="Sample strip"
-          reason="this is what a reason looks like"
-          english="I would like a ticket to Rome."
-          words={[
-            { text: 'Vorrei', gloss: 'I would like', state: 'correct' },
-            { text: 'un', gloss: 'a', state: 'close' },
-            { text: 'treno', gloss: 'train', state: 'missed' },
-            { text: '?', gloss: 'for', state: 'next' },
-            { text: '\u00a0', state: 'empty' },
-          ]}
-        />
-        <div className="flex flex-wrap gap-1.5">
-          {SAMPLE_LEVELS.map((l) => (
-            <LevelChip key={l} level={l} />
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(['neutral', 'accent', 'good', 'bad', 'hint', 'dev'] as const).map((t) => (
-            <Chip key={t} tone={t}>
-              {t}
-            </Chip>
-          ))}
-          <Button size="sm" variant="primary">
-            Primary
-          </Button>
-          <Button size="sm">Secondary</Button>
-          <Button size="sm" variant="ghost">
-            Ghost
-          </Button>
-          <Button size="sm" variant="danger">
-            Danger
-          </Button>
-        </div>
-        <div className="flex rounded-control overflow-hidden text-xs font-semibold text-[#11141a]" aria-hidden>
-          {(['light', 'dark', 'last', 'selected'] as const).map((v) => (
-            <span key={v} className="flex-1 py-3 text-center" style={{ background: `var(--c-sq-${v})` }}>
-              {v}
-            </span>
-          ))}
-        </div>
-      </Card>
+        </>
+      )}
 
       <div>
         <Button onClick={onHome}>Back to Play</Button>

@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { Crown, Equal, Flag, Lightbulb, Redo2, Undo2 } from 'lucide-react';
+import { Lightbulb, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { botLevel, FULL_STRENGTH_ELO } from '../../chess/botLevels';
@@ -20,6 +20,7 @@ import { LevelChip, MoveCard } from './MoveCard';
 import { PhraseList } from './PhraseList';
 import { PlayerStrip } from './PlayerStrip';
 import { QuizSheet, type QuizModal } from './QuizSheet';
+import { GameOver, isDraw } from './GameOver';
 import { makeQuestion, practiceWord, rungFor } from './quiz';
 import { SentenceStrip, lessonBanner } from './SentenceStrip';
 import { speak } from './speech';
@@ -38,7 +39,6 @@ export interface GameSummaryData {
 }
 
 /** Classic play: tokens you start with, and what each kind of help costs. */
-const START_TOKENS = 2;
 const COST = { hint: 1, undo: 1, peek: 1, soft: 2 };
 const REBUILD_REWARD = 2;
 
@@ -111,7 +111,7 @@ export function GameScreen({
   const showWords = !classic || g.keyMoment;
   // Classic play: a strong move offers a word; claiming it (by answering) earns a token,
   // and tokens buy help with the chess.
-  const [tokens, setTokens] = useState(START_TOKENS);
+  const [tokens, setTokens] = useState(dev.startTokens);
   const [hint, setHint] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -131,8 +131,8 @@ export function GameScreen({
   const practiceCount = useRef(0);
   useEffect(() => {
     const f = g.feedback;
-    if (!classic || !settings.practiceOnWeak || !f?.classic || f.classic.key || f.classic.claim !== 'none') return;
-    if (f.playedLevel !== null && !WEAK.includes(f.playedLevel)) return;
+    if (!classic || !(settings.practiceOnWeak || dev.practiceEveryMove) || !f?.classic || f.classic.key || f.classic.claim !== 'none') return;
+    if (!dev.practiceEveryMove && f.playedLevel !== null && !WEAK.includes(f.playedLevel)) return;
     if (practised.current.has(f)) return;
     practised.current.add(f);
     const known = loadProgress().words;
@@ -162,7 +162,9 @@ export function GameScreen({
     // Rebuilds get harder as they go: tiles at first, then the sentence typed out from memory,
     // for a sentence rebuilt correctly before and from the third sentence of a game on.
     rebuilds.current += 1;
-    const typed = rebuilds.current >= TYPE_FROM || rebuildCount(`${language.id}:${phrase.id}`) > 0;
+    const typed =
+      dev.rebuildMode === 'type' ||
+      (dev.rebuildMode === 'auto' && (rebuilds.current >= TYPE_FROM || rebuildCount(`${language.id}:${phrase.id}`) > 0));
     setPending({ kind: 'rebuild', phrase, mode: typed ? 'type' : 'tiles' });
   };
 
@@ -425,7 +427,7 @@ export function GameScreen({
   const nextIsOpen = Boolean(phrase.open?.[next]);
   const word = phrase.words[next];
   const within = narrow ? 'page' : 'container';
-  const drawn = g.result?.title === 'Draw';
+  const drawn = isDraw(g.result);
 
   return (
     <div className="mx-auto max-w-[1240px] px-3 lg:px-6 py-3 lg:py-5 grid gap-4 lg:gap-6 lg:grid-cols-[minmax(300px,calc(100dvh-var(--chrome)))_minmax(320px,420px)] lg:justify-center lg:items-start"
@@ -527,38 +529,7 @@ export function GameScreen({
             tone={g.result?.won ? 'good' : drawn ? 'neutral' : 'bad'}
             within={within}
           >
-            <div className="flex items-start gap-3.5">
-              <span
-                className={cn(
-                  'size-12 shrink-0 rounded-full grid place-items-center',
-                  g.result?.won ? 'bg-good-soft text-good' : drawn ? 'bg-raised text-ink-2' : 'bg-bad-soft text-bad',
-                )}
-              >
-                {g.result?.won ? <Crown size={24} /> : drawn ? <Equal size={24} /> : <Flag size={24} />}
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-xl font-bold leading-tight">{g.result?.title}</h2>
-                <p className="text-ink-2 mt-0.5">{g.result?.detail}</p>
-                <p className="text-sm text-muted mt-1">
-                  You built {builtCount} {builtCount === 1 ? 'phrase' : 'phrases'} this game.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2 mt-4">
-              <Button variant="primary" size="lg" block autoFocus onClick={finish}>
-                See what you learned
-              </Button>
-              <div className="flex gap-2">
-                {g.canUndo && (
-                  <Button block icon={<Undo2 size={16} />} onClick={g.undo}>
-                    Take back
-                  </Button>
-                )}
-                <Button variant="ghost" block onClick={onHome}>
-                  Back to Play
-                </Button>
-              </div>
-            </div>
+            {g.result && <GameOver result={g.result} built={builtCount} onFinish={finish} onUndo={g.canUndo ? g.undo : undefined} onHome={onHome} />}
           </Sheet>
         </div>
 

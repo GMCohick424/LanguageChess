@@ -251,6 +251,8 @@ export function App() {
             <Sandbox
               language={language}
               onHome={home}
+              onPlay={() => play(language.categories[0])}
+              onSummary={(data) => go({ name: 'summary' }, { summary: data })}
               onPlayPosition={(fen) => {
                 const category = language.categories[0];
                 go({ name: 'replay' }, { replay: { category, start: { fen, phraseId: category.phrases[0].id, slot: 0 } } });

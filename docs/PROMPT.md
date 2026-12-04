@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.16-alpha.
+now at 1.0.17-alpha.
 
 ---
 
@@ -180,8 +180,28 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
 - **Settings.** Play, Display (System, Light or Dark; animations Off, Subtle or Full), Sound
   (finished sentences read aloud with the device's voice), About.
 - **Send feedback**, for everyone.
-- **Dev tools**, hidden from ordinary players: a panel of engine and labelling controls, a Sandbox
-  with samples of every pop-up, and private notes.
+- **Dev tools**, hidden from ordinary players: a panel of engine and labelling controls in the
+  game, private notes, and a **Sandbox** for checking the app without playing through it. Keep
+  all of these in the new app; they are how the owner tests. The Sandbox has six tabs:
+  - **Account and time.** Switch to a test account (new player, starters finished, everything
+    finished in all four languages) with the real progress kept aside and restored by one
+    button. Move the app's date forward by up to 60 days, to see words come due, the daily puzzle
+    change and a streak break. Force a situation for the next games: starting tokens, a practice
+    question after every move that earns no word, rebuilds always with tiles or always typed.
+  - **Content.** A searchable browser of every sentence with its word tiles, word facts, close
+    words and notes; a list of every "differs from English" note with the sentences it sits on;
+    and a health report of gaps (grammar points with no subject, short subjects, sentences with
+    no close words or no note).
+  - **Questions.** Any kind of question, for any word of any sentence.
+  - **Moments.** The win, loss and draw sheets, the summary and recall check with a made-up
+    game, the question popup after each kind of move, and positions one move from the end.
+  - **Components.** Every interface building block, the colours and the type sizes.
+  - **Words on moves.** How words are dealt to moves in a chosen position.
+  To make this possible, "today" comes from one function that the Sandbox can shift, and a test
+  account is just saved progress written from the content. With a database, test accounts should
+  become seeded test users rather than changes to the owner's own account.
+- **Every note can be read at once:** the Progress page lists the notes met so far and has a
+  "Show all" button for the rest.
 
 ### Content
 

@@ -1,3 +1,4 @@
+import { now } from '../../storage/clock';
 import { storyTrees, joinPieces, type Branch } from '../../content/italian/story';
 
 /**
@@ -113,7 +114,7 @@ export function makePuzzle(seed: string): Puzzle {
 }
 
 /** Local calendar date as YYYY-MM-DD. */
-export function dateKey(d: Date = new Date()): string {
+export function dateKey(d: Date = now()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -155,7 +156,7 @@ export function saveDaily(date: string, result: DailyResult) {
 }
 
 /** Consecutive days solved, counting back from today (or from yesterday if today is not done yet). */
-export function dailyStreak(results: Record<string, DailyResult>, today: Date = new Date()): number {
+export function dailyStreak(results: Record<string, DailyResult>, today: Date = now()): number {
   const day = new Date(today);
   if (!results[dateKey(day)]?.solved) day.setDate(day.getDate() - 1);
   let streak = 0;

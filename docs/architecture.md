@@ -32,7 +32,7 @@ features/
   modes/      DailyPuzzle.tsx, TimeTrial.tsx, shared.tsx (board and panels they share), useStory.ts, daily.ts
   onboarding/ Tutorial.tsx — welcome question and tutorial
   settings/   SettingsList.tsx — the Settings dialog's contents
-  dev/        DevPanel.tsx, Sandbox.tsx, DevNotes.tsx, notes.ts, bits.tsx (dev mode only)
+  dev/        DevPanel.tsx, Sandbox.tsx (six tabs, one file each in sandbox/), DevNotes.tsx, notes.ts, bits.tsx (dev mode only)
 storage/    store.ts (read / write), settings.ts, progress.ts, mistakes.ts, devConfig.ts
 ```
 

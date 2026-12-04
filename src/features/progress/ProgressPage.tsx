@@ -5,7 +5,8 @@ import { dueCount } from '../review/review';
 import { loadMistakes } from '../../storage/mistakes';
 import { loadSeenPoints } from '../../storage/points';
 import { loadProgress } from '../../storage/progress';
-import { Card, Eyebrow, ProgressBar, ProgressRing, Stat } from '../../ui';
+import { useState } from 'react';
+import { Button, Card, Eyebrow, ProgressBar, ProgressRing, Stat, cn } from '../../ui';
 
 /** Everything learned so far: totals, each subject, and best time-trial scores. */
 export function ProgressPage({ language, onPlay }: { language: Language; onPlay: (categoryId: string) => void }) {
@@ -19,6 +20,8 @@ export function ProgressPage({ language, onPlay }: { language: Language; onPlay:
   const points = language.points ?? [];
   const seen = loadSeenPoints();
   const met = points.filter((p) => seen.includes(p.id));
+  const [showAll, setShowAll] = useState(false);
+  const listed = showAll ? points : met;
 
   return (
     <div className="mx-auto max-w-5xl px-4 md:px-8 py-6 md:py-10 flex flex-col gap-6">
@@ -72,21 +75,27 @@ export function ProgressPage({ language, onPlay }: { language: Language; onPlay:
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-lg font-bold">How {language.name} differs from English</h2>
-            <span className="text-sm text-muted">
+            <span className="flex items-center gap-3 text-sm text-muted">
               {met.length} of {points.length} met
+              {met.length < points.length && (
+                <Button size="sm" variant="secondary" onClick={() => setShowAll(!showAll)}>
+                  {showAll ? 'Show only those met' : `Show all ${points.length}`}
+                </Button>
+              )}
             </span>
           </div>
-          {met.length === 0 ? (
+          {listed.length === 0 ? (
             <Card className="text-sm text-muted border-dashed">
               Notes appear here as you meet them: finish a sentence in Classic chess and the popup explains anything in
               it that works differently from English.
             </Card>
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
-              {met.map((p) => (
-                <Card key={p.id} className="!p-4 text-sm">
+              {listed.map((p) => (
+                <Card key={p.id} className={cn('!p-4 text-sm', !seen.includes(p.id) && 'border-dashed')}>
                   <div>
                     <em className="font-semibold">{p.example}</em> <span className="text-muted">— {p.title}</span>
+                    {!seen.includes(p.id) && <span className="ml-2 text-xs text-faint">not met yet</span>}
                   </div>
                   <p className="text-ink-2 mt-1">{p.body}</p>
                 </Card>
