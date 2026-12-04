@@ -97,6 +97,151 @@ export const placement: Record<string, Pick<Category, 'level' | 'starter' | 'out
     outcome: 'Ask politely, give advice, and say what you would do.',
     covers: ['would, could, should', 'polite requests'],
   },
+  comparativi: {
+    level: 'B1',
+    outcome: 'Compare people and things, and say which is the best.',
+    covers: ['more and less than', 'as … as', 'the best', '-issimo'],
+  },
+  indiretti: {
+    level: 'B1',
+    outcome: 'Say who you give, tell, write or phone something to.',
+    covers: ['gli and le', 'to me, to you', 'giving and telling'],
+  },
+  ne: {
+    level: 'B1',
+    outcome: 'Talk about amounts and topics without repeating the noun.',
+    covers: ['of them', 'about it', 'quantities'],
+  },
+  relativi: {
+    level: 'B1',
+    outcome: 'Join two sentences with who, which, that and whoever.',
+    covers: ['che', 'cui', 'chi'],
+  },
+  ipotetico: {
+    level: 'B1',
+    outcome: 'Say what happens, or will happen, if something else does.',
+    covers: ['se + present', 'se + future', 'offers and orders'],
+  },
+  'si-impersonale': {
+    level: 'B1',
+    outcome: 'Say what people in general do, and what is or is not allowed.',
+    covers: ['one / people', 'rules', 'are sold'],
+  },
+  'imperativo-pronomi': {
+    level: 'B1',
+    outcome: 'Give friendly orders with the pronoun attached: tell me, call him, sit down.',
+    covers: ['dimmi, dammi', 'chiamalo', 'negative orders'],
+  },
+  causativi: {
+    level: 'B1',
+    outcome: 'Say that you make, have or let someone do something.',
+    covers: ['fare + infinitive', 'lasciare + infinitive'],
+  },
+  'futuro-anteriore': {
+    level: 'B1',
+    outcome: 'Say what will be finished by a point in the future, and guess about the past.',
+    covers: ['will have done', 'must have'],
+  },
+  'condizionale-passato': {
+    level: 'B1',
+    outcome: 'Say what you would or should have done, and report a past promise.',
+    covers: ['would have', 'should have', 'said he would'],
+  },
+  colloquio: {
+    level: 'B1',
+    outcome: 'Talk about your work and get through the questions of a job interview.',
+    covers: ['job interviews', 'experience', 'formal Lei'],
+  },
+  ambiente: {
+    level: 'B1',
+    outcome: 'Talk about the climate, recycling and getting around without a car.',
+    covers: ['climate', 'recycling', 'transport'],
+  },
+  reclami: {
+    level: 'B1',
+    outcome: 'Say politely that something is wrong and ask for it to be put right.',
+    covers: ['faults', 'refunds', 'the manager'],
+  },
+  congiuntivo: {
+    level: 'B2',
+    outcome: 'Give opinions, hopes and wishes with penso che, spero che and voglio che.',
+    covers: ['penso che', 'spero che', 'benché'],
+  },
+  'congiuntivo-passato': {
+    level: 'B2',
+    outcome: 'Say what you think, hope or regret about something that has already happened.',
+    covers: ['che sia partito', 'che abbia capito'],
+  },
+  trapassato: {
+    level: 'B2',
+    outcome: 'Say what had already happened before something else in the past.',
+    covers: ['had done', 'already', 'never before'],
+  },
+  combinati: {
+    level: 'B2',
+    outcome: 'Use two pronouns together: give it to me, I will tell him.',
+    covers: ['me lo, te lo', 'glielo', 'me ne vado'],
+  },
+  gerundio: {
+    level: 'B2',
+    outcome: 'Say how, when or why something happens with a single -ando or -endo word.',
+    covers: ['by doing', 'having done', 'pur + gerund'],
+  },
+  'discorso-indiretto': {
+    level: 'B2',
+    outcome: 'Report what someone said, asked or told you to do.',
+    covers: ['said that', 'asked if', 'told me to'],
+  },
+  tecnologia: {
+    level: 'B2',
+    outcome: 'Deal with phones, files and passwords, and say what is not working.',
+    covers: ['devices', 'the internet', 'faults'],
+  },
+  notizie: {
+    level: 'B2',
+    outcome: 'Talk about the news, agree and disagree, and weigh two sides.',
+    covers: ['opinions', 'agreeing', 'politics'],
+  },
+  proverbi: {
+    level: 'B2',
+    outcome: 'Recognise six sayings every Italian knows and see how each is built.',
+    covers: ['sayings', 'chi + verb', 'word order'],
+  },
+  'congiuntivo-imperfetto': {
+    level: 'C1',
+    outcome: 'Report past opinions and wishes, and say what you wish were true.',
+    covers: ['pensavo che', 'vorrei che', 'magari'],
+  },
+  'ipotetico-2': {
+    level: 'C1',
+    outcome: 'Imagine what you would do, and what would have happened if things had gone differently.',
+    covers: ['if I had', 'if I had had', 'would have'],
+  },
+  passivo: {
+    level: 'C1',
+    outcome: 'Say what is, was or must be done, and by whom.',
+    covers: ['essere + participle', 'venire', 'va pagato'],
+  },
+  remoto: {
+    level: 'C1',
+    outcome: 'Recognise the past tense of novels and history books.',
+    covers: ['andò, finì', 'irregular forms', 'reading'],
+  },
+  formale: {
+    level: 'C1',
+    outcome: 'Open and close a formal letter or email in the expected phrases.',
+    covers: ['formal Lei', 'set phrases', 'sign-offs'],
+  },
+  'modi-di-dire': {
+    level: 'C2',
+    outcome: 'Understand and use expressions that do not mean what their words say.',
+    covers: ['idioms', 'literal meanings'],
+  },
+  colloquiale: {
+    level: 'C2',
+    outcome: 'Follow the short everyday phrases that textbooks leave out.',
+    covers: ['mi va', 'ce la faccio', 'exclamations'],
+  },
 };
 
 export const curriculum: Curriculum = {
@@ -145,17 +290,17 @@ export const curriculum: Curriculum = {
   B1: {
     grammar: [
       { name: 'Future (futuro semplice)', subject: 'futuro' },
-      { name: 'Future perfect (futuro anteriore)' },
+      { name: 'Future perfect (futuro anteriore)', subject: 'futuro-anteriore' },
       { name: 'Conditional (condizionale presente)', subject: 'condizionale' },
-      { name: 'Past conditional (condizionale passato)' },
-      { name: 'If-sentences, real (periodo ipotetico, 1st type)' },
-      { name: 'Indirect object pronouns (mi, ti, gli, le…)' },
-      { name: 'Ne for quantity and topic' },
-      { name: 'Impersonal and passive si' },
-      { name: 'Comparatives and superlatives' },
-      { name: 'Relative pronouns: che, cui, il quale, chi' },
-      { name: 'Imperative with a pronoun' },
-      { name: 'Fare and lasciare + infinitive (causatives)' },
+      { name: 'Past conditional (condizionale passato)', subject: 'condizionale-passato' },
+      { name: 'If-sentences, real (periodo ipotetico, 1st type)', subject: 'ipotetico' },
+      { name: 'Indirect object pronouns (mi, ti, gli, le…)', subject: 'indiretti' },
+      { name: 'Ne for quantity and topic', subject: 'ne' },
+      { name: 'Impersonal and passive si', subject: 'si-impersonale' },
+      { name: 'Comparatives and superlatives', subject: 'comparativi' },
+      { name: 'Relative pronouns: che, cui, il quale, chi', subject: 'relativi' },
+      { name: 'Imperative with a pronoun', subject: 'imperativo-pronomi' },
+      { name: 'Fare and lasciare + infinitive (causatives)', subject: 'causativi' },
     ],
     themes: [
       'future plans', 'weather forecasts', 'diet, recipes and wine', 'character and relationships', 'gifts', 'music',
@@ -165,16 +310,16 @@ export const curriculum: Curriculum = {
   },
   B2: {
     grammar: [
-      { name: 'Present subjunctive (congiuntivo presente)' },
-      { name: 'Past subjunctive (congiuntivo passato)' },
+      { name: 'Present subjunctive (congiuntivo presente)', subject: 'congiuntivo' },
+      { name: 'Past subjunctive (congiuntivo passato)', subject: 'congiuntivo-passato' },
       { name: 'Indicative or subjunctive: which to use' },
-      { name: 'Pluperfect (trapassato prossimo)' },
+      { name: 'Pluperfect (trapassato prossimo)', subject: 'trapassato' },
       { name: 'Sequence of tenses (concordanza dei tempi)' },
-      { name: 'Combined pronouns (me lo, glielo, ce ne…)' },
+      { name: 'Combined pronouns (me lo, glielo, ce ne…)', subject: 'combinati' },
       { name: 'Imperative with two pronouns' },
-      { name: 'Gerund, present and past' },
+      { name: 'Gerund, present and past', subject: 'gerundio' },
       { name: 'Infinitive, present and past' },
-      { name: 'Direct and reported speech' },
+      { name: 'Direct and reported speech', subject: 'discorso-indiretto' },
       { name: 'Conjunctions that take the indicative or the subjunctive' },
     ],
     themes: [
@@ -185,10 +330,10 @@ export const curriculum: Curriculum = {
   C1: {
     unsourced: true,
     grammar: [
-      { name: 'Imperfect and pluperfect subjunctive' },
-      { name: 'If-sentences, possible and impossible (2nd and 3rd type)' },
-      { name: 'Passive forms' },
-      { name: 'Historic past (passato remoto)' },
+      { name: 'Imperfect and pluperfect subjunctive', subject: 'congiuntivo-imperfetto' },
+      { name: 'If-sentences, possible and impossible (2nd and 3rd type)', subject: 'ipotetico-2' },
+      { name: 'Passive forms', subject: 'passivo' },
+      { name: 'Historic past (passato remoto)', subject: 'remoto' },
     ],
     themes: ['academic and professional writing', 'literature', 'register and style'],
   },

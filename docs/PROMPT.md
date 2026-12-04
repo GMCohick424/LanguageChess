@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.13-alpha.
+now at 1.0.14-alpha.
 
 ---
 
@@ -185,13 +185,15 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
 
 ### Content
 
-- **Italian** is the main language: 16 subjects (ten everyday, six grammar), about 164 sentences,
+- **Italian** is the main language: 45 subjects (18 everyday, 27 grammar), about 338 sentences,
   a lexicon of close words, opposites and wrong forms, a part-of-speech entry for every word, 15
   grammar notes, 28 expressions, and the forms of "the" and "a".
 - **Every subject has a CEFR level,** and Italian has a plan of what belongs at each level
-  (`src/content/levels.ts`, `src/content/italian/curriculum.ts`). Ten subjects are A1, four are A2
-  and two are B1; nothing is written yet for B2, C1 or C2. Of 52 grammar points in the plan, six
-  have a subject. Filling those gaps is the content work still to do.
+  (`src/content/levels.ts`, `src/content/italian/curriculum.ts`). Ten subjects are A1, four are A2,
+  fifteen B1, nine B2, five C1 and two C2. Of 52 grammar points in the plan, 26 have a subject:
+  every B1 and C1 point, six of eleven at B2, and few at A1 and A2. Filling those gaps is the
+  content work still to do. The subjects from B1 up have six sentences each, the earlier ones
+  eight or more; six is the minimum the tests allow.
   - **Sources.** The "can do" line for each level is shortened from the Council of Europe's
     self-assessment grid. The grammar and themes for A1 to B2 follow the University of Genoa's
     *Sillabo della lingua italiana* (2020). A point is placed where that syllabus expects a
@@ -205,7 +207,10 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
   against dictionaries in November 2026, mostly piece by piece; none has been reviewed by a native
   speaker. See `docs/content-guide.md` for exactly what was and was not covered. The grammar
   notes, expressions and form families were written from general knowledge and are not yet
-  checked. German has not been checked against anything. Keep these labels honest in the new app;
+  checked. The 29 later-level subjects (B1 to C2) were checked in December 2026, sentence by
+  sentence and note by note, against Treccani, the Accademia della Crusca, university course
+  pages and Wikiquote; the content guide lists the few points no source settled. German has not
+  been checked against anything. Keep these labels honest in the new app;
   do not present unchecked material as checked.
 
 ## What to build differently
@@ -340,7 +345,8 @@ Do not build these in the first pass, but do not design them out.
 - Emails when words are due for review.
 - Paid plans.
 - The language content phase: subjects for the grammar points and themes the level plan lists as
-  not written yet, starting with A1 and A2; subjects at B2 and above; Spanish, French and German
+  not written yet, starting with A1 and A2 and the five remaining B2 points; more everyday
+  subjects at B2 and above; Spanish, French and German
   brought up to Italian's depth with level plans of their own; every translation and note checked
   against proper sources.
 

@@ -56,7 +56,8 @@ describe('content', () => {
     for (const g of categories.filter((x) => x.group === 'grammar')) expect(g.tip?.length, g.id).toBeGreaterThan(60);
     const ids = new Set<string>();
     for (const c of categories) {
-      expect(c.phrases.length).toBeGreaterThanOrEqual(8);
+      // The later-level subjects (B1 and up) start with six sentences each.
+      expect(c.phrases.length).toBeGreaterThanOrEqual(6);
       for (const p of c.phrases) {
         expect(ids.has(p.id)).toBe(false);
         ids.add(p.id);

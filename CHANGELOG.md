@@ -3,6 +3,18 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.14-alpha
+Subjects for the later levels: 29 new Italian subjects, 174 sentences.
+- **B1 (13 new):** comparing things, to me / to him / to her (indirect pronouns), ne, who / which / that (relative pronouns), real if-sentences, people in general (si), orders with a pronoun, having things done (fare and lasciare + infinitive), will have (future perfect), would have (past conditional), and three everyday subjects: work and interviews, the environment, complaints.
+- **B2 (9 new):** present subjunctive, past subjunctive, had done (trapassato), two pronouns together, the gerund, reporting what was said, and three everyday subjects: technology, news and opinions, proverbs.
+- **C1 (5 new):** imperfect subjunctive, unreal if-sentences, the passive, the historic past (passato remoto), formal writing.
+- **C2 (2 new):** idioms, everyday speech.
+- **The grammar tracker fills out.** 26 of the 52 grammar points in the level plan now have a subject (it was 6). Every B1 point is covered, six of eleven at B2, and all four at C1.
+- **Each new subject** has a level, a line on what you will be able to do, tags, its own icon, a memory tip (grammar subjects), a note on every sentence, and a part-of-speech entry for every word. They have six sentences each; the earlier subjects have eight or more.
+- **Checked against sources.** Every new sentence, gloss, note and tip was checked against Treccani, the Accademia della Crusca, university course pages and, for the proverbs, Wikiquote. No sentence was found wrong. About twenty notes and tips that overstated a rule ("always", "never", "only") were corrected, the interview question now uses the set phrase *punti di forza*, and one proverb uses its most common wording. What no source settled is listed in `docs/content-guide.md`. No teacher or native speaker has reviewed them.
+- Still unsourced: the C1 and C2 lists of what belongs at those levels, and the level each subject is placed at.
+- `docs/PROMPT.md` updated.
+
 ## 1.0.13-alpha
 The Play page is rebuilt around language levels.
 - **Subjects are placed on the CEFR scale** (A1 to C2). The page runs top to bottom: a "Start here" group of three subjects that teach the basics, then one section per level, each opened by a large divider with the level, its name, what a learner can do at that level and how many of its subjects are finished. Ten Italian subjects are A1, four A2 and two B1. B2, C1 and C2 have no subjects yet and say so.

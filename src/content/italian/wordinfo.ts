@@ -1,4 +1,5 @@
 import type { WordInfo } from '../types';
+import { advancedInfo } from './wordinfo-advanced';
 
 // Shorthand builders so each entry stays on one line.
 const NM = 'noun; masculine singular';
@@ -277,7 +278,7 @@ const raw: Record<string, string> = {
 };
 
 const parsed = new Map<string, WordInfo>(
-  Object.entries(raw).map(([key, text]) => {
+  Object.entries({ ...raw, ...advancedInfo }).map(([key, text]) => {
     const [pos, ...rest] = text.split('; ');
     return [key, { pos, detail: rest.join('; ') || undefined }];
   }),

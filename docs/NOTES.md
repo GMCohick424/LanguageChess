@@ -21,7 +21,7 @@ Asked for by the owner during the revamp and deliberately postponed. Nothing bel
 
 7. **Form families** (started in 1.0.12-alpha): `src/content/italian/families.ts` lists the forms of "the" and "a" with what each is for, used to explain a typed answer that is another form. Written from general knowledge; needs a source check, more families (this/that, my/your, of the, to the), and the other three languages.
 
-8. **Level plan** (started in 1.0.13-alpha): `src/content/italian/curriculum.ts` places every subject on the CEFR scale and lists the grammar and themes of each level; the Play page shows the ones with no subject as "not written yet" (46 of 52 grammar points). That list is the to-do list for new subjects: A1 first (irregular present, modal verbs, articles, mi piace, c'è / ci sono), then A2. C1 and C2 need a syllabus source; the Genoa one stops at B2. The other three languages have no plan.
+8. **Level plan** (started in 1.0.13-alpha): `src/content/italian/curriculum.ts` places every subject on the CEFR scale and lists the grammar and themes of each level; the Play page shows the ones with no subject as "not written yet" (26 of 52 grammar points since 1.0.14-alpha, which added 29 subjects for B1 to C2 in `src/content/italian/advanced.ts`; what is left is mostly A1 and A2, plus five B2 points). That list is the to-do list for new subjects: A1 first (irregular present, modal verbs, articles, mi piace, c'è / ci sono), then A2. C1 and C2 need a syllabus source; the Genoa one stops at B2. The other three languages have no plan.
 
 Where it goes: `src/content/<language>/`. How to add content: `docs/content-guide.md`.
 

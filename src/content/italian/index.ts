@@ -1,3 +1,4 @@
+import { advancedCategories } from './advanced';
 import { phrase, type Category, type Lexicon } from '../types';
 import { grammarCategories, grammarLexicon } from './grammar';
 import { lexicon as topicLexicon } from './lexicon';
@@ -211,6 +212,7 @@ export const categories: Category[] = [
   basics,
   ...moreCategories,
   ...grammarCategories,
+  ...advancedCategories,
 ];
 
 for (const p of categories.flatMap((c) => c.phrases)) {

@@ -61,6 +61,25 @@ Each subject has a level in `src/content/italian/curriculum.ts` (`placement`), a
 
 When a subject is added, give it a level, an `outcome` (one sentence on what the player will be able to do) and two or three `covers` tags, and link it from the level's grammar list if it teaches one of those points.
 
+## Later levels (B1 to C2)
+
+The 29 subjects in `src/content/italian/advanced.ts` (added in 1.0.14-alpha) have six sentences each; their word facts are in `wordinfo-advanced.ts`. On 3 December 2026 every sentence, gloss, note and tip was checked by looking the rule and any doubtful form up in published sources:
+
+- **Treccani** (Vocabolario, Enciclopedia dell'Italiano, La grammatica italiana): congiuntivo, concordanza dei tempi, periodo ipotetico, gerundio, passato remoto, discorso indiretto, pronomi relativi, and the entries for lavorare, punto, reclamo, passare, andare, pigliare, barba, catinella.
+- **Accademia della Crusca**: the origin of *in bocca al lupo* and the reply *Crepi!*.
+- **University course pages**: North Carolina (comparatives, relative pronouns), Iowa *D'accordo* (indirect and combined pronouns, impersonal si), Haverford (imperative with pronouns), LibreTexts *D'accordo* (fare + infinitive), Warwick (passive with venire).
+- **Wikiquote, "Proverbi italiani"**: the wording of the proverbs.
+
+Result: no sentence, translation or gloss was found wrong. About twenty notes and tips that overstated a rule were reworded, *punti forti* became the set phrase *punti di forza*, and one proverb took its commonest wording (*quel che luccica*).
+
+Not settled by a source, and left as written:
+- *Avrebbe voluto restare* (cp-3): whether a modal before an essere verb must itself take essere. Both are believed accepted.
+- The sentences in Technology and in News and opinions, three in Formal writing, and several in Idioms and Everyday speech were judged correct but not found in a source as written.
+- *Dai* as coming from dare, and *costa un occhio della testa* (Treccani lists only *costa un occhio*).
+- Sentences added after the check by lengthening a checked one (ip-3, ip-5, ca-3, ca-4, fan-5, cb-6, col-2, col-5, col-6) reuse checked words but were not looked up again.
+
+No teacher or native speaker has reviewed any of it. When adding to these subjects, check the new sentence the same way and add to this list.
+
 ## What was verified, and how
 
 In November 2026 the content was checked against WordReference (dictionary and conjugator) and Treccani. Cambridge, Collins and Reverso blocked automated access.
