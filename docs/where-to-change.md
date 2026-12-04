@@ -135,6 +135,9 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change the phone layout | Tailwind `lg:` / `max-lg:` classes in each screen; `ui/useNarrow.ts` (`useNarrow`, `useMedia`) | On phones words are listed under the board: `OptionList` in `features/modes/shared.tsx`, and `wordList` in `features/game/GameScreen.tsx` |
 | Change the game's pull-up panel | `features/game/GameScreen.tsx` | `pullUp` (when it applies), `panelOpen`, the bar inside `<aside aria-label="Game panel">` |
 | Change what a saved game keeps, or when it is saved | `storage/savedGame.ts`; `features/game/GameScreen.tsx` | `SavedGame`; the save effect after `saving`; restoring is `resume` in `useGame.ts` |
+| Change when a stuck word or sentence is taught | `storage/stuck.ts` | `STUCK_AFTER` (misses in a row); counting is in `features/game/GameScreen.tsx` (`recordWordTry`, `recordSentenceTry`) and `useGame.ts` for Word hunt |
+| Change the lesson on a stuck word or sentence | `features/game/Teach.tsx` | `TeachPanel`; shown by `QuizSheet` when a question has `teach` |
+| Change the Word hunt card, or the "stretch" levels | `features/home/HomePage.tsx` | the card with `onHunt`; `LevelHeading` |
 | Change the "Game in progress" card | `features/home/HomePage.tsx` | `ResumeCard` |
 | Change board colours | `styles/tokens.css` | `--c-sq-light`, `--c-sq-dark`, `--c-sq-last`, `--c-sq-selected` |
 | Change level colours | `features/game/MoveCard.tsx` (`LEVEL_TONE`), `features/game/WordChips.tsx` (`LEVEL_TEXT`) | |

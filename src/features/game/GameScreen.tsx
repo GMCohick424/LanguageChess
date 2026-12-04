@@ -13,6 +13,7 @@ import type { Category, Phrase, Word } from '../../content/types';
 import { defaultDev, loadDev, saveDev, type DevConfig } from '../../storage/devConfig';
 import { loadProgress, recordWord } from '../../storage/progress';
 import { rebuildCount, recordRebuild } from '../../storage/rebuilds';
+import { STUCK_AFTER, recordSentenceTry, recordWordTry, sentenceMisses, wordMisses } from '../../storage/stuck';
 import { ARROW_OPTIONS, MOTION_OPTIONS, PIECE_MS, type Motion, type Settings } from '../../storage/settings';
 import { Button, Card, Chip, Eyebrow, Segmented, Sheet, Switch, Tabs, cn } from '../../ui';
 import { useMedia, useNarrow } from '../../ui/useNarrow';
@@ -178,6 +179,7 @@ export function GameScreen({
 
   const settleClaim = (right: boolean) => {
     const offered = g.claim;
+    if (offered) recordWordTry(wordKey(language.id, offered.word.it), right);
     if (right) {
       setTokens((t) => t + 1);
       if (offered) claimed.current.push(offered);
@@ -190,9 +192,13 @@ export function GameScreen({
     // Rebuilds get harder as they go: tiles at first, then the sentence typed out from memory,
     // for a sentence rebuilt correctly before and from the third sentence of a game on.
     rebuilds.current += 1;
+    // A sentence the player keeps getting wrong goes back to tiles, after a short lesson.
+    const stuck = sentenceMisses(`${language.id}:${phrase.id}`) >= STUCK_AFTER;
     const typed =
       dev.rebuildMode === 'type' ||
-      (dev.rebuildMode === 'auto' && (rebuilds.current >= TYPE_FROM || rebuildCount(`${language.id}:${phrase.id}`) > 0));
+      (dev.rebuildMode === 'auto' &&
+        !stuck &&
+        (rebuilds.current >= TYPE_FROM || rebuildCount(`${language.id}:${phrase.id}`) > 0));
     setPending({ kind: 'rebuild', phrase, mode: typed ? 'type' : 'tiles' });
   };
 
@@ -207,7 +213,12 @@ export function GameScreen({
         language,
         eyebrow: `Sentence complete · ${pending.mode === 'type' ? 'type it' : 'rebuild it'} from memory for ${REBUILD_REWARD} tokens`,
         reward: REBUILD_REWARD,
+        teach:
+          sentenceMisses(`${language.id}:${pending.phrase.id}`) >= STUCK_AFTER
+            ? { kind: 'sentence', phrase: pending.phrase, misses: sentenceMisses(`${language.id}:${pending.phrase.id}`) }
+            : undefined,
         onDone: (right) => {
+          recordSentenceTry(`${language.id}:${pending.phrase.id}`, right);
           if (right) {
             setTokens((t) => t + REBUILD_REWARD);
             recordRebuild(`${language.id}:${pending.phrase.id}`);
@@ -219,11 +230,18 @@ export function GameScreen({
     const practice = pending.kind === 'practice' ? pending : null;
     const stat = loadProgress().words[wordKey(language.id, word.it)];
     const entry = lookup(language.lexicon, phraseId, word.it);
+    // A word missed several times running is taught first, then asked in an easier form. A first
+    // look at a word in practice is not a miss, so it is not counted.
+    const misses = practice?.fresh ? 0 : wordMisses(wordKey(language.id, word.it));
+    const stuck = misses >= STUCK_AFTER;
     return {
       kind: 'claim',
+      teach: stuck
+        ? { kind: 'word', word, misses, phrase: language.categories.flatMap((c) => c.phrases).find((p) => p.id === phraseId) }
+        : undefined,
       q: makeQuestion({
         word,
-        rung: rungFor(stat?.correct ?? 0),
+        rung: stuck ? 'pick' : rungFor(stat?.correct ?? 0),
         pool: category.phrases.flatMap((p) => p.words),
         close: [...(entry.forms ?? []), ...(entry.ant ?? [])],
         phrases: language.categories.flatMap((c) => c.phrases),
@@ -256,7 +274,10 @@ export function GameScreen({
       onDone: practice
         ? (right) => {
             // A first look at a word does not count towards knowing it.
-            if (!practice.fresh) recordWord(wordKey(language.id, word.it), right);
+            if (!practice.fresh) {
+              recordWord(wordKey(language.id, word.it), right);
+              recordWordTry(wordKey(language.id, word.it), right);
+            }
             setPending(null);
           }
         : () => {},

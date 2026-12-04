@@ -1,6 +1,6 @@
 # LanguageChess
 
-Learn a language by playing chess — Italian in full, with starter sets for Spanish, French and German (the German is untested and not yet verified). You play a bot, and the moves on the board carry Italian words: knowing the word helps you find a good move, and finding the best move teaches you the word.
+Learn a language by playing chess. Italian is the full course; Spanish, French and German are small previews (German not yet checked against sources). You play an ordinary game against a bot while a sentence in the language is built one word at a time: a strong move offers the next word, and you claim it by answering a quick question.
 
 **Play it:** https://gmcohick424.github.io/LanguageChess/
 
@@ -8,23 +8,25 @@ It runs entirely in the browser — no account, no server. Progress is saved on 
 
 ## How it works
 
-Each turn you are building a sentence. The chess engine scores every legal move, and then:
+You pick a subject and play. Each turn:
 
-- a few **sound moves** carry a word that fits the sentence — the best move always has the exact word;
-- the **bad moves** carry words that do not fit: an opposite, a wrong form, or an unrelated word.
+- the chess engine rates your move (Brilliant, Great, Best… down to Blunder);
+- a **strong move** offers the next word of your sentence; answer a short question to claim it and earn a token;
+- a **weak move** earns nothing, and may give you a practice question on a word you know;
+- at **key moments**, when one move is clearly best, the words appear on the board and the best move carries the one you need.
 
-So Italian knowledge rules out the bad moves, and chess picks the best of the rest. After every move you see what you played, the best move, how good each was, and the grammar of the word.
+Finish a sentence and you rebuild it from memory. Tokens buy help with the chess: a hint, a look at the position, a softer reply from the bot, or a take-back.
 
 ## Ways to play
 
 | Mode | What you do |
 |---|---|
 | **Classic chess** | An ordinary game against the bot. A strong move offers the next word of your sentence; answer a question to claim it. Claimed words earn tokens for hints, a look at the position, or a softer reply. |
-| **Word hunt** | The words sit on the moves. Find the move that carries the word the sentence needs. |
+| **Word hunt** (practice) | The words sit on the moves. Find the move that carries the word the sentence needs. |
 | **Time trial** | Build as many sentences as you can in one to three minutes, from simple positions. |
 | **Daily puzzle** | One sentence a day that ends in checkmate, with optional hints and unlimited practice puzzles. |
 
-Italian has 16 subjects: everyday topics (travel, food, family, health…) and grammar (present, past, imperfect, future, conditional, reflexive verbs). Spanish, French and German have two subjects each. The time trial and daily puzzle are Italian only.
+Italian has 45 subjects arranged by level from A1 to C2 (C1 and C2 marked as stretch material): everyday topics (travel, food, family, health, work…) and grammar from the present tense to the subjunctive, the passive and idioms, with notes on how Italian differs from English. Spanish, French and German have two subjects each. The time trial and daily puzzle are Italian only.
 
 ## Features
 
@@ -38,6 +40,9 @@ Italian has 16 subjects: everyday topics (travel, food, family, health…) and g
 - **Progress** — words learned, words due, your streak, and a ring per subject.
 - **Sharing** — a spoiler-free daily result to paste into a chat, and challenge links that give a friend the same puzzle or time trial.
 - **Take back / redo** — buttons or the ← and → keys.
+- **Help when you are stuck** — miss the same word or sentence twice in a row and you get a short lesson on it before it is asked again, in an easier form.
+- **Pick up where you left off** — a game in progress is saved each turn and comes back after a refresh, or from Play.
+- **Made for phones too** — on a small screen the game's details sit in a panel you pull up from the bottom.
 - **Dark and light**, following your device if you like, and an animation setting (Off / Subtle / Full).
 - **Spoken sentences**, using the browser's voice.
 - **Dev mode** (`?dev=1`) — a dev panel with sliders for how moves are chosen, a sandbox, and notes that file as GitHub issues.

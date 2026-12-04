@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { expressionOf, otherForms, type Language } from '../../../content/languages';
 import { resetSeenPoints } from '../../../storage/points';
-import { Button, Card, Eyebrow, Segmented, cn } from '../../../ui';
+import { Button, Card, Eyebrow, cn } from '../../../ui';
 import { lookup } from '../../game/lesson';
 import { QuizBody, RebuildBody } from '../../game/QuizSheet';
+import { TeachPanel } from '../../game/Teach';
 import { makeQuestion, RUNGS, type Rung } from '../../game/quiz';
 import { devInput } from '../bits';
 
 const RUNG_NAME: Record<Rung, string> = { meaning: 'Pick the meaning', pick: 'Pick the word', type: 'Type the word', cloze: 'Fill the gap' };
-type Kind = Rung | 'tiles' | 'typed';
+type Kind = Rung | 'tiles' | 'typed' | 'teach-word' | 'teach-sentence';
 
 /** Any question the game can ask, for any word of any sentence. */
 export function QuestionsTab({ language }: { language: Language }) {
@@ -86,20 +87,28 @@ export function QuestionsTab({ language }: { language: Language }) {
           ))}
         </select>
       </div>
-      <Segmented
-        label="Kind of question"
-        size="sm"
-        value={kind}
-        onChange={setKind}
-        options={[
+      <select className={cn(devInput, 'max-w-xs')} aria-label="Kind of question" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+        {[
           ...RUNGS.map((r) => ({ value: r as Kind, label: RUNG_NAME[r] })),
           { value: 'tiles' as Kind, label: 'Rebuild with tiles' },
           { value: 'typed' as Kind, label: 'Rebuild typed' },
-        ]}
-        className="flex-wrap"
-      />
+          { value: 'teach-word' as Kind, label: 'Lesson: a word missed twice running' },
+          { value: 'teach-sentence' as Kind, label: 'Lesson: a sentence missed twice running' },
+        ].map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
       <div className="max-w-xl rounded-card border border-line bg-bg p-4">
-        {rebuild ? (
+        {kind === 'teach-word' || kind === 'teach-sentence' ? (
+          <TeachPanel
+            key={`${phrase.id}-${wordIndex}-${kind}-${run}`}
+            teach={kind === 'teach-word' ? { kind: 'word', word, phrase, misses: 2 } : { kind: 'sentence', phrase, misses: 2 }}
+            language={language}
+            onReady={again}
+          />
+        ) : rebuild ? (
           <RebuildBody
             key={`${phrase.id}-${kind}-${run}`}
             phrase={phrase}

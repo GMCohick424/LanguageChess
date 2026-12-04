@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.19-alpha.
+now at 1.0.20-alpha.
 
 ---
 
@@ -54,8 +54,9 @@ keep going; the questions do the teaching.
 
 ## Who it is for
 
-Adult and teenage learners at beginner to lower-intermediate level, who already know how the chess
-pieces move. English is the language of the interface. Players come on phones as much as
+Adult and teenage learners from beginner to advanced, who already know how the chess pieces move.
+The core is beginner to intermediate (A1 to B2); C1 and C2 are labelled "stretch" on the Play page,
+for advanced learners (owner, 4 December 2026). English is the language of the interface. Players come on phones as much as
 computers. Testers so far are friends of the owner, not the public.
 
 ## What exists today, feature by feature
@@ -63,7 +64,7 @@ computers. Testers so far are friends of the owner, not the public.
 Rebuild all of this unless a section below says otherwise. Names in backticks are files in the old
 repository where the behaviour is defined.
 
-### Two ways to play the main game
+### The main game, and Word hunt as practice
 
 - **Classic chess** (the default). An ordinary game. Words are not on the board.
   - Each of the player's moves is graded against the engine: Brilliant, Great, Best, Book,
@@ -92,7 +93,11 @@ repository where the behaviour is defined.
     in this subject, or failing both a first look at the word the sentence is waiting for. Nothing
     is won or lost. It can be turned off in Settings.
   - At "key moments" the words appear on the board as in Word hunt.
-- **Word hunt.** Every turn, words sit on the squares that moves lead to. The best move carries the
+- **Word hunt** (a practice mode since 1.0.20-alpha, owner's decision: it has the player choose
+  moves by word rather than by chess, the opposite of Classic). Started from its own card in the
+  Play page's side column, on a random subject at the player's level; the main buttons always start
+  Classic. The old `playStyle` setting is kept in saved settings but no longer read.
+  Every turn, words sit on the squares that moves lead to. The best move carries the
   right word; other sound moves carry close words or other right answers; bad moves carry wrong
   words. Finding the right word finds a good move (`assignLabels` in `lesson.ts`).
 
@@ -120,6 +125,22 @@ Details that took several rounds to get right, and must survive the rewrite:
   singular). A right answer gets the same reason.
 - **Accent buttons** sit under every typing box, and follow Shift and Caps Lock.
 
+### Stuck words and sentences
+
+- `storage/stuck.ts` (key `languagechess.stuck.v1`) counts misses in a row for each word and each
+  sentence; a right answer clears the count. Counted: claim questions, practice questions on known
+  words (not a first look), Word hunt moves, and rebuilds.
+- After two misses in a row (`STUCK_AFTER`), the next question on it opens with a short lesson
+  (`features/game/Teach.tsx`) before the question: for a word, the word large with a Hear button,
+  its meaning, part of speech and grammar, a dictionary link, and the sentence it sits in as tiles
+  with each word's meaning; for a sentence, the sentence with a Hear button, tiles with meanings,
+  and its grammar notes. Then "Ask me again" / "Rebuild it now".
+- The question after a lesson is easier: a word is asked as "pick the word"; a sentence is rebuilt
+  from tiles, never typed.
+- Word hunt has no question, so a word missed twice running shows the same sentence-in-tiles
+  lesson inside the move explanation.
+- The Sandbox's question previewer shows both lessons for any sentence and word.
+
 ### Rebuilding a finished sentence
 
 When a sentence is complete the player rebuilds it for two tokens.
@@ -130,6 +151,8 @@ When a sentence is complete the player rebuilds it for two tokens.
   word out. Enter checks once every word is placed.
 - **Typed later.** For a sentence rebuilt correctly before, and from the third sentence of a game
   on, there are no tiles: the English is shown and the whole sentence is typed.
+- **A sentence missed twice running is taught first** (see "Stuck words and sentences" below) and
+  goes back to tiles.
 - **A wrong order is explained.** The misplaced words turn red and the right order is shown.
 - **Word for word.** After checking, a line gives the literal meaning of each word in order
   ("I have lost · the · my · passport").
@@ -180,7 +203,7 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
   - **The main button.** A new player is led to the first unfinished starter subject. Once the
     starters are done the main button is **Random subject**, which picks an unfinished subject
     from the level the player is working on (the lowest level with something unfinished).
-  - The two ways to play.
+  - A "Game in progress" card when a game was left part-way (Resume, Discard), and for the smaller languages a notice saying how much they have.
   - **Start here:** three subjects that teach the basics (Everyday basics, Conversation starters,
     Present tense).
   - **Then one section per CEFR level, A1 to C2,** each opened by a large divider: the level code,
@@ -231,8 +254,8 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
   To make this possible, "today" comes from one function that the Sandbox can shift, and a test
   account is just saved progress written from the content. With a database, test accounts should
   become seeded test users rather than changes to the owner's own account.
-- **Every note can be read at once:** the Progress page lists the notes met so far and has a
-  "Show all" button for the rest.
+- **Notes are met in play:** the Progress page lists the notes met so far. A "Show all" button
+  for the rest is dev mode only (owner, 4 December 2026: listing them all spoils meeting them).
 
 ### Content
 
@@ -252,8 +275,9 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
   - **What is not sourced.** The syllabus stops at B2, so the C1 and C2 lists are from general
     knowledge and the page says so. Which level each of our own subjects belongs to is a judgement
     made by comparing its sentences with the syllabus; no teacher has reviewed it.
-- **Spanish, French and German** are starter sets marked beta: fewer subjects, no grammar facts,
-  no daily puzzle or time trial.
+- **Spanish, French and German** are previews: two subjects each, no grammar facts, no daily puzzle
+  or time trial. The picker says "preview: 2 subjects" (German adds "unchecked") and Play opens
+  with a notice giving their size against Italian's, so nobody picks one expecting a full course.
 - **What has been checked.** The Italian, Spanish and French sentences and lexicons were checked
   against dictionaries in November 2026, mostly piece by piece; none has been reviewed by a native
   speaker. See `docs/content-guide.md` for exactly what was and was not covered. A second pass in

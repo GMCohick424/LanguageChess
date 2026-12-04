@@ -9,7 +9,16 @@ import { useState } from 'react';
 import { Button, Card, Eyebrow, ProgressBar, ProgressRing, Stat, cn } from '../../ui';
 
 /** Everything learned so far: totals, each subject, and best time-trial scores. */
-export function ProgressPage({ language, onPlay }: { language: Language; onPlay: (categoryId: string) => void }) {
+export function ProgressPage({
+  language,
+  onPlay,
+  devMode = false,
+}: {
+  language: Language;
+  onPlay: (categoryId: string) => void;
+  /** Dev mode adds a button to list every note, met or not, for checking them. */
+  devMode?: boolean;
+}) {
   const progress = loadProgress();
   const prefix = language.id === 'it' ? null : `${language.id}:`;
   const words = Object.entries(progress.words).filter(([k]) => (prefix ? k.startsWith(prefix) : !k.includes(':')));
@@ -21,7 +30,8 @@ export function ProgressPage({ language, onPlay }: { language: Language; onPlay:
   const seen = loadSeenPoints();
   const met = points.filter((p) => seen.includes(p.id));
   const [showAll, setShowAll] = useState(false);
-  const listed = showAll ? points : met;
+  // Players see the notes they have met; listing the rest would spoil meeting them in play.
+  const listed = showAll && devMode ? points : met;
 
   return (
     <div className="mx-auto max-w-5xl px-4 md:px-8 py-6 md:py-10 flex flex-col gap-6">
@@ -77,7 +87,7 @@ export function ProgressPage({ language, onPlay }: { language: Language; onPlay:
             <h2 className="text-lg font-bold">How {language.name} differs from English</h2>
             <span className="flex items-center gap-3 text-sm text-muted">
               {met.length} of {points.length} met
-              {met.length < points.length && (
+              {devMode && met.length < points.length && (
                 <Button size="sm" variant="secondary" onClick={() => setShowAll(!showAll)}>
                   {showAll ? 'Show only those met' : `Show all ${points.length}`}
                 </Button>

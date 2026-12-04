@@ -37,6 +37,9 @@ Where it goes: `src/content/<language>/`. How to add content: `docs/content-guid
 
 ## Decisions
 
+- **Audience** (owner, 4 December 2026): beginner to advanced. Keep every level; C1 and C2 are labelled "stretch" on Play.
+- **Word hunt** (owner, 4 December 2026): a practice mode with its own card on Play, not a choice of how to play. Classic chess is the only main game.
+- **Stuck words** (owner, 4 December 2026): a word or sentence the player keeps getting wrong is taught before it is asked again. Two misses in a row is the trigger (`STUCK_AFTER` in `storage/stuck.ts`); the owner may want it tuned.
 - **1.0 revamp:** dark first with a light option; one accent colour; Classic chess is the default way to play; colour schemes, study modes and the free sentence builder were removed.
 - **Accent colour** (owner, 3 December 2026): violet, not gold. The accent should be a colour used nowhere else, so the meaning colours (green, red, blue, amber) stand out.
 - **Emojis** (owner, 3 December 2026): no decorative emojis; subjects use line-drawn icons. Symbols with a meaning stay (chess pieces, move marks, flags, the shared puzzle squares).

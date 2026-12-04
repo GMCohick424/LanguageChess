@@ -5,6 +5,7 @@ import { familyOf, type Language } from '../../content/languages';
 import type { Phrase } from '../../content/types';
 import { Button, Eyebrow, Sheet, cn } from '../../ui';
 import { GrammarNotes } from './GrammarNotes';
+import { TeachPanel, type Teach } from './Teach';
 import { shuffle } from './lesson';
 import { accentSlip, completes, judgeTyped, normalize, sentenceRight, type Judged, type Question } from './quiz';
 
@@ -640,7 +641,10 @@ function TileRebuild({ phrase, language, eyebrow, reward, onResult, onDone }: Re
   );
 }
 
-export type QuizModal = ({ kind: 'claim' } & Omit<QuizProps, 'onResult'>) | ({ kind: 'rebuild' } & Omit<RebuildProps, 'onResult'>);
+export type QuizModal = (({ kind: 'claim' } & Omit<QuizProps, 'onResult'>) | ({ kind: 'rebuild' } & Omit<RebuildProps, 'onResult'>)) & {
+  /** Taught first, because the player keeps missing it (see storage/stuck.ts). */
+  teach?: Teach;
+};
 
 /**
  * The sheet that asks a word question or a sentence rebuild. It must be answered: there is no
@@ -653,6 +657,9 @@ export function QuizSheet({ modal, id, within }: { modal: QuizModal | null; id: 
   const shown = last.current;
   const [tone, setTone] = useState<{ id: string; right: boolean } | null>(null);
   const right = tone && shown && tone.id === shown.id ? tone.right : null;
+  // A lesson comes first when there is one; the question follows once it has been read.
+  const [taught, setTaught] = useState<string | null>(null);
+  const teaching = shown?.modal.teach && taught !== shown.id;
   return (
     <Sheet
       open={modal !== null}
@@ -660,7 +667,9 @@ export function QuizSheet({ modal, id, within }: { modal: QuizModal | null; id: 
       tone={right === null ? 'neutral' : right ? 'good' : 'bad'}
       within={within}
     >
-      {shown &&
+      {shown && teaching ? (
+        <TeachPanel key={`teach-${shown.id}`} teach={shown.modal.teach!} language={shown.modal.language} onReady={() => setTaught(shown.id)} />
+      ) : shown &&
         (shown.modal.kind === 'claim' ? (
           <QuizBody key={shown.id} {...shown.modal} onResult={(r) => setTone({ id: shown.id, right: r })} />
         ) : (

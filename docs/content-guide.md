@@ -44,7 +44,7 @@ Both were checked the same way as the Italian. Spanish used WordReference and th
 
 ## German — not yet verified
 
-`data/german/index.ts` holds a German starter set of the same size as the Spanish and French ones. **It has not been checked against any dictionary.** It was added for testing only, the app shows a warning when German is selected, and the language is flagged `unverified: true` in `data/languages.ts`.
+`data/german/index.ts` holds a German starter set of the same size as the Spanish and French ones. **It has not been checked against any dictionary.** It was added for testing only, the language picker marks it "unchecked" and Play says so when German is selected, and the language is flagged `unverified: true` in `data/languages.ts`.
 
 Before that flag is removed, it needs the same check the other languages had: every word gloss, every sentence, every note, every close word and opposite, and every verb form, against sources such as WordReference (German–English), Duden and DWDS. Points worth particular attention: noun genders and the article each one takes, the accusative forms (*einen Kaffee*, *einen Tisch*, *großen Hunger*), word order with *nicht* and with modal verbs, and whether *begreife* and *benötige* are fair close words for *verstehe* and *brauche*.
 

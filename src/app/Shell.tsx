@@ -67,7 +67,7 @@ function LanguageSelect({ language, onLanguage, className }: { language: Languag
       {LANGUAGES.map((l) => (
         <option key={l.id} value={l.id}>
           {l.flag} {l.name}
-          {l.unverified ? ' (test)' : l.beta ? ' (beta)' : ''}
+          {l.beta ? ` (preview: ${l.categories.length} ${l.categories.length === 1 ? 'subject' : 'subjects'}${l.unverified ? ', unchecked' : ''})` : ''}
         </option>
       ))}
     </select>

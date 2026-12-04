@@ -8,6 +8,7 @@ import { Chip, cn } from '../../ui';
 import { LEVELS, defaultLabelOptions, type Level } from './lesson';
 import type { Feedback } from './useGame';
 import { PIECE_GLYPH, PIECE_NAME } from '../../chess/pieces';
+import { Tiles } from './Teach';
 
 type Tone = 'good' | 'close' | 'bad';
 
@@ -326,6 +327,17 @@ export function MoveCard({ feedback: f, language }: { feedback: Feedback; langua
           </Row>
         )}
       </Rows>
+
+      {f.stuck && (
+        <div className="rounded-control bg-hint-soft p-3 flex flex-col gap-2 text-sm">
+          <div>
+            <span className="font-semibold text-hint">Missed {f.stuck.misses} times in a row.</span>{' '}
+            <W word={f.target} /> is the word to look for. Here it is in its sentence, every word with its meaning:
+          </div>
+          <Tiles phrase={f.stuck.phrase} mark={f.target.it} />
+          <div className="text-muted">“{f.stuck.phrase.en.replace('___', '…')}”</div>
+        </div>
+      )}
 
       <More summary="The chess behind it">
         <Rows>

@@ -33,6 +33,8 @@ interface Carried {
   challenge?: Challenge;
   /** A game saved part-way through, to carry on with. */
   resume?: SavedGame;
+  /** Play this game as Word hunt, the practice mode, rather than Classic chess. */
+  hunt?: boolean;
 }
 
 /** Where to open: a shared challenge link, the address, the welcome question, or Play. */
@@ -131,7 +133,7 @@ export function App() {
       return next;
     });
   };
-  const play = (category: Category) => go({ name: 'game', categoryId: category.id });
+  const play = (category: Category, asHunt = false) => go({ name: 'game', categoryId: category.id }, asHunt ? { hunt: true } : {});
   const home = () => navigate('play');
   const replay = (m: Mistake) => {
     // Find the phrase's real subject, in whichever language it belongs to.
@@ -166,7 +168,7 @@ export function App() {
   }, [lost]);
 
   const gameSettings = devOn ? settings : { ...settings, showLevels: false };
-  const { summary, replay: replaying, challenge, resume } = carried.current;
+  const { summary, replay: replaying, challenge, resume, hunt } = carried.current;
   const game = (category: Category, start?: StartFrom) => (
     <GameScreen
       key={visit}
@@ -175,7 +177,7 @@ export function App() {
       settings={gameSettings}
       language={language}
       start={start}
-      classic={!start && resume?.categoryId === category.id ? resume.classic : settings.playStyle === 'classic' && !start}
+      classic={!start && resume?.categoryId === category.id ? resume.classic : !start && !hunt}
       devMode={devOn}
       onSettings={updateSettings}
       onFinish={(data) => go({ name: 'summary' }, { summary: data })}
@@ -202,7 +204,7 @@ export function App() {
           onNotes={() => setNotesOpen(true)}
           onFeedback={() => setFeedbackOpen(true)}
         >
-          {route.name === 'progress' && <ProgressPage language={language} onPlay={(id) => go({ name: 'game', categoryId: id })} />}
+          {route.name === 'progress' && <ProgressPage language={language} devMode={devOn} onPlay={(id) => go({ name: 'game', categoryId: id })} />}
           {route.name === 'review' && (
             <ReviewPage
               language={language}
@@ -216,7 +218,8 @@ export function App() {
               settings={settings}
               onSettings={updateSettings}
               language={language}
-              onPlay={play}
+              onPlay={(c) => play(c)}
+              onHunt={(c) => play(c, true)}
               onReview={() => go({ name: 'game', categoryId: `${language.id}-review` })}
               onDaily={() => navigate('daily')}
               onTutorial={() => navigate('tutorial')}
@@ -281,14 +284,14 @@ export function App() {
         {notesOpen && (
             <DevNotes
               screen={route.name === 'game' ? `game: ${gameCategory?.name ?? route.categoryId}` : route.name}
-              context={`${language.name} · ${settings.playStyle} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
+              context={`${language.name} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
               onClose={() => setNotesOpen(false)}
             />
         )}
         {feedbackOpen && (
             <Feedback
               screen={route.name === 'game' ? `game: ${gameCategory?.name ?? route.categoryId}` : route.name}
-              context={`${language.name} · ${settings.playStyle} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
+              context={`${language.name} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
               onClose={() => setFeedbackOpen(false)}
             />
         )}

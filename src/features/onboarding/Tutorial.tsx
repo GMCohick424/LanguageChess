@@ -296,10 +296,10 @@ function steps(language: Language): Step[] {
             hint, a look at the position, or a softer reply from the bot.
           </p>
           <p>
-            <strong>Word hunt</strong> puts the words on the board every turn, as in the step you just tried. You find
-            the move that carries the word the sentence needs.
+            <strong>Word hunt</strong> is a practice mode that puts the words on the board every turn, as in the step
+            you just tried. You find the move that carries the word the sentence needs.
           </p>
-          <p>Choose between them on the Play page, along with your subject and how strong the bot is.</p>
+          <p>Classic chess is what the main buttons on the Play page start. Word hunt has its own card beside them.</p>
         </>
       ),
     },

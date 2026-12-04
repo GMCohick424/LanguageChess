@@ -7,9 +7,9 @@ import { CEFR, LEVEL_INFO, type CurriculumItem } from '../../content/levels';
 import type { Category, Cefr } from '../../content/types';
 import { loadProgress, resetProgress } from '../../storage/progress';
 import { clearSavedGame, loadSavedGame, type SavedGame } from '../../storage/savedGame';
-import { languageOf } from '../../content/languages';
-import type { PlayStyle, Settings } from '../../storage/settings';
-import { Button, Card, Chip, Eyebrow, IconButton, ProgressBar, Slider, Stat, cn } from '../../ui';
+import { LANGUAGES, languageOf } from '../../content/languages';
+import type { Settings } from '../../storage/settings';
+import { Button, Card, Eyebrow, IconButton, ProgressBar, Slider, Stat, cn } from '../../ui';
 import { dailyStreak, dateKey, loadDaily } from '../modes/daily';
 import { dueCount } from '../review/review';
 import { SubjectIcon, kindOf } from './SubjectIcon';
@@ -22,6 +22,8 @@ interface Props {
   onReview: () => void;
   onDaily: () => void;
   onTutorial: () => void;
+  /** Start a game of Word hunt, the practice mode. */
+  onHunt: (category: Category) => void;
   /** Carry on with the game saved part-way through. */
   onResume: (game: SavedGame) => void;
 }
@@ -64,21 +66,6 @@ function ResumeCard({ game, onResume, onDiscard }: { game: SavedGame; onResume: 
     </section>
   );
 }
-
-const STYLES: { value: PlayStyle; name: string; blurb: string; icon: ReactNode }[] = [
-  {
-    value: 'classic',
-    name: 'Classic chess',
-    blurb: 'A normal game. A strong move offers the next word; answer a quick question to claim it and earn a token.',
-    icon: <Swords size={20} />,
-  },
-  {
-    value: 'hunt',
-    name: 'Word hunt',
-    blurb: 'Every turn, words sit on the moves. Find the right word and you have found a good move.',
-    icon: <Type size={20} />,
-  },
-];
 
 /** Cards rise into place one after another when the page opens. */
 function Rise({ order, className, children }: { order: number; className?: string; children: ReactNode }) {
@@ -210,12 +197,21 @@ function LevelHeading({ level, subjects, finished }: { level: Cefr; subjects: nu
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="text-xl font-bold leading-tight">
             {info.name} <span className="text-sm font-semibold text-muted">· {info.band}</span>
+            {(level === 'C1' || level === 'C2') && (
+              <span className="ml-2 align-middle text-xs font-semibold uppercase tracking-wide text-hint">stretch</span>
+            )}
           </h2>
           <span className="text-sm text-muted tabular-nums">
             {subjects === 0 ? 'no subjects yet' : `${finished} of ${subjects} subjects finished`}
           </span>
         </div>
         <p className="text-sm text-ink-2 mt-1.5 max-w-3xl">{info.can}</p>
+        {(level === 'C1' || level === 'C2') && (
+          <p className="text-sm text-muted mt-1 max-w-3xl">
+            Stretch material for advanced learners: formal and literary Italian, idioms and colloquial speech. The
+            questions here test the words more than the fine points of the grammar.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -284,8 +280,9 @@ function GrammarTracker({
 }
 
 /** The Play screen: carry on where you left off, choose an opponent and a way to play, pick a subject. */
-export function HomePage({ settings, onSettings, language, onPlay, onReview, onDaily, onTutorial, onResume }: Props) {
+export function HomePage({ settings, onSettings, language, onPlay, onReview, onDaily, onTutorial, onHunt, onResume }: Props) {
   const [saved, setSaved] = useState(loadSavedGame);
+  const italianSubjects = LANGUAGES[0].categories.length;
   const categories = language.categories;
   const [progress, setProgress] = useState(loadProgress);
   const due = dueCount(language, progress);
@@ -330,6 +327,15 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-5 lg:py-8 grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
       <div className="flex flex-col gap-6 min-w-0">
+        {language.beta && (
+          <Card tone="hint" className="text-sm">
+            <span className="font-semibold">{language.name} is a preview.</span> It has {categories.length}{' '}
+            {categories.length === 1 ? 'subject' : 'subjects'} and{' '}
+            {categories.reduce((n, c) => n + c.phrases.length, 0)} sentences so far, against{' '}
+            {italianSubjects} in Italian.{language.unverified ? ' Its translations have not been checked against sources yet.' : ''}{' '}
+            The daily puzzle and time trial are Italian-only for now.
+          </Card>
+        )}
         {saved && (
           <Rise order={0}>
             <ResumeCard
@@ -410,45 +416,6 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
           </Card>
         )}
 
-        {/* How to play */}
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">How to play</h2>
-          <div role="radiogroup" aria-label="How to play" className="grid sm:grid-cols-2 gap-3">
-            {STYLES.map((s, i) => {
-              const on = settings.playStyle === s.value;
-              return (
-                <Rise key={s.value} order={1 + i}>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => onSettings({ playStyle: s.value })}
-                    className={cn(
-                      'relative w-full h-full text-left rounded-card border p-4 flex gap-3.5 cursor-pointer transition-[border-color,background-color] duration-(--t-base)',
-                      on ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong hover:bg-raised',
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        'size-10 shrink-0 rounded-control grid place-items-center border transition-colors duration-(--t-base)',
-                        on ? 'bg-accent text-accent-ink border-transparent' : 'bg-raised text-ink-2 border-line',
-                      )}
-                    >
-                      {s.icon}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-2 font-semibold">
-                        {s.name}
-                        {on && <Chip tone="accent">Selected</Chip>}
-                      </span>
-                      <span className="block text-sm text-muted mt-1">{s.blurb}</span>
-                    </span>
-                  </button>
-                </Rise>
-              );
-            })}
-          </div>
-        </section>
 
         {/* Start here: the first subjects to play */}
         {starters.length > 0 && (
@@ -500,12 +467,6 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
           );
         })}
 
-        {language.beta && (
-          <p className="text-sm text-muted">
-            {language.name} is a starter set of subjects. The daily puzzle and time trial are Italian-only for now.
-          </p>
-        )}
-
         <footer className="flex flex-wrap gap-2 pt-2 border-t border-line">
           <Button variant="ghost" size="sm" onClick={onTutorial}>
             Tutorial
@@ -539,8 +500,29 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
             <Stat icon={<Flame size={18} />} value={streak} label="day streak" />
           </Card>
         </Rise>
+        <Rise order={3}>
+          <Card
+            interactive
+            onClick={() => onHunt(pool[Math.floor(Math.random() * pool.length)])}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && onHunt(pool[Math.floor(Math.random() * pool.length)])}
+            className="flex items-center gap-3"
+          >
+            <span className="size-10 shrink-0 rounded-control bg-raised border border-line grid place-items-center text-accent">
+              <Type size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Word hunt</span>
+              <span className="block text-sm text-muted">
+                Practice: the words sit on the moves. Find the one your sentence needs.
+              </span>
+            </span>
+            <ArrowRight size={16} className="text-faint" />
+          </Card>
+        </Rise>
         {language.sentenceModes && (
-          <Rise order={3}>
+          <Rise order={4}>
             <Card interactive onClick={onDaily} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onDaily()} className="flex items-center gap-3">
               <span className="size-10 shrink-0 rounded-control bg-raised border border-line grid place-items-center text-accent">
                 <Puzzle size={20} />

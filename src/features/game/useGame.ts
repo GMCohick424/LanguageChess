@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { LANGUAGES, wordKey, type Language } from '../../content/languages';
-import type { Category, Word, WordInfo } from '../../content/types';
+import type { Category, Phrase, Word, WordInfo } from '../../content/types';
+import { STUCK_AFTER, recordWordTry, wordMisses } from '../../storage/stuck';
 import { getEngine } from '../../chess/stockfish';
 import {
   BOT_PAUSE,
@@ -58,6 +59,8 @@ export interface Feedback {
   sameSquare: Label | null;
   /** Centipawns the played move was worse than the best one, when known. */
   loss: number | null;
+  /** Word hunt: the needed word has now been missed this many times in a row, in this sentence. */
+  stuck?: { misses: number; phrase: Phrase };
   /** Part of speech and features of the needed word, and of the word played. */
   targetInfo?: WordInfo;
   playedInfo?: WordInfo;
@@ -444,6 +447,8 @@ export function useGame(
           lessonRef.current = result.state;
           setLessonState(result.state);
           recordWord(wordKey(language.id, best.word.it), outcome !== 'missed');
+          // In Word hunt the move is the answer; in Classic the question that follows is.
+          if (!classic) recordWordTry(wordKey(language.id, best.word.it), outcome !== 'missed');
         }
         if (!quiet && outcome === 'missed') {
           addMistake({
@@ -468,6 +473,10 @@ export function useGame(
           classic: classic ? { key: !quiet, earned: false, claim: earns ? 'pending' : 'none' } : undefined,
           loss: lossRef.current.get(key) ?? null,
           targetInfo: wordInfo(wasPhrase.id, best.word.it),
+          stuck:
+            !classic && outcome === 'missed' && wordMisses(wordKey(language.id, best.word.it)) >= STUCK_AFTER
+              ? { misses: wordMisses(wordKey(language.id, best.word.it)), phrase: wasPhrase }
+              : undefined,
           // A word that fills the same open slot is the same kind of word as the default one.
           playedInfo:
             chosen && chosen.relation !== 'target'

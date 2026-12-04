@@ -3,6 +3,16 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.20-alpha
+Fixes from a look at what fits the app's aims less well than it did, the owner's answers on audience and Word hunt, and help for words and sentences a player keeps missing.
+- **Notes are met, not listed.** The "Show all" button on the Progress page's "How Italian differs from English" section is now dev mode only. Players see the notes they have met in play; listing the rest would spoil that.
+- **The smaller languages say how small they are.** The language picker reads "Spanish (preview: 2 subjects)", and German adds "unchecked". Choosing one shows a notice at the top of Play with its subject and sentence count against Italian's 45, in place of the old line at the foot of the page.
+- **Help with a word or sentence you keep missing.** Miss the same word twice in a row (a claim question, a practice question, or a move in Word hunt), or rebuild the same sentence wrong twice, and the next time it comes up you get a short lesson first. For a word: the word with a Hear button, its meaning, its grammar, a dictionary link, and the sentence it sits in with every word's meaning. For a sentence: the sentence, every word with its meaning, and its grammar notes. Then you are asked again in an easier form (pick the word from a list; rebuild from tiles, not typed). A right answer resets the count. In Word hunt the lesson appears in the move explanation. The Sandbox question previewer shows both lessons.
+- **Word hunt is now a practice mode.** The "How to play" choice is gone from Play: the main buttons always start Classic chess, and Word hunt has its own card in the side column (a random subject at your level). A saved Word hunt game still resumes as Word hunt.
+- **C1 and C2 are marked "stretch".** The app's audience is now beginner to advanced. The two top levels carry a "stretch" tag and a line saying they are for advanced learners and that the questions test the words more than the fine points of the grammar.
+- The Sandbox question previewer's kind of question is a dropdown now; with eight kinds the switch wrapped and its highlight sat in the wrong place.
+- **README brought up to date.** It described Word hunt as the main way to play and said Italian had 16 subjects. It now leads with Classic chess, gives 45 subjects from A1 to C2, and lists resuming a game and the phone panel.
+
 ## 1.0.19-alpha
 For players on phones.
 - **A game in progress is kept.** It is saved at the start of each of your turns: the position, your sentence so far, tokens, words claimed and the moves the rating estimate rests on. A refresh or a closed tab carries on from there, and Play shows a "Game in progress" card with Resume and Discard. One game is kept; starting another replaces it, and finishing or ending a game clears it. Not saved: take-backs from before the save, a question that was open (you get your turn back instead), replayed mistakes and review sets.
