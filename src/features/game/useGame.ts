@@ -416,6 +416,9 @@ export function useGame(
               bestScore: best.score,
               playedScore: best.score - cost,
               level: levelOfPlayed(cost, playedCand),
+              san: mv.san,
+              moveNo: Number(fenBefore.split(' ')[5]) || undefined,
+              bestSan: best.san,
             },
           ]);
         }
@@ -658,6 +661,8 @@ export function useGame(
       // key moment that was showing be one again.
       sinceKey: keyRef.current ? KEY_COOLDOWN : Math.max(0, sinceKeyRef.current - 1),
     }),
+    /** Every move the player has made, as the engine rated it. */
+    moves: moveRecords,
     /** Dev: a rough rating from the moves played so far this game. */
     elo: estimateElo(moveRecords),
     playerMove,

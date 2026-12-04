@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.20-alpha.
+now at 1.0.21-alpha.
 
 ---
 
@@ -101,14 +101,17 @@ repository where the behaviour is defined.
   right word; other sound moves carry close words or other right answers; bad moves carry wrong
   words. Finding the right word finds a good move (`assignLabels` in `lesson.ts`).
 
-### Word questions: a ladder of four rungs
+### Word questions: a ladder of five rungs
 
 A word climbs as it is answered correctly (`quiz.ts`, `rungFor`):
 
 1. **Meaning.** The word is shown; pick what it means from four.
 2. **Pick.** The meaning is shown; pick the word from close alternatives.
-3. **Type.** The meaning is shown; type the word.
-4. **Cloze.** Type the word into a gap in a different sentence that uses it.
+3. **Listen** (added in 1.0.21-alpha). The word is spoken; pick the written word heard. Only
+   where the browser has a voice for the language, and never for a word inside an expression;
+   otherwise this rung is **Type**.
+4. **Type.** The meaning is shown; type the word.
+5. **Cloze.** Type the word into a gap in a different sentence that uses it.
 
 Details that took several rounds to get right, and must survive the rewrite:
 
@@ -221,7 +224,12 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
   - Beside all this, a column with the bot level, words learned, words due, the day streak and
     the daily puzzle.
 - **Summary** at the end of a game: three counts, a recall check on the game's words (never the
-  easiest rung), the sentences built, and words to review.
+  easiest rung), the sentences built, words to review, and a "Your chess" card (moves, accuracy,
+  how many moves of each rank, the Brilliant and Great moves, and the turning point: the move that
+  gave away the most winning chances, with the engine's choice).
+- **Placement check** (1.0.21-alpha). Offered on the welcome screen and from Play. Two sentences
+  per level, starting at A1: what does this mean, from four English choices. It stops at the
+  first level with a miss, and Play then starts at that level. It can be retaken or cleared.
 - **Review.** Words due today by spaced repetition: a word answered right comes back after 1 day,
   then 2, 4, 8 and so on up to 60; a miss resets it.
 - **Mistakes.** Positions where the player picked a wrong word, each replayable from that move.
@@ -232,7 +240,9 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
   kept and a result can be shared as a challenge link.
 - **Welcome and tutorial.** A first-visit question, then a short stepper.
 - **Settings.** Play, Display (System, Light or Dark; animations Off, Subtle or Full), Sound
-  (finished sentences read aloud with the device's voice), About.
+  (finished sentences read aloud with the device's voice), Your progress (download a backup file;
+  restore one after a confirmation that says what it holds), About. Found words and lesson tiles
+  can be tapped to hear them.
 - **Send feedback**, for everyone.
 - **Dev tools**, hidden from ordinary players: a panel of engine and labelling controls in the
   game, private notes, and a **Sandbox** for checking the app without playing through it. Keep
@@ -342,8 +352,10 @@ the owner gave for feedback is `graham.cohick+feedback@gmail.com`; keep it out o
 
 ### 7. Things the first version never fixed
 
-- The built script is one file of about 800 kB. Split the dev tools, the tutorial and the less-used
-  screens into their own chunks.
+- (Fixed in 1.0.21-alpha.) The built script was one file of about 800 kB, and the page felt slow
+  to load and scroll. Every screen but Play now loads on demand, the game screen and engine are
+  fetched while Play is idle, and Play avoids large blurs, backdrop blurs and drawing sections
+  that are off screen. Keep it that way.
 - Nothing was ever tested on a real phone, with real touch, or at tablet widths. Dragging tiles in
   particular has only been tried with a mouse.
 

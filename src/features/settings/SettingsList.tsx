@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { Download, Upload } from 'lucide-react';
+import { makeBackup, readBackup, restoreBackup, wordsIn, type Backup } from '../../storage/backup';
 import {
   ARROW_OPTIONS,
   MODE_OPTIONS,
@@ -9,7 +11,7 @@ import {
   type QuizPenalty,
   type Settings,
 } from '../../storage/settings';
-import { Eyebrow, Segmented, Switch } from '../../ui';
+import { Button, Eyebrow, Segmented, Switch } from '../../ui';
 
 interface Props {
   settings: Settings;
@@ -34,6 +36,79 @@ function Row({ label, help, children }: { label: string; help: string; children:
       </div>
       <div className="shrink-0">{children}</div>
     </div>
+  );
+}
+
+/** Save progress to a file, and bring it back from one (on this device or another). */
+function BackupRows() {
+  const file = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<Backup | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const download = () => {
+    const backup = makeBackup(__APP_VERSION__);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `languagechess-progress-${backup.savedAt.slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const choose = async (f: File | undefined) => {
+    setError(null);
+    setPending(null);
+    if (!f) return;
+    const read = readBackup(await f.text());
+    if ('error' in read) setError(read.error);
+    else setPending(read.backup);
+  };
+  return (
+    <>
+      <Row label="Back up your progress" help="Saves everything you have learned to a file. Keep it safe, or use it to move to another device or browser.">
+        <Button size="sm" icon={<Download size={15} />} onClick={download}>
+          Download backup
+        </Button>
+      </Row>
+      <Row label="Restore from a backup" help="Replaces the progress in this browser with the progress in a backup file.">
+        <Button size="sm" icon={<Upload size={15} />} onClick={() => file.current?.click()}>
+          Choose file
+        </Button>
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(e) => {
+            void choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </Row>
+      {error && <p className="py-3 text-sm text-bad">{error}</p>}
+      {pending && (
+        <div className="py-3 flex flex-col gap-2 text-sm">
+          <p>
+            Backup from <strong>{pending.savedAt ? new Date(pending.savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'an unknown date'}</strong>
+            {pending.version ? ` (version ${pending.version})` : ''}: {wordsIn(pending)} {wordsIn(pending) === 1 ? 'word' : 'words'} learned. Restoring replaces everything
+            saved in this browser, and cannot be undone unless you download a backup first.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => {
+                restoreBackup(pending);
+                window.location.reload();
+              }}
+            >
+              Replace and restore
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setPending(null)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -120,10 +195,13 @@ export function SettingsList({ settings, onSettings }: Props) {
           </Switch>
         </Row>
       </Group>
+      <Group title="Your progress">
+        <BackupRows />
+      </Group>
       <Group title="About">
         <p className="py-3 text-sm text-muted">
           LanguageChess version <span className="font-mono text-ink-2">{__APP_VERSION__}</span>. Your progress is saved in
-          this browser only.
+          this browser only; download a backup to keep a copy.
         </p>
       </Group>
     </div>

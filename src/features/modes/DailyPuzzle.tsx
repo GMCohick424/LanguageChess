@@ -5,15 +5,14 @@ import {
   dailyStreak,
   dateKey,
   loadDaily,
-  makePuzzle,
   newSeed,
   patternSquares,
   saveDaily,
   seededRng,
   type Challenge,
   type DailyResult,
-  type Puzzle,
 } from './daily';
+import { makePuzzle, type Puzzle } from './puzzle';
 import { useStory, type StoryFeedback } from './useStory';
 import { type Settings } from '../../storage/settings';
 import { PIECE_GLYPH, PIECE_NAME } from '../../chess/pieces';
@@ -251,6 +250,7 @@ function PuzzleRun(props: {
     <ModeLayout
       strip={
         <SentenceStrip
+          onSay={(text) => speak(text)}
           label={`${props.title} · build this sentence in Italian`}
           english={puzzle.en}
           words={puzzle.path.map((piece, i) => {

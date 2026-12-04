@@ -1,7 +1,8 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { storyTrees } from '../../content/italian/story';
-import { MATE_POSITIONS, QUICK_POSITIONS, dailyStreak, dateKey, makePuzzle, seededRng } from './daily';
+import { MATE_POSITIONS, QUICK_POSITIONS, dailyStreak, dateKey, seededRng } from './daily';
+import { makePuzzle } from './puzzle';
 
 describe('quick positions', () => {
   it('are legal, quiet, White to move, with room for eight options', () => {

@@ -8,6 +8,7 @@ import { type Settings } from '../../storage/settings';
 import { Button, Card, Eyebrow, ProgressBar, Segmented, Sheet, cn } from '../../ui';
 import { useNarrow } from '../../ui/useNarrow';
 import { SentenceStrip } from '../game/SentenceStrip';
+import { speak } from '../game/speech';
 import { BuiltList, ModeLayout, Panel, ShareButton, StoryBoard, linkTo, storyBanner } from './shared';
 
 const TRIAL_LENGTHS = [60, 120, 180] as const;
@@ -151,6 +152,7 @@ function TrialRun(props: {
     <ModeLayout
       strip={
         <SentenceStrip
+          onSay={(text) => speak(text)}
           label={`Time trial · ${g.theme.title}`}
           english={g.path.length > 0 ? joinPieces(g.path, 'en', false) : undefined}
           words={storyBanner(g.path, g.outcome === 'playing')}

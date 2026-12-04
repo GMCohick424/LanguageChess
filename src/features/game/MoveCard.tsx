@@ -334,7 +334,7 @@ export function MoveCard({ feedback: f, language }: { feedback: Feedback; langua
             <span className="font-semibold text-hint">Missed {f.stuck.misses} times in a row.</span>{' '}
             <W word={f.target} /> is the word to look for. Here it is in its sentence, every word with its meaning:
           </div>
-          <Tiles phrase={f.stuck.phrase} mark={f.target.it} />
+          <Tiles phrase={f.stuck.phrase} mark={f.target.it} speech={language.speech} />
           <div className="text-muted">“{f.stuck.phrase.en.replace('___', '…')}”</div>
         </div>
       )}

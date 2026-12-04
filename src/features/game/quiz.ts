@@ -6,11 +6,12 @@ import { shuffle, type Rng } from './lesson';
  * How a word is asked, easiest first. A word climbs the ladder as it is answered correctly:
  * - meaning: the word is shown, pick what it means (recognition)
  * - pick: the meaning is shown, pick the word from close alternatives
+ * - listen: the word is spoken, pick the written word heard (only where the browser can speak)
  * - type: the meaning is shown, type the word
  * - cloze: type the word into a blank in a different sentence
  */
-export type Rung = 'meaning' | 'pick' | 'type' | 'cloze';
-export const RUNGS: Rung[] = ['meaning', 'pick', 'type', 'cloze'];
+export type Rung = 'meaning' | 'pick' | 'listen' | 'type' | 'cloze';
+export const RUNGS: Rung[] = ['meaning', 'pick', 'listen', 'type', 'cloze'];
 
 export interface Question {
   rung: Rung;
@@ -30,8 +31,12 @@ export interface Question {
 }
 
 /** The rung for a word, from how many times it has been answered correctly before. */
-export function rungFor(correct: number): Rung {
-  return correct <= 0 ? 'meaning' : correct === 1 ? 'pick' : correct <= 3 ? 'type' : 'cloze';
+export function rungFor(correct: number, canListen = false): Rung {
+  if (correct <= 0) return 'meaning';
+  if (correct === 1) return 'pick';
+  // The second right answer is heard rather than read, where the browser has a voice for it.
+  if (correct === 2) return canListen ? 'listen' : 'type';
+  return correct <= 3 ? 'type' : 'cloze';
 }
 
 /** Lower-case, accents and punctuation removed: "È  così!" → "e cosi". */
@@ -76,7 +81,8 @@ export interface QuestionInput {
  */
 export function makeQuestion(input: QuestionInput, rng: Rng = Math.random): Question {
   const { expression } = input;
-  let q = build(input, rng);
+  // A word heard alone out of an expression (the "mi" of "mi piace") is no fair test: read it instead.
+  let q = build(input.rung === 'listen' && expression ? { ...input, rung: 'pick' } : input, rng);
   if (q.rung === 'type') {
     const sentence = input.phrases?.find((p) => p.id === input.fromPhraseId);
     q = { ...q, sentence, forms: [...(input.forms ?? [])] };
@@ -111,7 +117,7 @@ function build(input: QuestionInput, rng: Rng): Question {
   }
   if (input.rung === 'type') return { rung: 'type', word };
 
-  if (input.rung === 'pick') {
+  if (input.rung === 'pick' || input.rung === 'listen') {
     // Wrong answers must be different words with a different meaning, closest ones first.
     const wrong = [...new Map(
       [...shuffle([...(input.close ?? [])], rng), ...shuffle(others, rng)]
@@ -120,7 +126,7 @@ function build(input: QuestionInput, rng: Rng): Question {
     ).keys()].slice(0, 3);
     if (wrong.length > 0) {
       const options = shuffle([word.it, ...wrong], rng);
-      return { rung: 'pick', word, options, answer: options.indexOf(word.it) };
+      return { rung: input.rung, word, options, answer: options.indexOf(word.it) };
     }
     return { rung: 'type', word };
   }

@@ -9,7 +9,9 @@ const rng = (n: number) => seededRng(String(n));
 
 describe('rungFor', () => {
   it('climbs with correct answers', () => {
-    expect([0, 1, 2, 3, 4, 9].map(rungFor)).toEqual(['meaning', 'pick', 'type', 'type', 'cloze', 'cloze']);
+    expect([0, 1, 2, 3, 4, 9].map((n) => rungFor(n))).toEqual(['meaning', 'pick', 'type', 'type', 'cloze', 'cloze']);
+    // With a voice for the language, the second right answer is heard instead.
+    expect([0, 1, 2, 3, 4].map((n) => rungFor(n, true))).toEqual(['meaning', 'pick', 'listen', 'type', 'cloze']);
   });
 });
 
@@ -54,6 +56,11 @@ describe('makeQuestion', () => {
   it('steps down when there is not enough material', () => {
     expect(makeQuestion({ word: pool[2], rung: 'cloze', pool, phrases: [] }).rung).toBe('type');
     expect(makeQuestion({ word: pool[2], rung: 'pick', pool: [] }).rung).toBe('type');
+    // Listening picks from written words, like "pick", and steps down the same way.
+    const heard = makeQuestion({ word: pool[2], rung: 'listen', pool }, rng(3));
+    expect(heard.rung).toBe('listen');
+    expect(heard.options![heard.answer!]).toBe(pool[2].it);
+    expect(makeQuestion({ word: pool[2], rung: 'listen', pool: [] }).rung).toBe('type');
     expect(makeQuestion({ word: pool[2], rung: 'meaning', pool: [] }).rung).toBe('type');
   });
 });

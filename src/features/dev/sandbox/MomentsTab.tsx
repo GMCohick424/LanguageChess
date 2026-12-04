@@ -32,6 +32,20 @@ function sampleSummary(language: Language, result: string | null): GameSummaryDa
     completed,
     inProgress: slots(3).slice(0, 2),
     recall: [0, 1, 2].flatMap((i) => category.phrases[i].words.slice(0, 2).map((word) => ({ word, phraseId: category.phrases[i].id }))),
+    // A made-up game, for the chess part of the summary.
+    moves: (
+      [
+        ['book', 0, 1, 'e4', 'e4'],
+        ['book', 0, 2, 'Nf3', 'Nf3'],
+        ['best', 0, 3, 'Bc4', 'Bc4'],
+        ['good', 25, 4, 'd3', 'O-O'],
+        ['great', 0, 9, 'Nxe5', 'Nxe5'],
+        ['inaccuracy', 60, 12, 'h3', 'Re1'],
+        ['mistake', 150, 15, 'Qd2', 'Bg5'],
+        ['excellent', 8, 16, 'Rfe1', 'Rfe1'],
+        ['brilliant', 0, 20, 'Bxh7+', 'Bxh7+'],
+      ] as const
+    ).map(([level, loss, moveNo, san, bestSan]) => ({ bestScore: 30, playedScore: 30 - loss, level, moveNo, san, bestSan })),
   };
 }
 

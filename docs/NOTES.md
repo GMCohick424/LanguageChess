@@ -28,7 +28,7 @@ Where it goes: `src/content/<language>/`. How to add content: `docs/content-guid
 ## Left over from the revamp
 
 - The two game hooks (`features/game/useGame.ts`, `features/modes/useStory.ts`) still each run their own turn loop. The shared pieces are in `chess/session.ts`; merging the loops themselves into one hook is not done.
-- The built script is one 790 kB file. Splitting the dev tools and the tutorial into their own chunks would shrink the first load.
+- The main script is still 616 kB, most of it the Italian content. Loading each language's content on demand would cut it further.
 - An admin login to replace the `?dev=1` switch (from 0.25.1).
 
 ## Ideas

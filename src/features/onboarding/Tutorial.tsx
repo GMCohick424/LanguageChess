@@ -453,7 +453,18 @@ function Frame({ wide, children }: { wide?: boolean; children: ReactNode }) {
 }
 
 /** The first thing a new visitor sees. */
-export function Welcome({ language, onNew, onReturning }: { language: Language; onNew: () => void; onReturning: () => void }) {
+export function Welcome({
+  language,
+  onNew,
+  onReturning,
+  onPlacement,
+}: {
+  language: Language;
+  onNew: () => void;
+  onReturning: () => void;
+  /** Take the short level check first. Offered only for a language with subjects at several levels. */
+  onPlacement?: () => void;
+}) {
   const choice =
     'text-left rounded-card border p-5 cursor-pointer transition-[transform,background-color,border-color] duration-(--t-base) hover:-translate-y-0.5 active:scale-[0.99]';
   return (
@@ -484,6 +495,15 @@ export function Welcome({ language, onNew, onReturning }: { language: Language; 
             </button>
           </div>
         </div>
+        {onPlacement && language.categories.some((c) => c.level && c.level !== 'A1') && (
+          <p className="text-sm text-ink-2">
+            Already know some {language.name}?{' '}
+            <button type="button" className="font-semibold text-accent underline underline-offset-2 cursor-pointer" onClick={onPlacement}>
+              Find your level first
+            </button>{' '}
+            (about two minutes).
+          </p>
+        )}
         <p className="text-sm text-muted">You don't need to know chess or any {language.name} to start.</p>
       </motion.div>
     </Frame>

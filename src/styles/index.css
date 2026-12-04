@@ -217,3 +217,10 @@
     animation: none;
   }
 }
+
+/* Long pages: a section well off screen is laid out and painted only when it scrolls near.
+   The size is a guess for the scroll bar until the section has been drawn once. */
+.lc-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

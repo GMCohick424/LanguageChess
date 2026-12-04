@@ -1,12 +1,14 @@
 import { ArrowRight, BookOpenCheck, CalendarClock, Check, Flame, Minus, Play, Plus, Puzzle, Repeat, Shuffle, Swords, Type } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { warmUpGame } from '../../app/preload';
 import { BOT_LEVELS, ENGINE_MIN_ELO, FULL_STRENGTH_ELO, botLevel } from '../../chess/botLevels';
 import type { Language } from '../../content/languages';
 import { CEFR, LEVEL_INFO, type CurriculumItem } from '../../content/levels';
 import type { Category, Cefr } from '../../content/types';
 import { loadProgress, resetProgress } from '../../storage/progress';
 import { clearSavedGame, loadSavedGame, type SavedGame } from '../../storage/savedGame';
+import { loadPlacement } from '../../storage/placement';
 import { LANGUAGES, languageOf } from '../../content/languages';
 import type { Settings } from '../../storage/settings';
 import { Button, Card, Eyebrow, IconButton, ProgressBar, Slider, Stat, cn } from '../../ui';
@@ -22,6 +24,8 @@ interface Props {
   onReview: () => void;
   onDaily: () => void;
   onTutorial: () => void;
+  /** Open the short check of where to start. */
+  onPlacement: () => void;
   /** Start a game of Word hunt, the practice mode. */
   onHunt: (category: Category) => void;
   /** Carry on with the game saved part-way through. */
@@ -69,6 +73,9 @@ function ResumeCard({ game, onResume, onDiscard }: { game: SavedGame; onResume: 
 
 /** Cards rise into place one after another when the page opens. */
 function Rise({ order, className, children }: { order: number; className?: string; children: ReactNode }) {
+  // Only what shows on arrival rises in. Animating dozens of cards at once made the page stutter
+  // as it opened; cards further down simply appear.
+  if (order > 6) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
@@ -280,7 +287,8 @@ function GrammarTracker({
 }
 
 /** The Play screen: carry on where you left off, choose an opponent and a way to play, pick a subject. */
-export function HomePage({ settings, onSettings, language, onPlay, onReview, onDaily, onTutorial, onHunt, onResume }: Props) {
+export function HomePage({ settings, onSettings, language, onPlay, onReview, onDaily, onTutorial, onPlacement, onHunt, onResume }: Props) {
+  useEffect(warmUpGame, []);
   const [saved, setSaved] = useState(loadSavedGame);
   const italianSubjects = LANGUAGES[0].categories.length;
   const categories = language.categories;
@@ -299,10 +307,18 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
   const unfinished = (c: Category) => masteredIn(c) < c.phrases.length;
   const starters = categories.filter((c) => c.starter);
   const atLevel = (level: Cefr) => categories.filter((c) => !c.starter && (c.level ?? 'A1') === level);
-  // The level being worked on: the lowest one that still has something unfinished.
-  const working = CEFR.find((l) => categories.some((c) => (c.level ?? 'A1') === l && unfinished(c))) ?? 'A1';
-  // New players are led through the starters first. After that the suggestion is a random subject.
-  const starterLeft = starters.find(unfinished);
+  // The level being worked on: the lowest one that still has something unfinished, from the level
+  // the placement check suggested, if the player took it.
+  const placed = loadPlacement(language.id);
+  const from = placed ? CEFR.indexOf(placed) : 0;
+  const working =
+    CEFR.slice(from).find((l) => categories.some((c) => (c.level ?? 'A1') === l && unfinished(c))) ??
+    CEFR.find((l) => categories.some((c) => (c.level ?? 'A1') === l && unfinished(c))) ??
+    'A1';
+  // New players are led through the starters first, unless the check placed them higher. After
+  // that the suggestion is a random subject.
+  const starterLeft = placed && placed !== 'A1' ? undefined : starters.find(unfinished);
+  const severalLevels = categories.some((c) => c.level && c.level !== 'A1');
   const pool = (() => {
     const open = categories.filter((c) => (c.level ?? 'A1') === working && unfinished(c));
     return open.length > 0 ? open : categories;
@@ -353,7 +369,7 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
           <section className="relative overflow-hidden rounded-card border border-line bg-surface p-5 sm:p-7">
             <div
               aria-hidden
-              className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-accent-soft blur-3xl"
+              className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(closest-side,var(--c-accent-soft),transparent)]"
             />
             <div className="relative flex flex-col gap-4">
               <Eyebrow>
@@ -404,6 +420,11 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
                 <Button variant="ghost" size="lg" onClick={onTutorial}>
                   How it works
                 </Button>
+                {severalLevels && (
+                  <Button variant="ghost" size="lg" onClick={onPlacement}>
+                    {placed ? 'Check my level again' : 'Find my level'}
+                  </Button>
+                )}
               </div>
             </div>
           </section>
@@ -438,7 +459,7 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
           const all = categories.filter((c) => (c.level ?? 'A1') === level);
           const plan = language.curriculum?.[level];
           return (
-            <section key={level} className="flex flex-col gap-4" aria-label={`Level ${level}`}>
+            <section key={level} className="flex flex-col gap-4 lc-offscreen" aria-label={`Level ${level}`}>
               <LevelHeading level={level} subjects={all.length} finished={all.filter((c) => !unfinished(c)).length} />
               {list.length > 0 ? (
                 grid(list, 4)

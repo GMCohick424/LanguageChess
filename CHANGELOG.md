@@ -3,6 +3,15 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.21-alpha
+Four features from the earlier list (backup, hearing words, a placement check, the chess side of the summary) and work on the lag when loading and scrolling.
+- **Faster to load and to scroll.** Every screen other than Play now loads when it is first opened, so the main script fell from 977 kB to 616 kB (310 kB to 203 kB compressed). The game screen and the chess engine are fetched quietly while Play is open, so starting a game does not wait (skipped when the device asks to save data). The puzzle sentences load only with the puzzles. On Play, the level sections below the screen are not drawn until scrolled near, the large blurred glow behind the top card is a plain gradient, the phone header and tab bar are solid instead of blurring what is behind them, and only the first cards fade in.
+- **Back up your progress.** Settings has a "Your progress" group: Download backup saves everything learned (words, sentences, review schedule, mistakes, streaks, settings, a game in progress) to a file, and Restore from a file shows what the file holds and asks before replacing what is on this device. Useful for moving to another device or browser.
+- **Hear single words.** Tap a found word in the sentence strip (games, daily puzzle, time trial) or a tile in a lesson to hear it.
+- **A listening question.** After the second right answer, a word may be asked by sound: it is spoken, and you pick the written word you heard. It replaces the second rung only where the browser has a voice for the language, and words that belong to an expression are asked in writing as before.
+- **Find your level.** A short check, offered on the welcome screen and from Play ("Find my level"), asks what two sentences from each level mean, starting at A1, and stops at the first level with a miss. Play then starts at that level; "Start from the beginning" clears it. It can be taken again at any time.
+- **The chess side of the summary.** The end-of-game summary has a "Your chess" card: moves played, accuracy, how many moves of each rank, the Brilliant and Great moves, and the turning point (the move that gave away the most winning chances, and what the engine preferred).
+
 ## 1.0.20-alpha
 Fixes from a look at what fits the app's aims less well than it did, the owner's answers on audience and Word hunt, and help for words and sentences a player keeps missing.
 - **Notes are met, not listed.** The "Show all" button on the Progress page's "How Italian differs from English" section is now dev mode only. Players see the notes they have met in play; listing the rest would spoil that.

@@ -1,21 +1,13 @@
 import { MotionConfig } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Shell } from './Shell';
 import { formatRoute, parseRoute, type Route, type RouteName } from './routes';
-import { DevNotes } from '../features/dev/DevNotes';
-import { Feedback } from '../features/dev/Feedback';
-import { GameScreen, type GameSummaryData } from '../features/game/GameScreen';
+import type { GameSummaryData } from '../features/game/GameScreen';
 import { HomePage } from '../features/home/HomePage';
-import { DailyPuzzle } from '../features/modes/DailyPuzzle';
-import { TimeTrial } from '../features/modes/TimeTrial';
-import { Sandbox } from '../features/dev/Sandbox';
 import { SettingsList } from '../features/settings/SettingsList';
-import { Summary } from '../features/summary/Summary';
-import { Tutorial, Welcome } from '../features/onboarding/Tutorial';
+
 import { getLanguage, languageOf } from '../content/languages';
 import type { Category } from '../content/types';
-import { ProgressPage } from '../features/progress/ProgressPage';
-import { ReviewPage } from '../features/review/ReviewPage';
 import { parseChallenge, type Challenge } from '../features/modes/daily';
 import { dueCount, reviewCategory } from '../features/review/review';
 import type { StartFrom } from '../features/game/useGame';
@@ -25,6 +17,42 @@ import { loadProgress } from '../storage/progress';
 import { loadSavedGame, type SavedGame } from '../storage/savedGame';
 import { loadSettings, saveSettings, type Settings } from '../storage/settings';
 import { Dialog, ToastProvider } from '../ui';
+import { loadGameScreen } from './preload';
+
+// Every screen but Play loads its own code the first time it is opened, so the first visit
+// downloads and starts less. The game (the biggest) is fetched quietly once Play is showing.
+const DevNotes = lazy(() => import('../features/dev/DevNotes').then((m) => ({ default: m.DevNotes })));
+const Feedback = lazy(() => import('../features/dev/Feedback').then((m) => ({ default: m.Feedback })));
+const DailyPuzzle = lazy(() =>
+  import('../features/modes/DailyPuzzle').then((m) => ({
+    default: m.DailyPuzzle,
+  })),
+);
+const TimeTrial = lazy(() => import('../features/modes/TimeTrial').then((m) => ({ default: m.TimeTrial })));
+const Sandbox = lazy(() => import('../features/dev/Sandbox').then((m) => ({ default: m.Sandbox })));
+const Summary = lazy(() => import('../features/summary/Summary').then((m) => ({ default: m.Summary })));
+const ProgressPage = lazy(() =>
+  import('../features/progress/ProgressPage').then((m) => ({
+    default: m.ProgressPage,
+  })),
+);
+const ReviewPage = lazy(() =>
+  import('../features/review/ReviewPage').then((m) => ({
+    default: m.ReviewPage,
+  })),
+);
+const GameScreen = lazy(loadGameScreen);
+const Placement = lazy(() => import('../features/placement/Placement').then((m) => ({ default: m.Placement })));
+const Tutorial = lazy(() =>
+  import('../features/onboarding/Tutorial').then((m) => ({
+    default: m.Tutorial,
+  })),
+);
+const Welcome = lazy(() =>
+  import('../features/onboarding/Tutorial').then((m) => ({
+    default: m.Welcome,
+  })),
+);
 
 /** What a screen needs that is not in its address. Lost on refresh, by design. */
 interface Carried {
@@ -42,7 +70,9 @@ function firstRoute(carried: Carried, dev: boolean): Route {
   const challenge = parseChallenge(window.location.hash);
   if (challenge) {
     carried.challenge = challenge;
-    const route: Route = { name: challenge.kind === 'trial' ? 'trial' : 'daily' };
+    const route: Route = {
+      name: challenge.kind === 'trial' ? 'trial' : 'daily',
+    };
     // Swap the shared link for the plain address, so a refresh starts that mode afresh.
     window.history.replaceState(null, '', formatRoute(route));
     return route;
@@ -57,6 +87,15 @@ function firstRoute(carried: Carried, dev: boolean): Route {
   // An address that names nothing (an old link, a screen that has been removed) is cleared.
   if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search);
   return { name: isNew ? 'welcome' : 'play' };
+}
+
+/** Shown for the moment a screen's code is loading. */
+function ScreenLoading() {
+  return (
+    <div role="status" className="grid place-items-center py-24 text-sm text-muted">
+      Loading…
+    </div>
+  );
 }
 
 const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -133,7 +172,8 @@ export function App() {
       return next;
     });
   };
-  const play = (category: Category, asHunt = false) => go({ name: 'game', categoryId: category.id }, asHunt ? { hunt: true } : {});
+  const play = (category: Category, asHunt = false) =>
+    go({ name: 'game', categoryId: category.id }, asHunt ? { hunt: true } : {});
   const home = () => navigate('play');
   const replay = (m: Mistake) => {
     // Find the phrase's real subject, in whichever language it belongs to.
@@ -141,7 +181,15 @@ export function App() {
     const category = lang.categories.find((c) => c.phrases.some((p) => p.id === m.phraseId));
     if (!category) return;
     if (lang.id !== settings.language) updateSettings({ language: lang.id });
-    go({ name: 'replay' }, { replay: { category, start: { fen: m.fen, phraseId: m.phraseId, slot: m.slot } } });
+    go(
+      { name: 'replay' },
+      {
+        replay: {
+          category,
+          start: { fen: m.fen, phraseId: m.phraseId, slot: m.slot },
+        },
+      },
+    );
   };
 
   // The subject a game address names: a real subject, or today's review set.
@@ -204,97 +252,121 @@ export function App() {
           onNotes={() => setNotesOpen(true)}
           onFeedback={() => setFeedbackOpen(true)}
         >
-          {route.name === 'progress' && <ProgressPage language={language} devMode={devOn} onPlay={(id) => go({ name: 'game', categoryId: id })} />}
-          {route.name === 'review' && (
-            <ReviewPage
-              language={language}
-              onStart={() => go({ name: 'game', categoryId: `${language.id}-review` })}
-              onReplay={replay}
-              onHome={home}
-            />
-          )}
-          {route.name === 'play' && (
-            <HomePage
-              settings={settings}
-              onSettings={updateSettings}
-              language={language}
-              onPlay={(c) => play(c)}
-              onHunt={(c) => play(c, true)}
-              onReview={() => go({ name: 'game', categoryId: `${language.id}-review` })}
-              onDaily={() => navigate('daily')}
-              onTutorial={() => navigate('tutorial')}
-              onResume={(saved) => {
-                const owner = languageOf(saved.categoryId);
-                if (owner.id !== settings.language) updateSettings({ language: owner.id });
-                go({ name: 'game', categoryId: saved.categoryId }, { resume: saved });
-              }}
-            />
-          )}
-          {route.name === 'game' && gameCategory && game(gameCategory)}
-          {route.name === 'replay' && replaying && game(replaying.category, replaying.start)}
-          {route.name === 'trial' && (
-            <TimeTrial
-              key={visit}
-              settings={settings}
-              onHome={home}
-              challenge={challenge?.kind === 'trial' ? challenge : undefined}
-            />
-          )}
-          {route.name === 'daily' && (
-            <DailyPuzzle
-              key={visit}
-              settings={settings}
-              onHome={home}
-              challenge={challenge?.kind === 'puzzle' ? challenge : undefined}
-            />
-          )}
-          {route.name === 'welcome' && (
-            <Welcome
-              language={language}
-              onNew={() => {
-                updateSettings({ welcomed: true });
-                navigate('tutorial');
-              }}
-              onReturning={() => {
-                updateSettings({ welcomed: true });
-                home();
-              }}
-            />
-          )}
+          <Suspense fallback={<ScreenLoading />}>
+            {route.name === 'progress' && (
+              <ProgressPage language={language} devMode={devOn} onPlay={(id) => go({ name: 'game', categoryId: id })} />
+            )}
+            {route.name === 'review' && (
+              <ReviewPage
+                language={language}
+                onStart={() => go({ name: 'game', categoryId: `${language.id}-review` })}
+                onReplay={replay}
+                onHome={home}
+              />
+            )}
+            {route.name === 'play' && (
+              <HomePage
+                settings={settings}
+                onSettings={updateSettings}
+                language={language}
+                onPlay={(c) => play(c)}
+                onHunt={(c) => play(c, true)}
+                onReview={() => go({ name: 'game', categoryId: `${language.id}-review` })}
+                onDaily={() => navigate('daily')}
+                onTutorial={() => navigate('tutorial')}
+                onPlacement={() => navigate('placement')}
+                onResume={(saved) => {
+                  const owner = languageOf(saved.categoryId);
+                  if (owner.id !== settings.language) updateSettings({ language: owner.id });
+                  go({ name: 'game', categoryId: saved.categoryId }, { resume: saved });
+                }}
+              />
+            )}
+            {route.name === 'game' && gameCategory && game(gameCategory)}
+            {route.name === 'replay' && replaying && game(replaying.category, replaying.start)}
+            {route.name === 'trial' && (
+              <TimeTrial
+                key={visit}
+                settings={settings}
+                onHome={home}
+                challenge={challenge?.kind === 'trial' ? challenge : undefined}
+              />
+            )}
+            {route.name === 'daily' && (
+              <DailyPuzzle
+                key={visit}
+                settings={settings}
+                onHome={home}
+                challenge={challenge?.kind === 'puzzle' ? challenge : undefined}
+              />
+            )}
+            {route.name === 'welcome' && (
+              <Welcome
+                language={language}
+                onNew={() => {
+                  updateSettings({ welcomed: true });
+                  navigate('tutorial');
+                }}
+                onReturning={() => {
+                  updateSettings({ welcomed: true });
+                  home();
+                }}
+                onPlacement={() => {
+                  updateSettings({ welcomed: true });
+                  navigate('placement');
+                }}
+              />
+            )}
+          {route.name === 'placement' && <Placement key={language.id} language={language} onDone={home} />}
           {route.name === 'tutorial' && <Tutorial language={language} onDone={home} />}
-          {route.name === 'sandbox' && devOn && (
-            <Sandbox
-              language={language}
-              onHome={home}
-              onPlay={() => play(language.categories[0])}
-              onSummary={(data) => go({ name: 'summary' }, { summary: data })}
-              onPlayPosition={(fen) => {
-                const category = language.categories[0];
-                go({ name: 'replay' }, { replay: { category, start: { fen, phraseId: category.phrases[0].id, slot: 0 } } });
-              }}
-            />
-          )}
-          {route.name === 'summary' && summary && (
-            <Summary data={summary} language={language} onAgain={() => play(summary.category)} onHome={home} />
-          )}
+            {route.name === 'sandbox' && devOn && (
+              <Sandbox
+                language={language}
+                onHome={home}
+                onPlay={() => play(language.categories[0])}
+                onSummary={(data) => go({ name: 'summary' }, { summary: data })}
+                onPlayPosition={(fen) => {
+                  const category = language.categories[0];
+                  go(
+                    { name: 'replay' },
+                    {
+                      replay: {
+                        category,
+                        start: {
+                          fen,
+                          phraseId: category.phrases[0].id,
+                          slot: 0,
+                        },
+                      },
+                    },
+                  );
+                }}
+              />
+            )}
+            {route.name === 'summary' && summary && (
+              <Summary data={summary} language={language} onAgain={() => play(summary.category)} onHome={home} />
+            )}
+          </Suspense>
         </Shell>
         <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Settings" width="lg">
           <SettingsList settings={settings} onSettings={updateSettings} />
         </Dialog>
-        {notesOpen && (
+        <Suspense fallback={null}>
+          {notesOpen && (
             <DevNotes
               screen={route.name === 'game' ? `game: ${gameCategory?.name ?? route.categoryId}` : route.name}
               context={`${language.name} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
               onClose={() => setNotesOpen(false)}
             />
-        )}
-        {feedbackOpen && (
+          )}
+          {feedbackOpen && (
             <Feedback
               screen={route.name === 'game' ? `game: ${gameCategory?.name ?? route.categoryId}` : route.name}
               context={`${language.name} · bot ${settings.botElo} · ${window.innerWidth}px wide`}
               onClose={() => setFeedbackOpen(false)}
             />
-        )}
+          )}
+        </Suspense>
       </ToastProvider>
     </MotionConfig>
   );

@@ -44,7 +44,10 @@ Italian has 45 subjects arranged by level from A1 to C2 (C1 and C2 marked as str
 - **Pick up where you left off** — a game in progress is saved each turn and comes back after a refresh, or from Play.
 - **Made for phones too** — on a small screen the game's details sit in a panel you pull up from the bottom.
 - **Dark and light**, following your device if you like, and an animation setting (Off / Subtle / Full).
-- **Spoken sentences**, using the browser's voice.
+- **Spoken sentences and words**, using the browser's voice: tap a found word to hear it, and some questions ask you to pick the word you hear.
+- **Find your level** — a short check that starts you at the right level.
+- **Your chess, after the game** — accuracy, move ranks, best moments and the turning point.
+- **Back up your progress** — download it to a file and restore it on another device.
 - **Dev mode** (`?dev=1`) — a dev panel with sliders for how moves are chosen, a sandbox, and notes that file as GitHub issues.
 
 ## Run it locally
@@ -75,7 +78,7 @@ src/
   styles/     Tailwind entry and the colour and timing tokens
   chess/      Stockfish wrapper, bot levels, opening book, move explanations
   content/    languages, phrases, close words, grammar facts, sentence trees
-  features/   one folder per screen: home, game, summary, review, progress, modes, onboarding, settings, dev
+  features/   one folder per screen: home, game, summary, review, progress, modes, onboarding, placement, settings, dev
   storage/    settings, progress and mistakes in localStorage
 public/stockfish/   the chess engine (WASM)
 docs/           handoff, notes for later, architecture, where-to-change guide, content guide

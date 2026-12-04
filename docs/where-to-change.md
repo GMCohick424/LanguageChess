@@ -153,6 +153,16 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Add a dev-panel control | `features/dev/DevPanel.tsx`, shared pieces in `features/dev/bits.tsx`, and `DevConfig` in `storage/devConfig.ts` | |
 | Change spoken audio | `features/game/speech.ts` | `speak` |
 
+## Backup, placement, listening and the chess recap
+
+| I want to… | File | Look for |
+|---|---|---|
+| Change what a backup holds or how it is checked | `storage/backup.ts` | `makeBackup`, `readBackup`, `restoreBackup`, the skipped keys; the buttons are `BackupRows` in `features/settings/SettingsList.tsx` |
+| Change the placement check | `features/placement/levelCheck.ts` (`PER_LEVEL`, `placementQuestions`, `placedAt`), `features/placement/Placement.tsx` (the screen) | Saved by `storage/placement.ts`; Play reads it in `features/home/HomePage.tsx` (`placed`) |
+| Change when the listening question is asked | `features/game/quiz.ts` | `rungFor`, `RUNGS`; the screen part is in `features/game/QuizSheet.tsx`; `canSpeak` in `features/game/speech.ts` |
+| Change the chess card on the summary | `chess/recap.ts` (`chessRecap`), `features/summary/Summary.tsx` (`ChessPart`) | Moves are recorded with SAN and the engine's move in `features/game/useGame.ts` |
+| Change which screens load on demand, or what is fetched early | `app/App.tsx` (`lazy(...)`), `app/preload.ts` (`warmUpGame`) | |
+
 ## Project plumbing
 
 | I want to… | File |

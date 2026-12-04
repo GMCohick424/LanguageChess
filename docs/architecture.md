@@ -31,12 +31,15 @@ features/
   progress/   ProgressPage.tsx
   modes/      DailyPuzzle.tsx, TimeTrial.tsx, shared.tsx (board and panels they share), useStory.ts, daily.ts
   onboarding/ Tutorial.tsx — welcome question and tutorial
+  placement/  Placement.tsx, levelCheck.ts — the "find your level" check
   settings/   SettingsList.tsx — the Settings dialog's contents
   dev/        DevPanel.tsx, Sandbox.tsx (six tabs, one file each in sandbox/), DevNotes.tsx, notes.ts, bits.tsx (dev mode only)
 storage/    store.ts (read / write), settings.ts, progress.ts, mistakes.ts, devConfig.ts
 ```
 
 Tests sit beside the code they test (`*.test.ts`).
+
+Only Play is in the main script. Every other screen is loaded with `React.lazy` in `App.tsx` when first opened; `app/preload.ts` fetches the game screen and the engine while Play is idle.
 
 ## System diagram
 
@@ -187,6 +190,9 @@ All in the visitor's own browser, under these `localStorage` keys:
 | `languagechess.mistakes.v1` | The last 100 missed words, each with its position |
 | `languagechess.stuck.v1` | Misses in a row per word and per sentence, for the lessons on stuck words (`storage/stuck.ts`) |
 | `languagechess.game.v1` | The game in progress, saved each turn so it can be resumed (`storage/savedGame.ts`) |
+| `languagechess.placement.v1` | The level found by the placement check, per language (`storage/placement.ts`) |
+
+Settings → Your progress downloads every `languagechess.` key except the dev ones as one JSON file, and restores it (`storage/backup.ts`).
 
 Per-word progress also holds the spaced-repetition schedule (`interval`, `due`). Words from Spanish, French and German are stored with a language prefix (`es:`, `fr:`).
 

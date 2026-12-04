@@ -8,7 +8,7 @@ import { TeachPanel } from '../../game/Teach';
 import { makeQuestion, RUNGS, type Rung } from '../../game/quiz';
 import { devInput } from '../bits';
 
-const RUNG_NAME: Record<Rung, string> = { meaning: 'Pick the meaning', pick: 'Pick the word', type: 'Type the word', cloze: 'Fill the gap' };
+const RUNG_NAME: Record<Rung, string> = { meaning: 'Pick the meaning', pick: 'Pick the word', listen: 'Listen and pick', type: 'Type the word', cloze: 'Fill the gap' };
 type Kind = Rung | 'tiles' | 'typed' | 'teach-word' | 'teach-sentence';
 
 /** Any question the game can ask, for any word of any sentence. */

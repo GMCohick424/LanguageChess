@@ -1,5 +1,4 @@
 import { now } from '../../storage/clock';
-import { storyTrees, joinPieces, type Branch } from '../../content/italian/story';
 
 /**
  * Simplified starting positions, White to move: few pieces, level material, nothing hanging.
@@ -73,43 +72,6 @@ export function seededRng(seed: string): () => number {
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export interface Puzzle {
-  seed: string;
-  /** Index into storyTrees. */
-  tree: number;
-  /** The pieces to place, in order. */
-  path: Branch[];
-  fen: string;
-  /** Moves to checkmate when every move is the best one: one move per piece of the sentence. */
-  mateIn: number;
-  it: string;
-  en: string;
-}
-
-/** One sentence to build from one position, fixed by the seed. */
-export function makePuzzle(seed: string): Puzzle {
-  const rng = seededRng(seed);
-  const pick = <T>(items: readonly T[]) => items[Math.floor(rng() * items.length)];
-  const tree = Math.floor(rng() * storyTrees.length);
-  const path: Branch[] = [];
-  let branches: Branch[] | undefined = storyTrees[tree].start;
-  while (branches) {
-    const next: Branch = pick(branches);
-    path.push(next);
-    branches = next.next;
-  }
-  return {
-    seed,
-    tree,
-    path,
-    // A sentence of three pieces gets a mate in three, and so on: the last piece delivers mate.
-    fen: pick(MATE_POSITIONS[path.length] ?? QUICK_POSITIONS),
-    mateIn: path.length,
-    it: joinPieces(path, 'it', true),
-    en: joinPieces(path, 'en', true),
   };
 }
 

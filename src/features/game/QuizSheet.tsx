@@ -1,4 +1,5 @@
-import { Check, Coins, ThumbsUp, TriangleAlert, X } from 'lucide-react';
+import { Check, Coins, ThumbsUp, TriangleAlert, Volume2, X } from 'lucide-react';
+import { speak } from './speech';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { familyOf, type Language } from '../../content/languages';
@@ -191,6 +192,12 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
   const [judged, setJudged] = useState<Judged | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const typing = q.rung === 'type' || q.rung === 'cloze';
+  // A listening question says its word as it opens.
+  useEffect(() => {
+    if (q.rung !== 'listen') return;
+    const t = setTimeout(() => speak(q.word.it, language.speech), 250);
+    return () => clearTimeout(t);
+  }, [q, language.speech]);
   const x = q.expression;
   const setResult = (right: boolean) => {
     setResultState(right);
@@ -238,6 +245,7 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
             </>
           )}
           {q.rung === 'pick' && !x && <>Which word means “{q.word.en}” in {language.name}?</>}
+          {q.rung === 'listen' && <>Listen, then choose the word you hear.</>}
           {q.rung === 'type' && !x && <>Type “{q.word.en}” in {language.name}.</>}
           {(q.rung === 'pick' || q.rung === 'type') && x && (
             <>
@@ -266,6 +274,19 @@ export function QuizBody({ q, language, eyebrow, verdict, reward, after, onResul
           </div>
         )}
       </div>
+
+      {q.rung === 'listen' && (
+        <div className="flex flex-col items-start gap-1.5">
+          <Button icon={<Volume2 size={16} />} onClick={() => speak(q.word.it, language.speech)}>
+            Play it again
+          </Button>
+          {result !== null && (
+            <p className="text-sm text-ink-2">
+              You heard <Foreign>{q.word.it}</Foreign>, “{q.word.en}”.
+            </p>
+          )}
+        </div>
+      )}
 
       {q.options && (
         <div className="grid sm:grid-cols-2 gap-2">

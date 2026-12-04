@@ -28,20 +28,23 @@ function Header({ misses, what }: { misses: number; what: string }) {
 }
 
 /** The sentence as tiles: each word with its meaning underneath, one word picked out if asked. */
-export function Tiles({ phrase, mark }: { phrase: Phrase; mark?: string }) {
+export function Tiles({ phrase, mark, speech }: { phrase: Phrase; mark?: string; speech?: string }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {phrase.words.map((w, i) => (
-        <span
+        <button
           key={i}
+          type="button"
+          title={`Hear “${w.it}”`}
+          onClick={() => speak(w.it, speech)}
           className={cn(
-            'rounded-control border px-2.5 py-1.5 text-center',
+            'rounded-control border px-2.5 py-1.5 text-center cursor-pointer hover:brightness-110 active:scale-95',
             w.it === mark ? 'border-accent bg-accent-soft' : 'border-line bg-raised',
           )}
         >
           <span className="block font-semibold leading-tight">{w.it}</span>
           <span className="block text-xs text-muted">{w.en}</span>
-        </span>
+        </button>
       ))}
     </div>
   );
@@ -79,7 +82,7 @@ export function TeachPanel({ teach, language, onReady }: { teach: Teach; languag
         {phrase && phrase.words.length > 1 && (
           <div className="flex flex-col gap-2">
             <Eyebrow>Where it sits</Eyebrow>
-            <Tiles phrase={phrase} mark={word.it} />
+            <Tiles phrase={phrase} mark={word.it} speech={language.speech} />
             <p className="text-sm text-muted">“{phrase.en.replace('___', '…')}”</p>
           </div>
         )}
@@ -102,7 +105,7 @@ export function TeachPanel({ teach, language, onReady }: { teach: Teach; languag
           </Button>
         </div>
         <p className="text-sm text-muted">“{phrase.en.replace('___', '…')}”</p>
-        <Tiles phrase={phrase} />
+        <Tiles phrase={phrase} speech={language.speech} />
       </div>
       <GrammarNotes phrase={phrase} language={language} wrongOrder literal={false} />
       <p className="text-sm text-muted">Read it through, then put it back together from the tiles.</p>

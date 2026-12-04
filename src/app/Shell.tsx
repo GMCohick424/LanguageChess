@@ -159,7 +159,7 @@ export function Shell({ route, onNavigate, language, onLanguage, mode, onMode, o
       </aside>
 
       {/* Header: phones */}
-      <header className="lg:hidden sticky top-0 z-40 h-14 px-3 flex items-center justify-between gap-2 border-b border-line bg-surface/90 backdrop-blur pt-[env(safe-area-inset-top)]">
+      <header className="lg:hidden sticky top-0 z-40 h-14 px-3 flex items-center justify-between gap-2 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
         {immersive ? (
           <button type="button" onClick={() => onNavigate('play')} className="flex items-center gap-1.5 h-10 pr-3 text-sm font-semibold text-ink-2 cursor-pointer">
             <ArrowLeft size={18} /> Back
@@ -189,7 +189,7 @@ export function Shell({ route, onNavigate, language, onLanguage, mode, onMode, o
 
       {/* Tab bar: phones */}
       {!immersive && (
-        <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 flex border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+        <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
           {NAV.map((n) => item(n, 'nav-tab', false))}
         </nav>
       )}

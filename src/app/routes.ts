@@ -14,11 +14,12 @@ export type Route =
   | { name: 'progress' }
   | { name: 'sandbox' }
   | { name: 'welcome' }
-  | { name: 'tutorial' };
+  | { name: 'tutorial' }
+  | { name: 'placement' };
 
 export type RouteName = Route['name'];
 
-const SIMPLE: RouteName[] = ['play', 'review', 'daily', 'trial', 'progress', 'sandbox', 'welcome', 'tutorial'];
+const SIMPLE: RouteName[] = ['play', 'review', 'daily', 'trial', 'progress', 'sandbox', 'welcome', 'tutorial', 'placement'];
 /** Need data that only exists while the app is open. */
 const TRANSIENT: RouteName[] = ['replay', 'summary'];
 

@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import type { MoveRecord } from '../../chess/elo';
 import { clearSavedGame, packLesson, saveGame, unpackLesson, type SavedGame } from '../../storage/savedGame';
 import { ChevronUp, Lightbulb, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -26,7 +27,7 @@ import { QuizSheet, type QuizModal } from './QuizSheet';
 import { GameOver, isDraw } from './GameOver';
 import { makeQuestion, practiceWord, rungFor } from './quiz';
 import { SentenceStrip, lessonBanner } from './SentenceStrip';
-import { speak } from './speech';
+import { canSpeak, speak } from './speech';
 import { TokenBar } from './TokenBar';
 import { useGame, type StartFrom } from './useGame';
 import { WordChips } from './WordChips';
@@ -39,6 +40,8 @@ export interface GameSummaryData {
   inProgress: Slot[];
   /** Classic play: the words claimed this game, for the recall check on the summary. */
   recall?: { word: Word; phraseId: string }[];
+  /** The player's moves as the engine rated them, for the chess part of the summary. */
+  moves?: MoveRecord[];
 }
 
 /** Classic play: tokens you start with, and what each kind of help costs. */
@@ -241,7 +244,7 @@ export function GameScreen({
         : undefined,
       q: makeQuestion({
         word,
-        rung: stuck ? 'pick' : rungFor(stat?.correct ?? 0),
+        rung: stuck ? 'pick' : rungFor(stat?.correct ?? 0, canSpeak(language.speech)),
         pool: category.phrases.flatMap((p) => p.words),
         close: [...(entry.forms ?? []), ...(entry.ant ?? [])],
         phrases: language.categories.flatMap((c) => c.phrases),
@@ -495,6 +498,7 @@ export function GameScreen({
       completed: g.lesson.completed,
       inProgress: g.lesson.slots,
       recall: classic ? claimed.current : undefined,
+      moves: g.moves,
     });
   };
 
@@ -568,6 +572,7 @@ export function GameScreen({
           }
           reason={classic ? null : g.lesson.reason}
           highlight={classic && g.keyMoment}
+          onSay={(text) => speak(text, language.speech)}
           {...lessonBanner(g.lesson)}
         />
 

@@ -7,6 +7,10 @@ export interface MoveRecord {
   /** The engine's score for the move actually played. */
   playedScore: number;
   level: Level;
+  /** For the game summary: the move as played, its number, and the engine's choice. */
+  san?: string;
+  moveNo?: number;
+  bestSan?: string;
 }
 
 export interface EloEstimate {

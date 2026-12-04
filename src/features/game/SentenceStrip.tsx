@@ -23,6 +23,8 @@ interface Props {
   side?: ReactNode;
   /** A key moment: the strip is marked so it is not missed. */
   highlight?: boolean;
+  /** Tap a found word to hear it said. */
+  onSay?: (text: string) => void;
 }
 
 const slotLook: Record<BannerWord['state'], string> = {
@@ -36,7 +38,7 @@ const slotLook: Record<BannerWord['state'], string> = {
 };
 
 /** The sentence being built: its meaning, and one slot per word that fills as words are found. */
-export function SentenceStrip({ label, reason, english, words, highlight, emptyText, side }: Props) {
+export function SentenceStrip({ label, reason, english, words, highlight, emptyText, side, onSay }: Props) {
   return (
     <section
       aria-label="The sentence you are building"
@@ -56,11 +58,15 @@ export function SentenceStrip({ label, reason, english, words, highlight, emptyT
       <div className="flex flex-wrap gap-1.5 mt-2.5" aria-live="polite">
         {words.map((w, i) => {
           const filled = w.state === 'correct' || w.state === 'close' || w.state === 'missed';
+          const sayable = filled && onSay !== undefined;
+          const Slot = sayable ? 'button' : 'span';
           return (
-            <span
+            <Slot
               key={i}
+              {...(sayable ? { type: 'button' as const, title: `Hear “${w.text}”`, onClick: () => onSay(w.text) } : {})}
               className={cn(
                 'relative min-w-12 rounded-control border px-2.5 py-1 text-center transition-colors duration-(--t-base)',
+                sayable && 'cursor-pointer hover:brightness-110 active:scale-95',
                 slotLook[w.state],
               )}
             >
@@ -86,7 +92,7 @@ export function SentenceStrip({ label, reason, english, words, highlight, emptyT
                 </motion.span>
               </AnimatePresence>
               {w.gloss && <span className="block text-[0.68rem] leading-tight text-muted mt-0.5">{w.gloss}</span>}
-            </span>
+            </Slot>
           );
         })}
       </div>

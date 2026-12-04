@@ -6,7 +6,10 @@ import type { Word } from '../../content/types';
 import { loadProgress, recordWord } from '../../storage/progress';
 import { Button, Card, Eyebrow, ProgressBar } from '../../ui';
 import type { GameSummaryData } from '../game/GameScreen';
-import { lookup } from '../game/lesson';
+import { LEVELS, lookup, type Level } from '../game/lesson';
+import { LevelChip } from '../game/MoveCard';
+import { chessRecap, type Moment } from '../../chess/recap';
+import type { MoveRecord } from '../../chess/elo';
 import { PhraseItem } from '../game/PhraseList';
 import { makeQuestion, rungFor } from '../game/quiz';
 import { QuizBody } from '../game/QuizSheet';
@@ -128,6 +131,64 @@ function Recall({ data, language }: { data: GameSummaryData; language: Language 
 }
 
 /** What a game came to: the result, the numbers, a recall check, and the phrases built. */
+/** Ranks in the order a player wants to read them: the best first, the costly last. */
+const RANK_ORDER: Level[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'blunder'];
+
+const at = (m: Moment) => (m.moveNo ? `move ${m.moveNo}, ` : '');
+
+/** The chess side of the game, kept short: the words are the point, the chess is the reason to play. */
+function ChessPart({ moves }: { moves: MoveRecord[] }) {
+  const recap = chessRecap(moves);
+  if (!recap) return null;
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <Eyebrow>Your chess</Eyebrow>
+        <span className="text-sm text-muted">
+          {recap.moves} {recap.moves === 1 ? 'move' : 'moves'} · accuracy <span className="font-mono text-ink-2">{recap.accuracy}%</span>
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {RANK_ORDER.filter((l) => recap.levels[l]).map((l) => (
+          <span key={l} className="inline-flex items-center gap-1">
+            <LevelChip level={l} />
+            <span className="font-mono text-sm text-ink-2">×{recap.levels[l]}</span>
+          </span>
+        ))}
+      </div>
+      {recap.highlights.length > 0 && (
+        <p className="text-sm text-ink-2">
+          <span className="font-semibold text-ink">Best moments: </span>
+          {recap.highlights.map((m, i) => (
+            <span key={i}>
+              {i > 0 && '; '}
+              {at(m)}
+              <span className="font-mono">{m.san}</span> ({LEVELS[m.level].name.toLowerCase()})
+            </span>
+          ))}
+          .
+        </p>
+      )}
+      {recap.turningPoint ? (
+        <p className="text-sm text-ink-2">
+          <span className="font-semibold text-ink">Where it turned: </span>
+          {at(recap.turningPoint)}
+          <span className="font-mono">{recap.turningPoint.san}</span> gave away about {recap.turningPoint.given}% of your
+          winning chances
+          {recap.turningPoint.bestSan && recap.turningPoint.bestSan !== recap.turningPoint.san ? (
+            <>
+              ; <span className="font-mono">{recap.turningPoint.bestSan}</span> was the engine’s choice
+            </>
+          ) : null}
+          .
+        </p>
+      ) : (
+        <p className="text-sm text-ink-2">No mistakes or blunders this game.</p>
+      )}
+    </Card>
+  );
+}
+
 export function Summary({ data, onAgain, onHome, language = LANGUAGES[0] }: Props) {
   const slots = [...data.completed.flatMap((c) => c.slots), ...data.inProgress];
   const correct = slots.filter((s) => s.status === 'correct').length;
@@ -158,6 +219,8 @@ export function Summary({ data, onAgain, onHome, language = LANGUAGES[0] }: Prop
       </div>
 
       {data.recall && data.recall.length > 0 && <Recall data={data} language={language} />}
+
+      {data.moves && data.moves.length > 0 && <ChessPart moves={data.moves} />}
 
       {data.category.tip && (
         <Card className="flex gap-3">
