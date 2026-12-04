@@ -22,6 +22,7 @@ import type { StartFrom } from '../features/game/useGame';
 import { devEnabled } from '../features/dev/notes';
 import { type Mistake } from '../storage/mistakes';
 import { loadProgress } from '../storage/progress';
+import { loadSavedGame, type SavedGame } from '../storage/savedGame';
 import { loadSettings, saveSettings, type Settings } from '../storage/settings';
 import { Dialog, ToastProvider } from '../ui';
 
@@ -30,6 +31,8 @@ interface Carried {
   summary?: GameSummaryData;
   replay?: { category: Category; start: StartFrom };
   challenge?: Challenge;
+  /** A game saved part-way through, to carry on with. */
+  resume?: SavedGame;
 }
 
 /** Where to open: a shared challenge link, the address, the welcome question, or Play. */
@@ -43,6 +46,9 @@ function firstRoute(carried: Carried, dev: boolean): Route {
     return route;
   }
   const route = parseRoute(window.location.hash);
+  // A refresh in the middle of a game carries on with it.
+  const saved = loadSavedGame();
+  if (route?.name === 'game' && saved?.categoryId === route.categoryId) carried.resume = saved;
   if (route && (route.name !== 'sandbox' || dev)) return route;
   // A first-time visitor is asked whether they have been before. Anyone with saved progress has.
   const isNew = !loadSettings().welcomed && Object.keys(loadProgress().words).length === 0;
@@ -160,15 +166,16 @@ export function App() {
   }, [lost]);
 
   const gameSettings = devOn ? settings : { ...settings, showLevels: false };
-  const { summary, replay: replaying, challenge } = carried.current;
+  const { summary, replay: replaying, challenge, resume } = carried.current;
   const game = (category: Category, start?: StartFrom) => (
     <GameScreen
       key={visit}
+      resume={!start && resume?.categoryId === category.id ? resume : undefined}
       category={category}
       settings={gameSettings}
       language={language}
       start={start}
-      classic={settings.playStyle === 'classic' && !start}
+      classic={!start && resume?.categoryId === category.id ? resume.classic : settings.playStyle === 'classic' && !start}
       devMode={devOn}
       onSettings={updateSettings}
       onFinish={(data) => go({ name: 'summary' }, { summary: data })}
@@ -213,6 +220,11 @@ export function App() {
               onReview={() => go({ name: 'game', categoryId: `${language.id}-review` })}
               onDaily={() => navigate('daily')}
               onTutorial={() => navigate('tutorial')}
+              onResume={(saved) => {
+                const owner = languageOf(saved.categoryId);
+                if (owner.id !== settings.language) updateSettings({ language: owner.id });
+                go({ name: 'game', categoryId: saved.categoryId }, { resume: saved });
+              }}
             />
           )}
           {route.name === 'game' && gameCategory && game(gameCategory)}

@@ -113,6 +113,15 @@ interface Snapshot {
   key: boolean;
 }
 
+/** A game saved part-way through, picked up again at the start of the player's turn. */
+export interface Resume {
+  fen: string;
+  lesson: LessonState;
+  lastMove: { from: string; to: string } | null;
+  moves: MoveRecord[];
+  sinceKey: number;
+}
+
 /** Start from a saved position part-way through a phrase, to try a missed word again. */
 export interface StartFrom {
   fen: string;
@@ -133,16 +142,19 @@ export function useGame(
    * every strong move earns the next word of the sentence.
    */
   classic = false,
+  /** A saved game to carry on with, instead of starting a new one. */
+  resume?: Resume,
 ) {
   const { lexicon, wordInfo } = language;
   // Read through a ref so slider changes apply from the next search without restarting the game.
   const devRef = useRef(dev);
   devRef.current = dev;
   const chessRef = useRef<Chess>(null as unknown as Chess);
-  if (chessRef.current === null) chessRef.current = start ? new Chess(start.fen) : new Chess();
+  if (chessRef.current === null) chessRef.current = resume ? new Chess(resume.fen) : start ? new Chess(start.fen) : new Chess();
   const tokenRef = useRef(0);
   const phaseRef = useRef<Phase>('loading');
   const lessonRef = useRef<LessonState | null>(null);
+  if (lessonRef.current === null && resume) lessonRef.current = resume.lesson;
   if (lessonRef.current === null) {
     const progress = loadProgress();
     const due = new Set(dueWords(progress));
@@ -165,7 +177,7 @@ export function useGame(
     keyRef.current = k;
     setKeyState(k);
   };
-  const sinceKeyRef = useRef(KEY_COOLDOWN);
+  const sinceKeyRef = useRef(resume?.sinceKey ?? KEY_COOLDOWN);
   const claimRef = useRef<Claim | null>(null);
   const [claim, setClaimState] = useState<Claim | null>(null);
   const setClaim = (c: Claim | null) => {
@@ -188,7 +200,7 @@ export function useGame(
   const [labels, setLabelsState] = useState<Label[]>([]);
   const [lesson, setLessonState] = useState<LessonState>(lessonRef.current);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
+  const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(resume?.lastMove ?? null);
   const [result, setResult] = useState<GameResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -202,8 +214,8 @@ export function useGame(
   const lastMoveRef = useRef(lastMove);
   lastMoveRef.current = lastMove;
   // Every move the player has made, as the engine judged it: the raw material for the rating estimate.
-  const movesRef = useRef<MoveRecord[]>([]);
-  const [moveRecords, setMoveRecords] = useState<MoveRecord[]>([]);
+  const movesRef = useRef<MoveRecord[]>(resume?.moves ?? []);
+  const [moveRecords, setMoveRecords] = useState<MoveRecord[]>(movesRef.current);
   const setMoves = (m: MoveRecord[]) => {
     movesRef.current = m;
     setMoveRecords(m);
@@ -627,6 +639,16 @@ export function useGame(
     keyMoment,
     /** The engine's first choice this turn, for hints. */
     bestNow: labels.find((l) => l.best) ?? null,
+    /** What is needed to pick this game up again later (see storage/savedGame.ts). */
+    resumeState: (): Resume => ({
+      fen: chessRef.current.fen(),
+      lesson: lessonRef.current!,
+      lastMove: lastMoveRef.current,
+      moves: movesRef.current,
+      // The turn is analysed again on resuming, which counts it again: step back one, and let a
+      // key moment that was showing be one again.
+      sinceKey: keyRef.current ? KEY_COOLDOWN : Math.max(0, sinceKeyRef.current - 1),
+    }),
     /** Dev: a rough rating from the moves played so far this game. */
     elo: estimateElo(moveRecords),
     playerMove,

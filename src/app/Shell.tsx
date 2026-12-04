@@ -183,7 +183,9 @@ export function Shell({ route, onNavigate, language, onLanguage, mode, onMode, o
         </div>
       </header>
 
-      <div className={cn(!immersive && 'max-lg:pb-20')}>{children}</div>
+      {/* Clipped sideways: a hidden tooltip near the right edge must not widen the page on a phone,
+          which would also push fixed panels off the screen. */}
+      <div className={cn('overflow-x-clip', !immersive && 'max-lg:pb-20')}>{children}</div>
 
       {/* Tab bar: phones */}
       {!immersive && (

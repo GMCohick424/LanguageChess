@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenCheck, CalendarClock, Check, Flame, Minus, Plus, Puzzle, Repeat, Shuffle, Swords, Type } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CalendarClock, Check, Flame, Minus, Play, Plus, Puzzle, Repeat, Shuffle, Swords, Type } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import { BOT_LEVELS, ENGINE_MIN_ELO, FULL_STRENGTH_ELO, botLevel } from '../../chess/botLevels';
@@ -6,6 +6,8 @@ import type { Language } from '../../content/languages';
 import { CEFR, LEVEL_INFO, type CurriculumItem } from '../../content/levels';
 import type { Category, Cefr } from '../../content/types';
 import { loadProgress, resetProgress } from '../../storage/progress';
+import { clearSavedGame, loadSavedGame, type SavedGame } from '../../storage/savedGame';
+import { languageOf } from '../../content/languages';
 import type { PlayStyle, Settings } from '../../storage/settings';
 import { Button, Card, Chip, Eyebrow, IconButton, ProgressBar, Slider, Stat, cn } from '../../ui';
 import { dailyStreak, dateKey, loadDaily } from '../modes/daily';
@@ -20,6 +22,47 @@ interface Props {
   onReview: () => void;
   onDaily: () => void;
   onTutorial: () => void;
+  /** Carry on with the game saved part-way through. */
+  onResume: (game: SavedGame) => void;
+}
+
+/** "just now", "5 minutes ago", "3 hours ago", "2 days ago". */
+function ago(iso: string): string {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (!(minutes >= 1)) return 'just now';
+  const [n, unit] = minutes < 60 ? [minutes, 'minute'] : minutes < 2880 ? [Math.round(minutes / 60), 'hour'] : [Math.round(minutes / 1440), 'day'];
+  return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+}
+
+/** The game saved part-way through, with a button to carry on and one to drop it. */
+function ResumeCard({ game, onResume, onDiscard }: { game: SavedGame; onResume: () => void; onDiscard: () => void }) {
+  const lang = languageOf(game.categoryId);
+  const subject = lang.categories.find((c) => c.id === game.categoryId);
+  if (!subject) return null;
+  const move = Number(game.fen.split(' ')[5]) || 1;
+  const done = game.lesson.completed.length;
+  return (
+    <section className="rounded-card border border-accent/40 bg-accent-soft p-4 sm:p-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="min-w-0 flex-1">
+        <Eyebrow>Game in progress · saved {ago(game.savedAt)}</Eyebrow>
+        <div className="text-lg font-semibold mt-0.5">
+          {lang.flag} {subject.name}
+        </div>
+        <p className="text-sm text-ink-2">
+          Move {move} · {done} {done === 1 ? 'sentence' : 'sentences'} done · {game.classic ? 'Classic chess' : 'Word hunt'}
+          {game.classic ? ` · ${game.tokens} ${game.tokens === 1 ? 'token' : 'tokens'}` : ''}
+        </p>
+      </div>
+      <div className="flex gap-2">
+        <Button variant="primary" icon={<Play size={16} />} onClick={onResume}>
+          Resume
+        </Button>
+        <Button variant="ghost" onClick={onDiscard}>
+          Discard
+        </Button>
+      </div>
+    </section>
+  );
 }
 
 const STYLES: { value: PlayStyle; name: string; blurb: string; icon: ReactNode }[] = [
@@ -241,7 +284,8 @@ function GrammarTracker({
 }
 
 /** The Play screen: carry on where you left off, choose an opponent and a way to play, pick a subject. */
-export function HomePage({ settings, onSettings, language, onPlay, onReview, onDaily, onTutorial }: Props) {
+export function HomePage({ settings, onSettings, language, onPlay, onReview, onDaily, onTutorial, onResume }: Props) {
+  const [saved, setSaved] = useState(loadSavedGame);
   const categories = language.categories;
   const [progress, setProgress] = useState(loadProgress);
   const due = dueCount(language, progress);
@@ -286,6 +330,18 @@ export function HomePage({ settings, onSettings, language, onPlay, onReview, onD
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-5 lg:py-8 grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
       <div className="flex flex-col gap-6 min-w-0">
+        {saved && (
+          <Rise order={0}>
+            <ResumeCard
+              game={saved}
+              onResume={() => onResume(saved)}
+              onDiscard={() => {
+                clearSavedGame();
+                setSaved(null);
+              }}
+            />
+          </Rise>
+        )}
         {/* Carry on */}
         <Rise order={0}>
           <section className="relative overflow-hidden rounded-card border border-line bg-surface p-5 sm:p-7">

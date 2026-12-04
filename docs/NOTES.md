@@ -28,7 +28,6 @@ Where it goes: `src/content/<language>/`. How to add content: `docs/content-guid
 ## Left over from the revamp
 
 - The two game hooks (`features/game/useGame.ts`, `features/modes/useStory.ts`) still each run their own turn loop. The shared pieces are in `chess/session.ts`; merging the loops themselves into one hook is not done.
-- On a phone the game's side panel stacks under the board. A pull-up panel was planned.
 - The built script is one 790 kB file. Splitting the dev tools and the tutorial into their own chunks would shrink the first load.
 - An admin login to replace the `?dev=1` switch (from 0.25.1).
 

@@ -8,7 +8,8 @@ import { read, write } from './store';
  * The real progress is copied aside first and can be put back.
  */
 
-const KEYS = ['languagechess.progress.v1', 'languagechess.points.v1', 'languagechess.rebuilds.v1'] as const;
+// The game in progress is set aside too: it belongs to the real progress.
+const KEYS = ['languagechess.progress.v1', 'languagechess.points.v1', 'languagechess.rebuilds.v1', 'languagechess.game.v1'] as const;
 const BACKUP_KEY = 'languagechess.simulate.backup.v1';
 
 export type TestAccount = 'new' | 'starters' | 'full';
@@ -60,6 +61,7 @@ export function switchTestAccount(account: TestAccount) {
     write(KEYS[0], data.progress);
     write(KEYS[1], { seen: data.seen });
     write(KEYS[2], { right: data.right });
+    localStorage.removeItem(KEYS[3]);
   } catch {
     // Storage unavailable: nothing to simulate.
   }

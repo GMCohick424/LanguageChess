@@ -3,6 +3,13 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.19-alpha
+For players on phones.
+- **A game in progress is kept.** It is saved at the start of each of your turns: the position, your sentence so far, tokens, words claimed and the moves the rating estimate rests on. A refresh or a closed tab carries on from there, and Play shows a "Game in progress" card with Resume and Discard. One game is kept; starting another replaces it, and finishing or ending a game clears it. Not saved: take-backs from before the save, a question that was open (you get your turn back instead), replayed mistakes and review sets.
+- **Pull-up panel on phones and tablets.** Below desktop width the side panel no longer sits under the board. A bar at the bottom shows the word you are after and how your last move was rated; tap it or swipe it up for the move explanation, phrases and options, and tap outside, swipe down or press Escape to close it. In Word hunt on a phone, the list of moves with words stays under the board.
+- **Fixed:** on a phone a hidden tooltip near the right edge made every page slightly wider than the screen.
+- Test accounts in the Sandbox set the saved game aside with the rest of your real progress.
+
 ## 1.0.18-alpha
 Move ranks and the rating estimate, reworked after reading how chess.com does its own.
 - **Ranks follow winning chances, not raw pawns.** chess.com ranks a move by the "expected points" it gives up: up to 0.02 is Excellent, 0.05 Good, 0.10 an Inaccuracy, 0.20 a Mistake, more a Blunder. The app now uses the same limits, with winning chances from the curve Lichess publishes. Dropping a pawn in a level game is an inaccuracy; dropping one when a queen ahead is not. One addition of ours: giving up three pawns or more is never better than an inaccuracy.

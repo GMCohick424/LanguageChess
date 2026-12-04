@@ -132,7 +132,10 @@ After any content change run `npm test`: the tests check that glosses line up, e
 | Change the welcome question or the tutorial steps | `features/onboarding/Tutorial.tsx` | `Welcome`, `CHAPTERS`, `steps`, and `TryIt` for the practice step |
 | Change when the welcome screen appears | `app/App.tsx` | `firstRoute` (shown when `settings.welcomed` is false and there is no saved progress) |
 | Change the light / dark / system switch | `app/App.tsx` (the `dark` value and the layout effect), `storage/settings.ts` (`MODE_OPTIONS`) | |
-| Change the phone layout | Tailwind `lg:` / `max-lg:` classes in each screen; `ui/useNarrow.ts` | On phones words are listed under the board: `OptionList` in `features/modes/shared.tsx`, and the candidate list in `features/game/GameScreen.tsx` |
+| Change the phone layout | Tailwind `lg:` / `max-lg:` classes in each screen; `ui/useNarrow.ts` (`useNarrow`, `useMedia`) | On phones words are listed under the board: `OptionList` in `features/modes/shared.tsx`, and `wordList` in `features/game/GameScreen.tsx` |
+| Change the game's pull-up panel | `features/game/GameScreen.tsx` | `pullUp` (when it applies), `panelOpen`, the bar inside `<aside aria-label="Game panel">` |
+| Change what a saved game keeps, or when it is saved | `storage/savedGame.ts`; `features/game/GameScreen.tsx` | `SavedGame`; the save effect after `saving`; restoring is `resume` in `useGame.ts` |
+| Change the "Game in progress" card | `features/home/HomePage.tsx` | `ResumeCard` |
 | Change board colours | `styles/tokens.css` | `--c-sq-light`, `--c-sq-dark`, `--c-sq-last`, `--c-sq-selected` |
 | Change level colours | `features/game/MoveCard.tsx` (`LEVEL_TONE`), `features/game/WordChips.tsx` (`LEVEL_TEXT`) | |
 | Change the animations | `motion` props in each component; `storage/settings.ts` (`MOTION_OPTIONS`, `PIECE_MS`); `styles/tokens.css` and `styles/index.css` (the `data-motion` rules) | |

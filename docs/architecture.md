@@ -185,6 +185,7 @@ All in the visitor's own browser, under these `localStorage` keys:
 | `languagechess.daily.v1` | Daily puzzle results by date |
 | `languagechess.trial.v1` | Best time-trial score per length |
 | `languagechess.mistakes.v1` | The last 100 missed words, each with its position |
+| `languagechess.game.v1` | The game in progress, saved each turn so it can be resumed (`storage/savedGame.ts`) |
 
 Per-word progress also holds the spaced-repetition schedule (`interval`, `due`). Words from Spanish, French and German are stored with a language prefix (`es:`, `fr:`).
 

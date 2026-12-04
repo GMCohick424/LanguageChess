@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.18-alpha.
+now at 1.0.19-alpha.
 
 ---
 
@@ -157,6 +157,23 @@ what the played move risks (`chess/chessNotes.ts`).
 A card beside the board: the move played and its grade, the result for the sentence, the best
 move, and why it was best. A green arrow shows the best move for a few seconds (a setting).
 
+### Keeping a game
+
+- The game in progress is saved at the start of each of the player's turns, once any question is
+  settled (`storage/savedGame.ts`, key `languagechess.game.v1`): position, last move, the lesson
+  (phrases by id), tokens, words claimed, rebuild count, move records and turns since the last key
+  moment. One game is kept; a new game replaces it; game over and "End game" clear it.
+- A refresh on the game's address carries on with it; Play shows a "Game in progress" card with
+  Resume and Discard. Take-back history, an open question, replayed mistakes and review sets are
+  not saved. With accounts this belongs on the server, so a game can move between devices.
+
+### The game on a phone
+
+- Below desktop width (1024px) the side panel is a pull-up panel: a bar at the bottom with the word
+  being sought and the last move's rank; tap or swipe up to open (about 70% of the screen, the
+  board dimmed behind), tap outside, swipe down or Escape to close. It closes when a question opens.
+- In Word hunt on a phone the moves that carry words are listed under the board, not in the panel.
+
 ### Other screens
 
 - **Play (home).** Laid out by language level, top to bottom:
@@ -303,7 +320,6 @@ the owner gave for feedback is `graham.cohick+feedback@gmail.com`; keep it out o
 
 - The built script is one file of about 800 kB. Split the dev tools, the tutorial and the less-used
   screens into their own chunks.
-- On a phone the game's side panel stacks under the board; a pull-up panel was planned.
 - Nothing was ever tested on a real phone, with real touch, or at tablet widths. Dragging tiles in
   particular has only been tried with a mouse.
 
