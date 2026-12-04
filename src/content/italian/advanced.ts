@@ -128,7 +128,7 @@ const condizionalePassato: Category = {
   description: 'Condizionale passato: what would have happened.',
   tip: 'Take the conditional of avere or essere (avrei, sarei…) and add the past participle: avrei mangiato, sarei andato. The helper is the same one the verb uses in the passato prossimo, and with essere the participle agrees. Italian also uses this tense for "the future seen from the past": ha detto che sarebbe venuto, "he said he would come".',
   phrases: [
-    phrase('cp-1', 'I would have come, but I was ill.', 'Sarei venuto, ma stavo male.', ['I would be', 'come', 'but', 'I was', 'ill'],
+    phrase('cp-1', 'I would have come, but I was ill.', 'Sarei venuto, ma stavo male.', ['I would be', 'come', 'but', 'I was', 'badly'],
       'Venire takes essere, so "would have come" is sarei venuto. A woman says venuta.'),
     phrase('cp-2', 'You should have called.', 'Avresti dovuto chiamare.', ['you would have', 'had to', 'call'],
       '"Should have" is the past conditional of dovere + infinitive.'),
@@ -182,8 +182,8 @@ const siImpersonale: Category = {
       'The thing sold is plural, so the verb is plural: si vendono. Think "tickets sell themselves".'),
     phrase('si-5', 'You cannot smoke here.', 'Qui non si può fumare.', ['here', 'not', 'one', 'can', 'smoke'],
       'Non si può + infinitive is how signs and rules say "not allowed".'),
-    phrase('si-6', 'You never know.', 'Non si sa mai.', ['not', 'one', 'knows', 'ever'],
-      'A fixed saying. Non … mai is "never", wrapped around the verb.'),
+    phrase('si-6', 'You never know.', 'Non si sa mai.', ['not', 'one', 'knows', 'never / ever'],
+      'A fixed saying. Mai is "never" or "ever": with non, wrapped around the verb, the pair means "never".'),
   ],
 };
 
@@ -240,7 +240,7 @@ const colloquio: Category = {
   phrases: [
     phrase('job-1', 'I have an interview tomorrow morning.', 'Ho un colloquio domani mattina.', ['I have', 'an', 'interview', 'tomorrow', 'morning'],
       'Colloquio (di lavoro) is a job interview. Domani mattina needs no word for "in the".'),
-    phrase('job-2', 'I have worked in an office for three years.', 'Lavoro in ufficio da tre anni.', ['I work', 'in', 'office', 'since', 'three', 'years'],
+    phrase('job-2', 'I have worked in an office for three years.', 'Lavoro in ufficio da tre anni.', ['I work', 'in', 'office', 'for', 'three', 'years'],
       'Something that started in the past and still goes on: present tense + da.'),
     phrase('job-3', 'What are your strengths?', 'Quali sono i suoi punti di forza?', ['which', 'are', 'the', 'your', 'points', 'of', 'strength'],
       'In an interview you are addressed as Lei, so "your" is suo. Punti di forza is the set phrase for strengths.'),
@@ -348,7 +348,7 @@ const trapassato: Category = {
   phrases: [
     phrase('tp-1', 'When I arrived, the train had already left.', 'Quando sono arrivato, il treno era già partito.', ['when', 'I am', 'arrived', 'the', 'train', 'was', 'already', 'left'],
       'Two past moments: the earlier one takes the trapassato, era partito.'),
-    phrase('tp-2', 'I had never seen the sea.', 'Non avevo mai visto il mare.', ['not', 'I had', 'ever', 'seen', 'the', 'sea'],
+    phrase('tp-2', 'I had never seen the sea.', 'Non avevo mai visto il mare.', ['not', 'I had', 'never / ever', 'seen', 'the', 'sea'],
       'Non … mai wraps around avevo; the participle comes after mai.'),
     phrase('tp-3', 'She had forgotten the keys.', 'Aveva dimenticato le chiavi.', ['she had', 'forgotten', 'the', 'keys'],
       'Aveva + participle. With avere the participle does not agree with the subject.'),
@@ -476,11 +476,11 @@ const proverbi: Category = {
   phrases: [
     phrase('pv-1', 'Better late than never.', 'Meglio tardi che mai.', ['better', 'late', 'than', 'never'],
       'When two adverbs are compared, "than" is che, not di.'),
-    phrase('pv-2', 'Slow and steady wins the race.', 'Chi va piano va sano e va lontano.', ['who', 'goes', 'slowly', 'goes', 'healthy', 'and', 'goes', 'far'],
+    phrase('pv-2', 'Slow and steady wins the race.', 'Chi va piano va sano e va lontano.', ['whoever', 'goes', 'slowly', 'goes', 'healthy', 'and', 'goes', 'far'],
       'Chi + singular verb, "he who". The rhyme sano / lontano makes it stick.'),
     phrase('pv-3', 'Easier said than done.', "Tra il dire e il fare c'è di mezzo il mare.", ['between', 'the', 'saying', 'and', 'the', 'doing', 'there is', 'of', 'middle', 'the', 'sea'],
       'An infinitive with il becomes a noun: il dire, "saying". Literally the sea lies in between.'),
-    phrase('pv-4', 'You snooze, you lose.', 'Chi dorme non piglia pesci.', ['who', 'sleeps', 'not', 'catches', 'fish'],
+    phrase('pv-4', 'You snooze, you lose.', 'Chi dorme non piglia pesci.', ['whoever', 'sleeps', 'not', 'catches', 'fish'],
       'Pigliare is an informal word for prendere. He who sleeps catches no fish.'),
     phrase('pv-5', 'All that glitters is not gold.', 'Non è tutto oro quel che luccica.', ['not', 'is', 'all', 'gold', 'that', 'which', 'glitters'],
       'Quel che is quello che shortened, "that which". Some say riluce instead of luccica.'),
@@ -530,7 +530,7 @@ const ipotetico2: Category = {
       'Avessi is both "I had" and "you had"; here mi shows that it was you who did not call.'),
     phrase('se2-5', 'If we could, we would help you.', 'Se potessimo, ti aiuteremmo.', ['if', 'we could', 'you', 'we would help'],
       'Potessimo: the noi form of the imperfect subjunctive ends in -ssimo.'),
-    phrase('se2-6', 'If it had not rained, we would have gone out.', 'Se non fosse piovuto, saremmo usciti.', ['if', 'not', 'it had', 'rained', 'we would be', 'gone out'],
+    phrase('se2-6', 'If it had not rained, we would have gone out.', 'Se non fosse piovuto, saremmo usciti.', ['if', 'not', 'it were', 'rained', 'we would be', 'gone out'],
       'Weather verbs may take essere: fosse piovuto. Uscire takes essere too: saremmo usciti.'),
   ],
 };
@@ -584,7 +584,7 @@ const formale: Category = {
   name: 'Formal writing',
   description: 'The set phrases of letters and emails to people you do not know.',
   phrases: [
-    phrase('frm-1', 'I am writing to you about your request.', 'Le scrivo in merito alla sua richiesta.', ['to you', 'I write', 'in', 'regard', 'to the', 'your', 'request'],
+    phrase('frm-1', 'I am writing to you about your request.', 'Le scrivo in merito alla sua richiesta.', ['to you', 'I write', 'in', 'merit', 'to the', 'your', 'request'],
       'Formal letters use Lei: Le is "to you", sua is "your". In merito a is "regarding".'),
     phrase('frm-2', 'I look forward to your reply.', 'Resto in attesa di una sua risposta.', ['I remain', 'in', 'waiting', 'of', 'a', 'your', 'reply'],
       'A standard closing line: literally "I remain in waiting of a reply of yours".'),

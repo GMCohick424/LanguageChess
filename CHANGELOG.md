@@ -3,6 +3,16 @@
 Development versions. The number beside the logo comes from `"version"` in `package.json`;
 bump it there when a new set of changes lands. Each entry below is one round of work.
 
+## 1.0.15-alpha
+A verification pass over all the grammar and vocabulary, in all four languages.
+- **Mai** was shown as "ever" in two sentences. It means "never" or "ever" depending on the sentence; the tiles now say "never / ever" where it is paired with *non*, and its word note explains both.
+- **Words with more than one meaning say so.** *A destra* and *a sinistra* are "on / to the right / left", *a letto* is "to bed / in bed", and the "each other" words in Spanish, French and German show their own meaning first ("us (each other)").
+- **Italian, the 16 earlier subjects.** No wrong sentence or translation found. Three close words that did not fit their sentences were replaced or limited to the sentence they fit (*termine*, *accanto*, *serata*); *molto* is now described as an adjective in "ho molto freddo"; notes that said "only" or "every" too firmly were corrected (the time at noon and midnight, *buonanotte*, reflexive verbs taking essere, *ricordare*); *mille* notes its plural *mila*.
+- **Italian, the 29 later subjects.** Every word tile and word fact was read. Seven words were described by the wrong role in one sentence (for example *telefono* as a noun in "le telefono") and now have their own entry; three part-of-speech labels and two glosses were corrected.
+- **Grammar notes, expressions and the forms of "the" and "a"**, which had never been checked, now are. The article notes say which sounds each form goes before; four grammar notes that overstated a rule were reworded (questions, the two-word past, reflexive pronouns, telling the time).
+- **Spanish, French and German.** No wrong sentence, translation or gloss found; German genders and cases were confirmed against Duden. A few notes were made more exact.
+- What was looked up and what was only read is recorded in `docs/content-guide.md`. No teacher or native speaker has reviewed any of it.
+
 ## 1.0.14-alpha
 Subjects for the later levels: 29 new Italian subjects, 174 sentences.
 - **B1 (13 new):** comparing things, to me / to him / to her (indirect pronouns), ne, who / which / that (relative pronouns), real if-sentences, people in general (si), orders with a pronoun, having things done (fare and lasciare + infinitive), will have (future perfect), would have (past conditional), and three everyday subjects: work and interviews, the environment, complaints.

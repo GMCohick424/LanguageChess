@@ -21,7 +21,7 @@ const basics: Category = {
       'Puedes is the informal "you can"; the formal form is puede. A second verb stays in the infinitive.'),
     phrase('esb-7', 'Thank you very much for everything.', 'Muchas gracias por todo.', ['many', 'thanks', 'for', 'everything'],
       'Gracias is feminine plural, so muchas agrees with it. Por is used for the reason you are thankful.'),
-    phrase('esb-8', 'See you tomorrow.', 'Nos vemos mañana.', ['each other', 'we see', 'tomorrow'],
+    phrase('esb-8', 'See you tomorrow.', 'Nos vemos mañana.', ['us (each other)', 'we see', 'tomorrow'],
       'Literally "we see each other tomorrow". Mañana means both "tomorrow" and "morning".'),
     phrase('esb-9', 'I am learning Spanish.', 'Estoy aprendiendo español.', ['I am', 'learning', 'Spanish'],
       'Estar + a verb ending in -ando or -iendo is "to be doing" right now. Languages are not capitalised.'),
@@ -74,5 +74,5 @@ export const spanishLexicon: Lexicon = {
   muchas: { ant: [w('pocas', 'few')] },
   buena: { ant: [w('mala', 'bad')] },
   aprendiendo: { ant: [w('enseñando', 'teaching')] },
-  ahora: { ant: [w('después', 'later')] },
+  ahora: { ant: [w('luego', 'later')] },
 };

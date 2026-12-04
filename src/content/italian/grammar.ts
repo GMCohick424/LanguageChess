@@ -31,7 +31,7 @@ const past: Category = {
   group: 'grammar',
   name: 'Past tense',
   description: 'Passato prossimo: finished events.',
-  tip: 'Two parts: a helper (avere or essere) plus a past participle ending in -ato, -uto or -ito. Every verb with a direct object takes avere. Picture a house: most verbs for going in, coming out, going up, coming down, arriving, leaving, staying, being born and dying there take essere (a few movement verbs, like camminare, take avere) — and with essere the participle agrees with the person (andato, andata, andati, andate).',
+  tip: 'Two parts: a helper (avere or essere) plus a past participle ending in -ato, -uto or -ito. Verbs with a direct object take avere — except reflexive verbs, which always take essere (mi sono lavato le mani). Picture a house: most verbs for going in, coming out, going up, coming down, arriving, leaving, staying, being born and dying there take essere (a few movement verbs, like camminare, take avere) — and with essere the participle agrees with the person (andato, andata, andati, andate).',
   phrases: [
     phrase('pp-1', 'Yesterday I ate a pizza.', 'Ieri ho mangiato una pizza.', ['yesterday', 'I have', 'eaten', 'a', 'pizza'],
       'Ho mangiato: helper avere + participle. Mangiare → mangiato (-are verbs take -ato).'),
@@ -138,7 +138,7 @@ const reflexive: Category = {
   tip: 'A small word before the verb says who it happens to: mi, ti, si, ci, vi, si — lined up with io, tu, lui/lei, noi, voi, loro. Four of them are just the first letter plus i (Mi for Me, Ti for Tu, Ci for "Chi? Noi!", Vi for Voi) and si covers everyone else. In the dictionary these verbs end in -si: alzarsi, lavarsi, svegliarsi. The verb itself conjugates as normal.',
   phrases: [
     phrase('rf-1', 'I wake up at seven.', 'Mi sveglio alle sette.', ['myself', 'I wake', 'at the', 'seven'],
-      'Svegliarsi: mi + sveglio. Clock times take alle ("at the"), except all\'una for one o\'clock.'),
+      'Svegliarsi: mi + sveglio. Clock times take alle ("at the"), except all\'una, a mezzogiorno and a mezzanotte.'),
     phrase('rf-2', 'She gets dressed quickly.', 'Lei si veste velocemente.', ['she', 'herself', 'dresses', 'quickly'],
       'Si is the reflexive word for he, she and they. Vestirsi → si veste.'),
     phrase('rf-3', 'We have fun together.', 'Ci divertiamo insieme.', ['ourselves', 'we enjoy', 'together'],
@@ -152,7 +152,7 @@ const reflexive: Category = {
     phrase('rf-7', 'I feel good today.', 'Mi sento bene oggi.', ['myself', 'I feel', 'well', 'today'],
       'Sentirsi is how you say how you feel: Mi sento bene, Mi sento male.'),
     phrase('rf-8', 'Do you remember me?', 'Ti ricordi di me?', ['yourself', 'you remember', 'of', 'me'],
-      'Ricordarsi di: "to remember" is reflexive in Italian and takes di before the thing remembered.'),
+      'Ricordarsi di: "to remember" is often reflexive in Italian, and then usually takes di before the thing remembered. Plain ricordare also works: Mi ricordi?'),
   ],
 };
 

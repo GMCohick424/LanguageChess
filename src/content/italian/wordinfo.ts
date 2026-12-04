@@ -257,7 +257,7 @@ const raw: Record<string, string> = {
   roma: NAME, marco: NAME, milano: NAME, uniti: adj('masculine plural, part of the name Stati Uniti'),
   lunedì: 'noun; day of the week — masculine, no capital letter', giugno: 'noun; month — masculine, no capital letter',
   "d'inverno": 'preposition + noun; di + inverno = "in winter"',
-  due: NUM, tre: NUM, cinque: NUM, sette: NUM, otto: NUM, mille: NUM,
+  due: NUM, tre: NUM, cinque: NUM, sette: NUM, otto: NUM, mille: 'number; "a thousand" — its plural is mila (duemila)',
 
   // Adjectives
   vicino: 'adjective / adverb; "near" — masculine singular', lontano: 'adjective / adverb; "far" — masculine singular',
@@ -274,7 +274,9 @@ const raw: Record<string, string> = {
   bene: ADV + ' — "well" (the adjective is buono)', male: ADV + ' — "badly" (the adjective is cattivo)', tardi: ADV, stasera: ADV + ' — questa sera in one word',
   stanotte: ADV + ' — questa notte in one word', ieri: ADV, volentieri: ADV, insieme: ADV,
   ciao: 'interjection; informal greeting, for hello and goodbye', grazie: 'interjection; "thanks"', buongiorno: 'interjection; the daytime greeting',
-  buonanotte: 'interjection; said only when going to bed',
+  buonanotte: 'interjection; said late at night, on parting or going to bed',
+  'he-6:molto': adj('masculine singular — "much", agreeing with the noun'),
+  'we-1:molto': adj('masculine singular — "much", agreeing with the noun'),
 };
 
 const parsed = new Map<string, WordInfo>(

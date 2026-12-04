@@ -36,14 +36,14 @@ export const italianPoints: GrammarPoint[] = [
     id: 'it-possessive-relative',
     title: 'no “the” for one relative',
     example: 'mio fratello',
-    body: 'One close relative is the exception to “the my”: mio fratello, mia nonna, with no article. More than one brings it back: i miei genitori.',
+    body: 'One close relative is the exception to “the my”: mio fratello, mia nonna, with no article. More than one brings it back: i miei genitori. So does loro: il loro padre.',
     test: (w) => w.some((x, i) => POSSESSIVES.includes(x) && RELATIVES.includes(w[i + 1]) && !ARTICLES.includes(w[i - 1])),
   },
   {
     id: 'it-past-have',
     title: 'the past is “have” + done',
     example: 'ho perso',
-    body: 'The everyday past takes two words: ho perso is “I have lost”. It covers both “I lost” and “I have lost”, so do not look for a one-word past.',
+    body: 'The everyday past takes two words: ho perso is “I have lost”. It covers both “I lost” and “I have lost”. Verbs of coming and going use “am” instead: sono andato.',
     test: (w) => pair(w, HAVE, isPast),
   },
   {
@@ -71,7 +71,7 @@ export const italianPoints: GrammarPoint[] = [
     id: 'it-reflexive',
     title: 'verbs done to yourself',
     example: 'mi chiamo',
-    body: 'Some verbs carry a “myself”: mi chiamo is “I call myself”, mi alzo “I get myself up”, ci vediamo “we see each other”. The small word comes before the verb.',
+    body: 'Some verbs carry a “myself”: mi chiamo is “I call myself”, mi alzo “I get myself up”, ci vediamo “we see each other”. The small word comes before the verb, but is attached to the end of an infinitive: alzarmi.',
     test: (w) => pair(w, ['mi', 'ti', 'si', 'ci'], ['chiamo', 'chiami', 'chiama', 'alzo', 'sento', 'vediamo']) || w.some((x) => /r(mi|ti|si)$/.test(x)),
   },
   {
@@ -79,7 +79,7 @@ export const italianPoints: GrammarPoint[] = [
     title: '“me” comes first',
     example: 'mi può aiutare',
     order: true,
-    body: 'Small words like mi, ti and ci (“me, you, us”) go before the verb, not after it: mi può aiutare is “me can-you help”.',
+    body: 'Small words like mi, ti and ci (“me, you, us”) go before a conjugated verb, not after it: mi può aiutare is “me can-you help”.',
     test: (w) => pair(w, ['mi', 'ti', 'ci'], ['può', 'puoi', 'consiglia', 'dispiace']),
   },
   {
@@ -100,7 +100,7 @@ export const italianPoints: GrammarPoint[] = [
     id: 'it-time-plural',
     title: 'the time is plural',
     example: 'che ore sono',
-    body: 'Che ore sono is “what hours are they?”. Hours are counted, so the answer is plural too: sono le tre, “they are the three”.',
+    body: 'Che ore sono is “what hours are they?”. Hours are counted, so the answer is plural: sono le tre, “they are the three”. Only one o’clock, noon and midnight are singular: è l’una, è mezzogiorno.',
     test: (w) => pair(w, ['ore'], ['sono']),
   },
   {
@@ -121,17 +121,17 @@ export const italianPoints: GrammarPoint[] = [
   },
   {
     id: 'it-question-order',
-    title: 'in questions the verb comes first',
+    title: 'after a question word the verb comes first',
     example: 'parte il treno',
     order: true,
-    body: 'In a question the verb usually comes before the thing doing it: a che ora parte il treno is “at what time leaves the train”. There is no “does”.',
+    body: 'After a question word the verb comes before the thing doing it: a che ora parte il treno is “at what time leaves the train”. There is no “does”; a yes/no question keeps the normal order and only the voice rises.',
     test: (w) => pair(w, ['parte', 'costa', 'sta', 'significa', 'sono'], ['il', 'la', 'le', 'questo', 'questa']),
   },
   {
     id: 'it-no-subject',
     title: 'no “I”',
     example: 'ho',
-    body: 'Italian usually leaves out I, you, we: the verb ending already says who. Ho is “I have”, hai is “you have”. Io is added only for emphasis.',
+    body: 'Italian usually leaves out I, you, we: the verb ending already says who. Ho is “I have”, hai is “you have”. Io is added mainly for emphasis or contrast.',
     test: (w) => FIRST_PERSON.includes(w[0]),
   },
 ];

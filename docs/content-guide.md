@@ -80,6 +80,24 @@ Not settled by a source, and left as written:
 
 No teacher or native speaker has reviewed any of it. When adding to these subjects, check the new sentence the same way and add to this list.
 
+## Verification pass, 3 December 2026 (1.0.15-alpha)
+
+Four independent checks read every item in their area and looked up whatever was doubtful. "Read" means judged against knowledge of the language; "looked up" means opened in a source.
+
+| Area | Read | Looked up | Result |
+|---|---|---|---|
+| Italian, 16 earlier subjects, `wordinfo.ts`, lexicons | all (about 150 sentences, 250 word facts, 155 close words and forms) | 18 items, Treccani and Wiktionary | No wrong sentence or translation. Three close words, one part of speech, six overstated notes and one gloss corrected |
+| Italian, 29 later subjects: word tiles and `wordinfo-advanced.ts` | all 174 sentences word by word | about 20 items, Treccani, Wiktionary, WordReference | Seven words described by the wrong role, three labels, two glosses corrected |
+| `points.ts`, `expressions.ts`, `families.ts`, `story.ts`, level plan names | all | Wikipedia (Italian grammar, Articolo), Wiktionary, Treccani where it loaded | Article notes completed; four grammar notes reworded; level plan names all correct |
+| Spanish, French, German | all 60 sentences | about 31 items, Duden, Wiktionary, Larousse | No wrong sentence, translation or gloss; a few notes made more exact |
+
+Rules that came out of it:
+- **A tile shows what the word means, not what makes the literal English read smoothly.** If a word has more than one meaning (*mai*: never / ever), show them with a slash and explain in the word note.
+- **A close word must fit every sentence its word appears in.** If it fits only one, key it to that sentence (`'tr-7:vicino'`).
+- **A word fact must fit the word's job in that sentence.** If the general entry does not, add a `phraseId:word` entry.
+
+Left as they are, knowingly: *Domani c'è un bel sole* (colloquial present for tomorrow); the sentence builder can produce *Ti piace … anche a te?*, a doubled pronoun that is normal in speech and avoided in writing; C1 and C2 level lists and the level of each subject remain a judgement. Treccani's grammar pages, the Spanish academy and several dictionaries refused automated access, so those rules rest on university pages, Wikipedia and Wiktionary.
+
 ## What was verified, and how
 
 In November 2026 the content was checked against WordReference (dictionary and conjugator) and Treccani. Cambridge, Collins and Reverso blocked automated access.

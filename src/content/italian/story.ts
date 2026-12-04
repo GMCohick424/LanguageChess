@@ -25,7 +25,7 @@ const q = (branch: Branch): Branch => ({ ...branch, end: '?' });
 // ───────────── At the café ─────────────
 
 const politeEnd = [
-  b('per favore', 'please', 'Fixed phrase: literally "as a favour". Goes anywhere in the sentence.'),
+  b('per favore', 'please', 'Fixed phrase: literally "for favour". Goes anywhere in the sentence.'),
   b('grazie', 'thank you', 'Interjection. Adding it to an order is the everyday way to be polite.'),
   b('subito', 'right away', 'Adverb of time: "immediately". Never changes its ending.'),
   b('se possibile', 'if possible', 'Se = "if". Possibile ends in -e, so it never changes for gender.'),
@@ -79,7 +79,7 @@ const cafe: StoryTree = {
     b('vorrei', 'I would like', 'Verb volere, conditional, io. The polite way to ask for anything.', cafeObjects),
     b('prendo', "I'll have", 'Verb prendere ("to take"), present, io. Italians say "I take" when ordering.', cafeObjects),
     b('per me', 'for me', 'Preposition per + me, the strong form of "me" used after prepositions. No verb needed when ordering.', cafeObjects),
-    q(b('posso avere', 'can I have', 'Posso (potere, present, io) + the infinitive avere. A second verb is never conjugated.', cafeObjects)),
+    q(b('posso avere', 'can I have', 'Posso (potere, present, io) + the infinitive avere. After posso the second verb stays in the infinitive.', cafeObjects)),
     q(b('mi porta', 'could you bring me', 'Mi ("to me") + porta: portare, present, formal "you". A polite request in the present tense.', cafeObjects)),
   ],
 };
@@ -89,7 +89,7 @@ const cafe: StoryTree = {
 const whereEnd = [
   b('qui vicino', 'near here', 'Two adverbs together: qui ("here") + vicino ("near").'),
   b('in centro', 'in the centre', 'Preposition in + noun with no article — a fixed pattern for places in town.'),
-  b('per favore', 'please', 'Fixed phrase: literally "as a favour".'),
+  b('per favore', 'please', 'Fixed phrase: literally "for favour".'),
   b('da queste parti', 'around here', 'Da + queste parti: literally "from these parts". Queste is feminine plural.'),
   b('vicino al centro', 'near the centre', 'Vicino a + il = vicino al.'),
 ];
@@ -269,7 +269,7 @@ const wantEnd = [
   b('domani', 'tomorrow', 'Adverb of time.'),
 ];
 const canEnd = [
-  b('per favore', 'please', 'Fixed phrase: literally "as a favour".'),
+  b('per favore', 'please', 'Fixed phrase: literally "for favour".'),
   b('un momento', 'one moment', 'Article + noun used as a time expression; no word for "for" is needed.'),
   b('adesso', 'now', 'Adverb of time.'),
   b('più tardi', 'later', 'Più ("more") + tardi ("late") = "later".'),
@@ -295,10 +295,10 @@ const asking: StoryTree = {
     q(b('vuoi', 'do you want', 'Verb volere, present, tu (irregular). No word for "do" is needed.', [
       b('un caffè', 'a coffee', 'Article + masculine noun.', wantEnd),
       b('mangiare qualcosa', 'to eat something', 'Infinitive + qualcosa ("something"), which never changes.', wantEnd),
-      b('uscire', 'to go out', 'Infinitive after the verb: the second verb is never conjugated.', wantEnd),
+      b('uscire', 'to go out', 'Infinitive after the verb: the second verb stays in the infinitive.', wantEnd),
       b('un gelato', 'an ice cream', 'Article + masculine noun.', wantEnd),
       b('venire', 'to come', 'Infinitive after the verb.', wantEnd),
-      b('giocare a scacchi', 'to play chess', 'Giocare a + the game. Scacchi is always plural.', wantEnd),
+      b('giocare a scacchi', 'to play chess', 'Giocare a + the game. The game is always plural: scacchi.', wantEnd),
     ])),
     q(b('puoi', 'can you', 'Verb potere, present, tu (irregular). Followed by an infinitive.', [
       b('aiutarmi', 'help me', 'Infinitive aiutare with mi ("me") attached to the end.', canEnd),
@@ -433,7 +433,7 @@ add(cafe.start,
   q(b('avete', 'do you have', 'Verb avere, present, voi: used when speaking to a shop or bar.', cafeObjects)));
 
 const haveEnd = [
-  b('per favore', 'please', 'Fixed phrase: literally "as a favour".'),
+  b('per favore', 'please', 'Fixed phrase: literally "for favour".'),
   b('oggi', 'today', 'Adverb of time.'),
   b('per caso', 'by any chance', 'Fixed phrase: literally "by chance".'),
   b('qui', 'here', 'Adverb of place.'),
@@ -637,7 +637,7 @@ add(asking.start,
 
 // "Where is the station?" is about one known place, so "in town" or "near the centre" do not fit after it.
 const whereIsEnd = [
-  b('per favore', 'please', 'Fixed phrase: literally "as a favour".'),
+  b('per favore', 'please', 'Fixed phrase: literally "for favour".'),
   b('esattamente', 'exactly', 'Adverb made from esatta + -mente.'),
   b('da qui', 'from here', 'Da = "from".'),
   b('scusi', 'excuse me', 'The formal "excuse me", here added at the end of the question.'),

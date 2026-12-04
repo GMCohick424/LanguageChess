@@ -4,7 +4,7 @@ Give this whole file to an agent working in a new, empty folder. It describes th
 carry over from the first version, what to build differently, and how the owner likes to work.
 
 Written 3 December 2026 and kept up to date with each round of work since. The first version is
-now at 1.0.14-alpha.
+now at 1.0.15-alpha.
 
 ---
 
@@ -205,12 +205,15 @@ move, and why it was best. A green arrow shows the best move for a few seconds (
   no daily puzzle or time trial.
 - **What has been checked.** The Italian, Spanish and French sentences and lexicons were checked
   against dictionaries in November 2026, mostly piece by piece; none has been reviewed by a native
-  speaker. See `docs/content-guide.md` for exactly what was and was not covered. The grammar
-  notes, expressions and form families were written from general knowledge and are not yet
-  checked. The 29 later-level subjects (B1 to C2) were checked in December 2026, sentence by
+  speaker. See `docs/content-guide.md` for exactly what was and was not covered. A second pass in
+  December 2026 read every sentence, word tile, word fact, close word, grammar note, expression
+  and article form in all four languages and looked the doubtful ones up; German was checked
+  against Duden. The 29 later-level subjects (B1 to C2) were checked in December 2026, sentence by
   sentence and note by note, against Treccani, the Accademia della Crusca, university course
-  pages and Wikiquote; the content guide lists the few points no source settled. German has not
-  been checked against anything. Keep these labels honest in the new app;
+  pages and Wikiquote; the content guide lists the few points no source settled. Three rules came out of it and must hold in
+  the new app: a word tile shows what the word itself means, with a slash when it has more than
+  one meaning (*mai*: never / ever); a close word must fit every sentence its word appears in;
+  and a word fact must describe the word's job in that sentence. Keep these labels honest in the new app;
   do not present unchecked material as checked.
 
 ## What to build differently
